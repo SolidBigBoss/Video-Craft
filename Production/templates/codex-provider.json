@@ -1,0 +1,29 @@
+{
+  "commands": {
+    "content-research": [
+      "python",
+      "D:\\Video Craft\\Production\\orchestrator\\codex_worker.py"
+    ],
+    "script-engine": [
+      "python",
+      "D:\\Video Craft\\Production\\orchestrator\\codex_worker.py"
+    ],
+    "art-direction": [
+      "python",
+      "D:\\Video Craft\\Production\\orchestrator\\codex_worker.py"
+    ],
+    "character-design": [
+      "python",
+      "D:\\Video Craft\\Production\\orchestrator\\codex_worker.py"
+    ],
+    "storyboard-engine": [
+      "python",
+      "D:\\Video Craft\\Production\\orchestrator\\codex_worker.py"
+    ],
+    "publishing": [
+      "python",
+      "D:\\Video Craft\\Production\\orchestrator\\codex_worker.py"
+    ]
+  },
+  "notes": "Text-only pilot. Audio, render and QA require real media workers; do not simulate."
+}

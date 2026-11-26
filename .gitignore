@@ -1,0 +1,31 @@
+# Installed third-party engines and tools
+/Huashu-Motion/
+/Stickman-Video-Director/
+/tools/
+# Local production state and output
+/Production/channels/
+**/outputs/
+**/output/
+**/node_modules/
+**/__pycache__/
+**/.venv/
+**/venv/
+**/.pytest_cache/
+**/.env
+**/.env.*
+!**/.env.example
+*.py[cod]
+*.log
+*.jsonl
+*.mp4
+*.mov
+*.webm
+*.wav
+*.mp3
+*.zip
+*.pem
+*.key
+*.pfx
+**/credentials.json
+**/auth.json
+**/.vscode/

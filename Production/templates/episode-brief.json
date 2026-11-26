@@ -1,0 +1,18 @@
+{
+  "schema_version": "0.1",
+  "episode_id": "",
+  "channel_id": "",
+  "topic": "",
+  "language": "pt-BR",
+  "duration_seconds": 60,
+  "aspect_ratio": "9:16",
+  "fps": 30,
+  "engine": "",
+  "style": "",
+  "budget_authorized": false,
+  "status": "draft",
+  "inputs": [],
+  "outputs": [],
+  "blockers": [],
+  "notes": []
+}
