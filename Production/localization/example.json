@@ -1,0 +1,109 @@
+{
+  "schema_version": "1",
+  "primary": "en-US",
+  "facts": {},
+  "scenes": [
+    {
+      "scene_id": "first-card",
+      "duration_ms": 4000,
+      "fact_ids": []
+    },
+    {
+      "scene_id": "second-card",
+      "duration_ms": 4000,
+      "fact_ids": []
+    }
+  ],
+  "locales": {
+    "en-US": {
+      "title": "Two-card timing test",
+      "description": "A short localization and audio synchronization sample.",
+      "scenes": {
+        "first-card": {
+          "narration": "Here is the first card.",
+          "spoken_text": "Here is the first card.",
+          "fact_ids": [],
+          "cues": [
+            {
+              "start_ms": 250,
+              "end_ms": 3750,
+              "text": "Here is the first card."
+            }
+          ]
+        },
+        "second-card": {
+          "narration": "Here is the second card.",
+          "spoken_text": "Here is the second card.",
+          "fact_ids": [],
+          "cues": [
+            {
+              "start_ms": 250,
+              "end_ms": 3750,
+              "text": "Here is the second card."
+            }
+          ]
+        }
+      }
+    },
+    "pt-BR": {
+      "title": "Teste de sincronia em dois cartões",
+      "description": "Uma amostra curta de localização e sincronização de áudio.",
+      "scenes": {
+        "first-card": {
+          "narration": "Aqui está o primeiro cartão.",
+          "spoken_text": "Aqui está o primeiro cartão.",
+          "fact_ids": [],
+          "cues": [
+            {
+              "start_ms": 250,
+              "end_ms": 3750,
+              "text": "Aqui está o primeiro cartão."
+            }
+          ]
+        },
+        "second-card": {
+          "narration": "Aqui está o segundo cartão.",
+          "spoken_text": "Aqui está o segundo cartão.",
+          "fact_ids": [],
+          "cues": [
+            {
+              "start_ms": 250,
+              "end_ms": 3750,
+              "text": "Aqui está o segundo cartão."
+            }
+          ]
+        }
+      }
+    },
+    "es-419": {
+      "title": "Prueba de sincronía con dos tarjetas",
+      "description": "Una muestra breve de localización y sincronización de audio.",
+      "scenes": {
+        "first-card": {
+          "narration": "Aquí está la primera tarjeta.",
+          "spoken_text": "Aquí está la primera tarjeta.",
+          "fact_ids": [],
+          "cues": [
+            {
+              "start_ms": 250,
+              "end_ms": 3750,
+              "text": "Aquí está la primera tarjeta."
+            }
+          ]
+        },
+        "second-card": {
+          "narration": "Aquí está la segunda tarjeta.",
+          "spoken_text": "Aquí está la segunda tarjeta.",
+          "fact_ids": [],
+          "cues": [
+            {
+              "start_ms": 250,
+              "end_ms": 3750,
+              "text": "Aquí está la segunda tarjeta."
+            }
+          ]
+        }
+      }
+    }
+  }
+}
