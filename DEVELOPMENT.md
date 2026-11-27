@@ -83,3 +83,9 @@ Passaram 16 testes do painel e 25 de Production com FFmpeg existente. O smoke op
 ## 2026-11-27 — Agent Deck e organização
 
 Dashboard com janelas por agente, launcher JSONL, estrutura de documentos e logs. 22 testes, smoke de navegador e Codex real aprovados. [Relatório](docs/development/reports/AGENT-DECK-IMPLEMENTATION.md).
+
+## 2026-11-27 · AUDIO-BATCH-004
+
+Na branch `feature/pilot-voice-refinement`, os roteiros pt-BR e en-US têm 97 palavras cada. O cache novo contém duas variantes originais de Foley grave, M&E de 42 s, recorte de 6 s e handoff verificado. O pico do cue escolhido foi medido em 0,775 s. O teste de integração Node e FFmpeg passou, com dois builds de hashes idênticos e rejeição de cue adulterado.
+
+O Python da venv ficou indisponível, bloqueando Faber e a descoberta das suítes Python. O download de LibriTTS High falhou e o stem antigo retornou acesso negado. Permanecem pendentes as faixas de voz, a comparação de atividade e a revisão com imagem. [Relatório, artefatos e comandos](docs/development/reports/AUDIO-BATCH-004-REPORT.md)
