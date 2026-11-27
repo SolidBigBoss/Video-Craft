@@ -11,9 +11,12 @@ import sys
 import tempfile
 from threading import Thread
 import unittest
+import wave
+from datetime import datetime, timezone
+from unittest.mock import patch
 
 from Dashboard.__main__ import DashboardServer, parse_args
-from Dashboard.status import MANIFEST_LIMIT, git_status, parse_git, process_status, snapshot
+from Dashboard.status import MANIFEST_LIMIT, STAGES, git_status, parse_git, process_status, snapshot
 
 FIXTURE_PARENT = Path(__file__).resolve().parents[1]
 
@@ -39,6 +42,16 @@ class SourceTests(unittest.TestCase):
             "episode_id": "episode", "channel_id": "channel", "topic": "secret-brief"
         })
 
+    def manifest(self, stage, hashes, **fields):
+        name, deps = STAGES[stage]
+        data = {
+            "schema_version": "0.2", "episode_id": "episode", "stage": stage,
+            "status": "ready", "inputs": [], "outputs": ["secret-output"],
+            "blockers": [], "notes": [],
+            "dependency_hashes": {key: hashes[key] for key in ("brief.json", *(STAGES[dep][0] for dep in deps))},
+        }
+        hashes[name] = self.write_json(name, data | fields)
+
     def test_missing_and_invalid_sources(self):
         data = snapshot(self.config)
         self.assertEqual(data["episode"]["state"], "missing")
@@ -50,11 +63,7 @@ class SourceTests(unittest.TestCase):
 
     def test_hashes_and_whitelisted_metadata(self):
         brief_hash = self.brief()
-        self.write_json("research.json", {
-            "schema_version": 1, "episode_id": "episode", "stage": "content-research",
-            "status": "ready", "inputs": [], "outputs": ["secret-output"], "blockers": [],
-            "notes": [], "dependency_hashes": {"brief.json": brief_hash},
-        })
+        self.manifest("content-research", {"brief.json": brief_hash}, deliverable={"findings": "secret-text"})
         (self.episode / "events.jsonl").write_text(
             '{"event":"agent_failed","timestamp":"2026-11-26T14:00:00+00:00",'
             '"stage":"content-research","error":"<script>secret-event</script>"}\n'
@@ -77,6 +86,95 @@ class SourceTests(unittest.TestCase):
         self.write_json("brief.json", {"episode_id": "episode", "channel_id": "channel"})
         stages = snapshot(self.config)["episode"]["stages"]
         self.assertEqual((stages["content-research"], stages["script-engine"]), ("stale", "waiting"))
+
+    def test_legacy_schema_preserves_drafts_without_claiming_readiness(self):
+        hashes = {"brief.json": self.brief()}
+        for version in (1, "0.1"):
+            with self.subTest(version=version):
+                self.manifest("content-research", hashes, schema_version=version)
+                self.assertEqual(snapshot(self.config)["episode"]["stages"]["content-research"], "invalid")
+                self.manifest("content-research", hashes, schema_version=version, status="draft")
+                self.assertEqual(snapshot(self.config)["episode"]["stages"]["content-research"], "draft")
+
+    def test_media_integrity_and_qa_binding(self):
+        hashes = {"brief.json": self.brief()}
+        assets = self.episode / "assets"
+        assets.mkdir()
+        wav = assets / "test.wav"
+        with wave.open(str(wav), "wb") as audio:
+            audio.setparams((1, 2, 8000, 0, "NONE", "not compressed"))
+            audio.writeframes(b"\0\0" * 800)
+        (assets / "test.png").write_bytes(b"character fixture")
+        (assets / "test.mp4").write_bytes(b"render fixture")
+
+        def asset(name, role):
+            return {"path": "assets/" + name, "role": role,
+                    "sha256": hashlib.sha256((assets / name).read_bytes()).hexdigest()}
+
+        text = {
+            "content-research": {"findings": "fatos"}, "script-engine": {"narration": "roteiro"},
+            "art-direction": {"style_guide": "guia"}, "character-design": {"character_guide": "guia"},
+            "storyboard-engine": {"scene_plan": "cenas"},
+        }
+        media = {
+            "character-design": [asset("test.png", "character")],
+            "audio-engine": [asset("test.wav", "narration") | {"duration_seconds": 0.1}],
+            "rendering-engine": [asset("test.mp4", "video")],
+        }
+        for stage in STAGES:
+            if stage == "quality-assurance":
+                break
+            self.manifest(stage, hashes, deliverable=text.get(stage, {}), assets=media.get(stage, []))
+
+        def stages():
+            return snapshot(self.config)["episode"]["stages"]
+
+        review = {
+            "deliverable": {"review": "revisão", "reviewer": "revisor"},
+            "verdict": "pass", "playback_reviewed": True,
+        }
+        qa = "quality-assurance"
+        self.manifest(qa, hashes, **review, reviewed_sha256="wrong")
+        self.assertEqual(stages()[qa], "invalid")
+        self.manifest(qa, hashes, **review, reviewed_sha256=media["rendering-engine"][0]["sha256"])
+        self.assertEqual(stages()[qa], "ready")
+        narration = media["audio-engine"][0]
+        for fields in ({"path": "assets/../brief.json"}, {"duration_seconds": 1}, {"sha256": "a" * 64}):
+            self.manifest("audio-engine", hashes, assets=[narration | fields])
+            self.assertEqual(stages()["audio-engine"], "invalid")
+        wav_bytes = bytearray(wav.read_bytes())
+        wav_bytes[24:28] = bytes(4)  # Invalid sample rate in the PCM WAV fixture.
+        wav.write_bytes(wav_bytes)
+        self.manifest("audio-engine", hashes, assets=[asset("test.wav", "narration") | {"duration_seconds": 0.1}])
+        self.assertEqual(stages()["audio-engine"], "invalid")
+        self.manifest("audio-engine", hashes, assets=[narration])
+        wav.unlink()
+        self.assertEqual(stages()["audio-engine"], "invalid")
+        self.assertEqual(stages()[qa], "waiting")
+
+    def test_run_metadata_and_exit_projection(self):
+        registry = self.production / "development-runs.jsonl"
+        start = datetime.now(timezone.utc).isoformat()
+        row = {"agent": "audio", "batch": "002", "branch": "feature/multilingual-audio",
+               "pid": 12345, "started_at": start, "log_name": "codex-audio-002.log"}
+        invalid = [
+            row | {"pid": True}, row | {"log_name": "../secret"}, row | {"branch": "feature/secret"},
+            row | {"started_at": "2026-11-26"}, row | {"extra": "secret"},
+        ]
+        registry.write_bytes(b"".join(json.dumps(record).encode() + b"\n" for record in [row, *invalid]))
+        log = self.production / row["log_name"]
+        with patch("Dashboard.status.inspect_process", return_value={"state": "running", "started": start, "exe": "secret"}):
+            log.write_bytes(b"INFO <script>secret</script>\nCODEX_EXIT=0")
+            data = snapshot(self.config)
+            self.assertEqual(data["registry"]["invalid_records"], len(invalid))
+            self.assertEqual(data["agents"]["audio"]["process"]["state"], "observed")
+            self.assertNotIn("exit_code", data["agents"]["audio"]["log"])
+            log.write_bytes(b"INFO secret\r\nCODEX_EXIT=0\r\n")
+            self.assertEqual(snapshot(self.config)["agents"]["audio"]["log"]["exit_code"], 0)
+            self.assertNotIn("secret", json.dumps(data))
+        with registry.open("ab") as stream:
+            stream.write(json.dumps(row).encode() + b"\n")
+        self.assertIsNone(snapshot(self.config)["agents"]["audio"]["run"])
 
     def test_tail_discards_partial_prefix_and_caps_rows(self):
         log = self.production / "codex-development.log"
@@ -182,8 +280,15 @@ class GitTests(unittest.TestCase):
 @unittest.skipUnless(os.name == "nt", "Windows process inspection")
 class ProcessTests(unittest.TestCase):
     def test_current_process_matches_executable(self):
-        executable = Path(sys.executable).resolve()
+        # On Windows the venv launcher spawns the base interpreter with a separate PID.
+        executable = Path(sys._base_executable).resolve()
         self.assertEqual(process_status(os.getpid(), executable)["state"], "running")
+        launcher = Path(sys.executable).resolve()
+        if launcher != executable:
+            self.assertEqual(process_status(os.getpid(), launcher)["state"], "different process")
+            with subprocess.Popen([str(launcher), "-I", "-B", "-c", "input()"], stdin=subprocess.PIPE) as child:
+                self.assertEqual(process_status(child.pid, launcher)["state"], "running")
+                child.communicate(b"\n", timeout=5)
         self.assertEqual(process_status(os.getpid(), executable.with_name("different.exe"))["state"],
                          "different process")
         self.assertEqual(process_status(2**31 - 1, executable)["state"], "not running")

@@ -11,7 +11,7 @@ from pathlib import Path
 from threading import Thread
 
 from Production.orchestrator.agent_registry import STAGES
-from Production.orchestrator.contracts import validate
+from Dashboard.manifests import MEDIA_LIMIT, validate
 
 MANIFEST_LIMIT = 1024 * 1024
 TAIL_LIMIT = 64 * 1024
@@ -22,6 +22,15 @@ SLUG = re.compile(r"[a-z0-9][a-z0-9-]{0,63}", re.ASCII)
 BRANCH = re.compile(r"(?:(?:feature|fix|release|hotfix|chore)/)?[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}")
 SECRET_HINT = re.compile(r"token|secret|password|credential|api[-_]?key|(?:gh[pousr]|sk)[_-]", re.I)
 LOG_LEVEL = re.compile(r"^(?:\[[^\]\r\n]{1,80}\]\s*|\d{4}-\d\d-\d\d[T ][0-9:.+Z-]+\s+)?\[?(TRACE|DEBUG|INFO|WARN(?:ING)?|ERROR|CRITICAL|FATAL)\b", re.I)
+RUNS = {
+    "backend": ("feature/production-stabilization", "codex-development-002.log", "codex-development.log"),
+    "audio": ("feature/multilingual-audio", "codex-audio-002.log", None),
+    "dashboard": ("feature/local-dashboard", "codex-dashboard-002.log", "codex-dashboard.log"),
+}
+EXIT = re.compile(r"CODEX_EXIT=(0|-?[1-9][0-9]{0,9})", re.ASCII)
+ISO_TIME = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,7})?"
+                      r"(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)", re.ASCII)
+WORKTREE = Path(__file__).resolve().parent.parent
 
 
 def timestamp(value):
@@ -59,13 +68,21 @@ def read_source(root, parts, limit, *, tail=False):
 
 
 def json_source(root, parts):
-    raw, _ = read_source(root, parts, MANIFEST_LIMIT)
-    return json.loads(raw.decode("utf-8-sig")), hashlib.sha256(raw).hexdigest()
+    raw, modified = read_source(root, parts, MANIFEST_LIMIT)
+    data = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique_fields)
+    return data, hashlib.sha256(raw).hexdigest(), timestamp(modified)
+
+
+def unique_fields(pairs):
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError("Duplicate JSON field")
+    return fields
 
 
 def episode_status(root, parts, channel, episode):
     try:
-        brief, brief_hash = json_source(root, (*parts, "brief.json"))
+        brief, brief_hash, brief_time = json_source(root, (*parts, "brief.json"))
         if not isinstance(brief, dict) or (brief.get("channel_id"), brief.get("episode_id")) != (channel, episode):
             raise ValueError("Brief identity")
     except FileNotFoundError:
@@ -73,25 +90,39 @@ def episode_status(root, parts, channel, episode):
     except (OSError, ValueError, RecursionError):
         return {"state": "unknown", "stages": {}}
 
-    stages, hashes = {}, {}
+    stages, hashes, manifests, times = {}, {}, {}, {}
+    remaining = MEDIA_LIMIT
+
+    def asset_file(asset_parts):
+        nonlocal remaining
+        try:
+            path = safe_file(root, (*parts, *asset_parts))
+            remaining -= path.stat().st_size
+        except FileNotFoundError as exc:
+            raise ValueError("Missing asset") from exc
+        if remaining < 0:
+            raise ValueError("Episode exceeds verification limit")
+        return path
+
     for stage, (name, dependencies) in STAGES.items():
         if any(stages[dep] != "ready" for dep in dependencies):
             stages[stage] = "waiting"
             continue
         try:
-            manifest, file_hash = json_source(root, (*parts, name))
-            validate(manifest, stage, episode)
+            manifest, file_hash, times[stage] = json_source(root, (*parts, name))
             expected = {"brief.json": brief_hash}
             expected.update({STAGES[dep][0]: hashes[dep] for dep in dependencies})
+            validate(manifest, stage, episode, asset_file, manifests)
             stages[stage] = manifest["status"] if manifest.get("dependency_hashes") == expected else "stale"
             hashes[stage] = file_hash
+            manifests[stage] = manifest
         except FileNotFoundError:
             stages[stage] = "available"
         except OSError:
             stages[stage] = "unknown"
         except (ValueError, TypeError, RecursionError):
             stages[stage] = "invalid"
-    return {"state": "available", "stages": stages}
+    return {"state": "available", "stages": stages, "stage_times": times, "modified": brief_time}
 
 
 def event_row(line):
@@ -134,11 +165,78 @@ def recent(root, parts, stale_after, *, events=False):
     lines = raw.decode("utf-8-sig", errors="replace").splitlines()
     projector = event_row if events else log_row
     rows = [row for line in lines if line.strip() and (row := projector(line)) is not None]
-    return {
+    result = {
         "state": "stale" if datetime.now(timezone.utc).timestamp() - modified > stale_after else "available",
         "modified": timestamp(modified),
         "items": rows[-20:][::-1],
     }
+    if not events:
+        last_line = raw.rstrip(b"\r\n").rpartition(b"\n")[2].rstrip(b"\r")
+        marker = EXIT.fullmatch(last_line.decode("ascii", errors="replace")) if raw.endswith(b"\n") else None
+        if marker:
+            result["exit_code"] = int(marker[1])
+    return result
+
+
+def development_runs(root, stale_after):
+    try:
+        raw, modified = read_source(root, ("Production", "development-runs.jsonl"), TAIL_LIMIT)
+    except FileNotFoundError:
+        return {"state": "missing"}, {}
+    except (OSError, ValueError):
+        return {"state": "unknown"}, {}
+    rows, invalid, seen = {}, 0, set()
+    lines = raw.split(b"\n")
+    if lines.pop():
+        invalid += 1
+    for line in lines:
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line.decode("utf-8-sig"), object_pairs_hook=unique_fields)
+            if not isinstance(row, dict) or set(row) != {"agent", "batch", "branch", "pid", "started_at", "log_name"}:
+                raise ValueError("Invalid run fields")
+            agent, pid, started = row["agent"], row["pid"], row["started_at"]
+            if (not isinstance(agent, str) or agent not in RUNS or row["batch"] != "002"
+                    or (row["branch"], row["log_name"]) != RUNS[agent][:2]
+                    or type(pid) is not int or not 0 < pid <= 2**31 - 1
+                    or not isinstance(started, str) or not ISO_TIME.fullmatch(started)):
+                raise ValueError("Invalid run metadata")
+            row["started_at"] = datetime.fromisoformat(started).astimezone(timezone.utc).isoformat()
+            if agent in seen:
+                rows.pop(agent, None)
+                raise ValueError("Ambiguous run")
+            seen.add(agent)
+            rows[agent] = row
+        except (ValueError, OverflowError, RecursionError):
+            invalid += 1
+    state = "invalid" if invalid else (
+        "stale" if datetime.now(timezone.utc).timestamp() - modified > stale_after else "available"
+    )
+    return {"state": state, "modified": timestamp(modified), "invalid_records": invalid}, rows
+
+
+def development_status(root, stale_after):
+    registry, runs = development_runs(root, stale_after)
+    agents = {}
+    for agent, (branch, filename, previous) in RUNS.items():
+        log = recent(root, ("Production", filename), stale_after)
+        run = runs.get(agent)
+        process = {"state": "unknown"}
+        if run:
+            identity = inspect_process(run["pid"])
+            process = {"state": identity["state"]}
+            if "started" in identity:
+                difference = abs((datetime.fromisoformat(identity["started"])
+                                  - datetime.fromisoformat(run["started_at"])).total_seconds())
+                process["state"] = "observed" if difference <= 2 else "different process"
+        exit_code = log.pop("exit_code", None)
+        if exit_code is not None and (not run or log["modified"] >= run["started_at"]):
+            log["exit_code"] = exit_code
+        agents[agent] = {"branch": branch, "log_name": filename, "run": run, "log": log, "process": process}
+        if previous:
+            agents[agent]["previous_log"] = recent(root, ("Production", previous), stale_after)
+    return registry, agents
 
 
 def bounded_command(args, limit, *, env=None):
@@ -224,9 +322,7 @@ def parse_git(raw):
     return {"state": "available", "branch": branch, "commit": commit, "changes": counts}
 
 
-def process_status(pid, expected_exe):
-    if pid is None:
-        return {"state": "not configured"}
+def inspect_process(pid):
     if os.name != "nt":
         return {"state": "unknown"}
     powershell = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32/WindowsPowerShell/v1.0/powershell.exe"
@@ -243,22 +339,51 @@ def process_status(pid, expected_exe):
         data = json.loads(payload)
         if data == [None]:
             return {"state": "not running"}
-        if os.path.normcase(data["exe"]) != os.path.normcase(str(expected_exe)):
-            return {"state": "different process"}
         started = datetime.fromisoformat(data["started"]).astimezone(timezone.utc).isoformat()
-        return {"state": "running", "started": started}
-    except (OSError, ValueError, LookupError, TypeError, subprocess.SubprocessError):
+        return {"state": "running", "started": started, "exe": data["exe"]}
+    except (OSError, ValueError, OverflowError, LookupError, TypeError, subprocess.SubprocessError):
+        return {"state": "unknown"}
+
+
+def process_status(pid, expected_exe):
+    if pid is None:
+        return {"state": "not configured"}
+    observed = inspect_process(pid)
+    if observed["state"] != "running":
+        return observed
+    if os.path.normcase(observed["exe"]) != os.path.normcase(str(expected_exe)):
+        return {"state": "different process"}
+    return {"state": "running", "started": observed["started"]}
+
+
+def report_status(root, name):
+    try:
+        raw, modified = read_source(root, (name,), TAIL_LIMIT)
+        if not raw.strip():
+            return {"state": "invalid"}
+        return {"state": "available", "modified": timestamp(modified)}
+    except FileNotFoundError:
+        return {"state": "missing"}
+    except (OSError, ValueError):
         return {"state": "unknown"}
 
 
 def snapshot(config):
     parts = ("Production", "channels", config.channel, "episodes", config.episode)
+    registry, agents = development_status(config.source_root, config.stale_after)
     return {
         "updated": datetime.now(timezone.utc).isoformat(),
         "git": git_status(config.source_root),
         "episode": {"channel": config.channel, "id": config.episode,
                     **episode_status(config.source_root, parts, config.channel, config.episode)},
         "events": recent(config.source_root, (*parts, "events.jsonl"), config.stale_after, events=True),
-        "development": recent(config.source_root, ("Production", "codex-development.log"), config.stale_after),
+        "development": agents["backend"]["previous_log"],
+        "agents": agents,
+        "registry": registry,
+        "dashboard_git": git_status(WORKTREE),
+        "reports": {
+            "backend": report_status(config.source_root, "DEVELOPMENT-BATCH-002-REPORT.md"),
+            "dashboard": report_status(WORKTREE, "DASHBOARD-BATCH-002-REPORT.md"),
+        },
         "process": process_status(config.process_pid, config.process_exe),
     }

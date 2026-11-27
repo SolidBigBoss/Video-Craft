@@ -36,10 +36,11 @@ The default source is `D:\Video Craft` and the selected episode is
 py -3.12 -B -m Dashboard --source-root 'D:\Video Craft' --channel canal-historia --episode guerra-dos-emus --port 8765 --stale-after 3600
 ```
 
-The browser polls every five seconds and keeps the last successful snapshot
-visible if a refresh fails. Event and development-log freshness uses the
-file's modification time and defaults to one hour. Episode stage freshness
-uses SHA-256 dependency hashes, as in the production orchestrator.
+The pt-BR dashboard groups development, audiovisual production, planning,
+and blockers. The browser polls every five seconds after each completed
+request and keeps the last successful snapshot visible if a refresh fails.
+Event, run registry and log freshness uses the file's modification time
+and defaults to one hour. Stage freshness uses SHA-256 dependency hashes.
 
 - The working-tree card shows the branch, commit, and counts of staged,
   unstaged, untracked, and conflicted entries. Git filenames stay out of
@@ -52,19 +53,20 @@ uses SHA-256 dependency hashes, as in the production orchestrator.
   starting with a letter or digit. The dashboard reads the selected
   episode's `brief.json`, the orchestrator's fixed stage manifest filenames,
   and `events.jsonl` under `Production/channels/<channel>/episodes/<episode>/`.
-  Each manifest is capped at 1 MiB. Links and junctions below the source
-  root are rejected for these reads.
-- The event stream and `Production/codex-development.log` each show up to
-  20 entries from the last 64 KiB. Events show recognized types, timestamps,
-  stages, and statuses. The development tail shows recognized severity
-  labels and marks other lines as hidden. This keeps free-form messages,
-  prompts, error details, and paths out of the response.
+  Each manifest is capped at 1 MiB. The dashboard validates schema 0.2
+  and its required assets in the episode directory before marking a
+  deliverable ready. Links and junctions below the source root are rejected.
+- The event stream and each allowlisted log are sampled over their last
+  64 KiB, with up to 20 entries. The dashboard reads the three batch 002
+  logs, optional historical logs and the coordinator's
+  `Production/development-runs.jsonl`. Results use allowlisted metadata,
+  recognized severity labels and a terminal exit code, when present.
 - On Windows, append `--process-pid <pid> --process-exe '<absolute executable path>'`
   to check a process. The dashboard reports running only when the PID and
   executable path match a live process, and shows the reported start time
   so you can recognize restarts. Inaccessible process metadata is unknown.
-  PID reuse by the same executable can be distinguished by the displayed
-  start time.
+  For Windows venvs, use the executable image for the selected PID.
+  The launcher and the base interpreter can have separate PIDs.
 
 The server binds to IPv4 loopback. The status endpoint and bundled assets
 use read-only HTTP methods. Python's standard library serves the page and
@@ -76,4 +78,4 @@ Run the dashboard suite from this checkout:
 py -3.12 -B -m unittest discover -s Dashboard/tests -v
 ```
 
-See [DEVELOPMENT.md](DEVELOPMENT.md) for the recorded verification results.
+See [the batch 002 report](DASHBOARD-BATCH-002-REPORT.md) for the commands and verification results.

@@ -1,27 +1,96 @@
 ﻿<!doctype html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Video Craft Dashboard</title>
+  <title>Painel Video Craft</title>
   <link rel="stylesheet" href="/dashboard.css">
   <script src="/dashboard.js" defer></script>
 </head>
 <body>
-  <main>
-    <header>
-      <h1>Video Craft</h1>
-      <p id="refresh" role="status">Loading dashboard…</p>
-    </header>
-    <div class="summary">
-      <section><h2>Working tree</h2><div id="git">Loading…</div></section>
-      <section><h2>Configured process</h2><div id="process">Loading…</div></section>
+  <a class="skip" href="#conteudo">Ir para o conteúdo</a>
+  <header class="masthead">
+    <div class="shell">
+      <p class="brand">Video Craft</p>
+      <h1>Painel de acompanhamento</h1>
+      <p id="refresh" role="status">Carregando dados locais…</p>
+      <nav aria-label="Áreas do painel">
+        <a href="#desenvolvimento">Desenvolvimento</a>
+        <a href="#producao">Produção audiovisual</a>
+        <a href="#planejamento">Planejamento</a>
+        <a href="#impedimentos">Impedimentos</a>
+        <a href="#ajuda">Ajuda</a>
+      </nav>
     </div>
-    <section><h2>Episode</h2><div id="episode">Loading…</div></section>
-    <div class="summary">
-      <section><h2>Production events</h2><div id="events">Loading…</div></section>
-      <section><h2>Development log</h2><div id="development">Loading…</div></section>
-    </div>
+  </header>
+  <main class="shell" id="conteudo" tabindex="-1">
+    <noscript>Ative o JavaScript para consultar os estados do painel.</noscript>
+    <section id="desenvolvimento" aria-labelledby="dev-titulo">
+      <h2 id="dev-titulo">Desenvolvimento</h2>
+      <p>O registro do coordenador identifica a execução. Progresso depende de evidências das entregas, como arquivos, commits e resultados de testes associados à tarefa.</p>
+      <p id="registry"></p>
+      <div id="agents" class="grid"></div>
+      <div class="grid repositories">
+        <article><h3>Repositório da fonte</h3><div id="source-git"></div></article>
+        <article><h3>Worktree do painel</h3><div id="dashboard-git"></div></article>
+        <article><h3>Processo configurado</h3><div id="process"></div></article>
+      </div>
+    </section>
+    <section id="producao" aria-labelledby="prod-titulo">
+      <h2 id="prod-titulo">Produção audiovisual</h2>
+      <div id="episode"></div>
+      <h3>Eventos recentes do episódio</h3>
+      <div id="events"></div>
+    </section>
+    <section id="planejamento" aria-labelledby="plan-titulo">
+      <h2 id="plan-titulo">Planejamento</h2>
+      <p>Roadmap da produção de 26/11/2026. As prioridades indicam a ordem proposta.</p>
+      <div class="grid">
+        <article>
+          <h3>P0 · Piloto de qualidade</h3>
+          <ul>
+            <li><strong>VC-001</strong> Revisar o lote 001 e integrar com testes e commits separados.</li>
+            <li><strong>VC-002</strong> Migrar a pesquisa do piloto para 0.2, validar o worker e preparar o ambiente Stickman B6.</li>
+            <li><strong>VC-003</strong> Criar uma amostra com identidade editorial, roteiro, personagens, storyboard e mixagem.</li>
+            <li><strong>VC-004</strong> Renderizar o piloto vertical e revisar a reprodução técnica e editorial.</li>
+            <li><strong>VC-005</strong> Acompanhar tarefas, entregas, logs e estados da produção neste painel.</li>
+          </ul>
+        </article>
+        <article>
+          <h3>P1 · Internacionalização</h3>
+          <ul>
+            <li><strong>VC-006</strong> Produzir e revisar mixes, legendas e metadados em en-US, pt-BR e es-419. Validar licenças, acesso a faixas adicionais e upload não listado quando autorizado.</li>
+          </ul>
+        </article>
+        <article>
+          <h3>P2 · Operação e crescimento</h3>
+          <ul>
+            <li><strong>VC-007</strong> Serializar estado e eventos, controlar concorrência e recuperar execuções.</li>
+            <li><strong>VC-008</strong> Organizar catálogo editorial, pesquisa, direitos e proveniência.</li>
+            <li><strong>VC-009</strong> Medir desempenho e custo de um piloto de 10 a 20 Shorts.</li>
+            <li><strong>VC-010</strong> Preparar exportação, publicação assistida e análise por canais oficiais.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+    <section id="impedimentos" aria-labelledby="imp-titulo">
+      <h2 id="imp-titulo">Impedimentos</h2>
+      <div id="blockers"></div>
+    </section>
+    <details id="ajuda">
+      <summary>Glossário e ajuda</summary>
+      <dl>
+        <dt>Processo observado</dt><dd>O Windows encontrou o PID do registro com horário de início compatível. A identidade do executável é verificada separadamente quando configurada.</dd>
+        <dt>Marcador de saída</dt><dd>O log registrou o encerramento. Código 0 indica saída bem-sucedida do processo. A entrega, o commit e os testes precisam de evidências próprias.</dd>
+        <dt>Commit observado</dt><dd>Revisão atual do repositório inspecionado. Para atribuir a revisão a uma entrega, é necessário verificar seu conteúdo.</dd>
+        <dt>Manifesto pronto</dt><dd>O dashboard validou o contrato 0.2, as dependências e as evidências exigidas para a etapa. QA exige registro de revisão da reprodução com o hash do vídeo atual.</dd>
+        <dt>Ausente</dt><dd>Arquivo ou registro esperado indisponível por ausência.</dd>
+        <dt>Desatualizado</dt><dd>Um log ou registro ultrapassou o limite de idade, ou o manifesto perdeu a correspondência com seus insumos.</dd>
+        <dt>Desconhecido ou inválido</dt><dd>A leitura ou identidade ficou sem confirmação, ou o conteúdo falhou na validação.</dd>
+        <dt>Em espera</dt><dd>Uma etapa anterior precisa ficar pronta antes que a etapa seja avaliada.</dd>
+      </dl>
+      <p>Datas e horários são exibidos no fuso do navegador. A atualização é automática enquanto o painel estiver aberto.</p>
+    </details>
   </main>
 </body>
 </html>
