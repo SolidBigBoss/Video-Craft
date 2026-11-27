@@ -1,0 +1,26 @@
+{
+  "fps": 30,
+  "duration_frames": 1260,
+  "duration_seconds": 42,
+  "scenes": [
+    {"id": "alert", "start_frame": 0, "end_frame_exclusive": 180},
+    {"id": "wheat", "start_frame": 180, "end_frame_exclusive": 360},
+    {"id": "control", "start_frame": 360, "end_frame_exclusive": 570},
+    {"id": "scatter", "start_frame": 570, "end_frame_exclusive": 810},
+    {"id": "withdraw", "start_frame": 810, "end_frame_exclusive": 1050},
+    {"id": "nickname", "start_frame": 1050, "end_frame_exclusive": 1260}
+  ],
+  "opening_cut_frames": [36, 98],
+  "cues": [
+    {
+      "id": "emu-call-01",
+      "scene_id": "alert",
+      "subject": "Emu A",
+      "onset_frame": 15,
+      "peak_frame": 23,
+      "end_frame_exclusive": 33,
+      "duration_frames": 18,
+      "duration_seconds": 0.6
+    }
+  ]
+}

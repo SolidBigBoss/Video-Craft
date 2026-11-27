@@ -21,3 +21,22 @@ rendering dependencies are ready. From `Production`, run:
 The provider binds to this episode and this composition. Its result remains a draft
 and cannot unlock QA or publishing. Native render logs and probe results persist
 in standalone mode. Worker mode installs the hashed MP4 through the runner.
+
+## Pilot 004
+
+Use the installed Node and a new output directory. Run `opening` first and
+inspect the opening sheet and native QA before running `finish` on the same
+directory. Both commands use the installed Huashu CLI and FFmpeg.
+
+```powershell
+$node = './tools/node-v26.13.1-win-x64/node.exe'
+$out = 'Production/channels/canal-historia/episodes/guerra-dos-emus/outputs/pilot-batch-004/visual'
+& $node Production/engines/huashu/render-pilot-004.mjs opening $out
+& $node Production/engines/huashu/render-pilot-004.mjs finish $out
+& $node --test Production/engines/huashu/test-pilot-004.mjs
+```
+
+`emu-pilot-004-cues.json` supplies the frame grid for all six scenes and the
+separate audio handoff. `finish` joins the verified scenes and checks the
+master's presentation timestamps, exact frame count, video-only stream and
+complete decode. The package is a draft with editorial QA pending.

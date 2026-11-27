@@ -83,3 +83,9 @@ Passaram 16 testes do painel e 25 de Production com FFmpeg existente. O smoke op
 ## 2026-11-27 — Agent Deck e organização
 
 Dashboard com janelas por agente, launcher JSONL, estrutura de documentos e logs. 22 testes, smoke de navegador e Codex real aprovados. [Relatório](docs/development/reports/AGENT-DECK-IMPLEMENTATION.md).
+
+## 2026-11-27 · PILOT-BATCH-004
+
+Na branch `feature/pilot-visual-refinement`, o Huashu renderizou seis cenas e o master visual silencioso de 42 s. FFprobe e FFmpeg verificaram 1.260 quadros na grade, 1080 × 1920, 30 fps e decodificação integral. O validador de áudio classificou o master como `technical-match`. O cue `emu-call-01` foi conferido nas pranchas e comparado com o PCM da faixa independente, com desvios inferiores a um frame.
+
+Production passou 30/30 com FFmpeg, fixture de handoff e smoke Piper. Dashboard passou 22/22, e os dois testes novos do Huashu passaram. A captura com quatro workers atingiu timeout no CDP. A captura serial concluiu o lote. QA editorial, reprodução integrada e aprovação humana seguem pendentes. [Relatório e evidências](docs/development/reports/PILOT-BATCH-004-REPORT.md)

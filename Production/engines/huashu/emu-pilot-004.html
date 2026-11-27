@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wheatbelt visual study</title>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/om.js"></script>
+<script src="timing.js"></script>
+<style>
+html, body { margin: 0; overflow: hidden; background: #513928; }
+canvas { display: block; }
+</style>
+</head>
+<body>
+<main data-composition-id="wheatbelt" data-om-signature="off" data-width="1080" data-height="1920" data-duration="6">
+  <canvas id="picture" width="1080" height="1920" aria-label="Animated emus scattering across a wheat field"></canvas>
+</main>
+<script>
+const ctx = document.querySelector('#picture').getContext('2d');
+const width = 1080;
+const height = 1920;
+const sky = ctx.createLinearGradient(0, 0, 0, 1300);
+sky.addColorStop(0, '#293a41');
+sky.addColorStop(.62, '#c58559');
+sky.addColorStop(1, '#efbf79');
+const earth = ctx.createLinearGradient(0, 900, 0, height);
+earth.addColorStop(0, '#ae7345');
+earth.addColorStop(1, '#402c28');
+
+function ellipse(x, y, rx, ry, color, rotation = 0) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx, ry, rotation, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function line(points, color, weight) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = weight;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(...points[0]);
+  for (const point of points.slice(1)) ctx.lineTo(...point);
+  ctx.stroke();
+}
+
+function emu(x, y, scale, direction, runTime, alert, call = 0) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(direction * scale, scale);
+  ellipse(0, 9, 117, 21, '#482b285c');
+  const running = Math.min(1, runTime * 8);
+  ctx.translate(0, -running * (1 - Math.cos(runTime * 34)) * 5);
+  for (const side of [0, 1]) {
+    const phase = (runTime * 2.7 + side * .5) % 1;
+    const planted = phase < .56;
+    const lift = planted ? 0 : Math.sin(Math.PI * (phase - .56) / .44);
+    const stride = planted ? 1 - 2 * phase / .56 : -Math.cos(Math.PI * (phase - .56) / .44);
+    const ankle = [running * stride * 60 + side * 16, -running * lift * 38];
+    line([[side * 30 - 15, -126], [ankle[0] * .55 - 26, -65 - lift * 15],
+      ankle, [ankle[0] + 24 - lift * 8, ankle[1] + lift * 12]],
+      side ? '#75473b' : '#51322d', 12);
+  }
+  ellipse(-18, -152, 119, 63, '#453333', -.16);
+  for (let i = 0; i < 11; i++) {
+    ellipse(-104 + i * 16, -157 + 11 * Math.sin(i), 39, 13,
+      ['#92684b', '#75503d', '#ad8058'][i % 3], -.41);
+  }
+  const head = [109 + 21 * (1 - alert) + 2 * call, -237 - 76 * alert - 5 * call];
+  const throat = [head[0] - 13 + 3 * call, head[1] + 21];
+  line([[60, -152], [81, -208], throat, head], '#494042', 32);
+  if (call > 0) ellipse(throat[0] + 7, throat[1], 9 + 4 * call, 18, '#494042', -.32);
+  ellipse(...head, 30, 22, '#474a47', -.2);
+  const hinge = [head[0] + 19, head[1] + 5];
+  const upper = [head[0] + 47, head[1] + 7];
+  const lower = [head[0] + 44, head[1] + 7 + 13 * call];
+  if (call > 0) {
+    ctx.fillStyle = '#352825';
+    ctx.beginPath();
+    ctx.moveTo(...hinge);
+    ctx.lineTo(...upper);
+    ctx.lineTo(...lower);
+    ctx.fill();
+    line([hinge, lower], '#976b4d', 6);
+  }
+  line([hinge, upper], '#bb8d5d', 9);
+  const blink = runTime === 0 && alert > .63 && alert < .72 ? 1 : 5;
+  ellipse(head[0] + 12, head[1] - 6, 5, blink, '#f6d38b');
+  ellipse(head[0] + 13, head[1] - 6, 2, Math.min(2, blink), '#201d1c');
+  ctx.restore();
+}
+
+function wheat(t, front) {
+  const count = front ? 125 : 285;
+  for (let i = 0; i < count; i++) {
+    const x = (i * 197.33) % 1720 - 240;
+    const y = (front ? 1530 : 940) + (i * 71.17) % (front ? 430 : 485);
+    const size = (front ? 90 : 25) + (i * 17.23) % (front ? 136 : 68);
+    const bend = Math.sin(t * 2.6 + i * 1.3) * size * .12;
+    const color = (front ? ['#bc8243', '#db9f51', '#8d573b'] :
+      ['#d59e5e', '#bf8245', '#ae7140'])[i % 3];
+    line([[x, y], [x + bend * .5, y - size * .56], [x + bend, y - size]],
+      color, front ? 4 : 2);
+    for (const side of [-1, 1]) {
+      ellipse(x + bend + side * size * .044, y - size * .95,
+        size * .026, size * .08, color, side * .45);
+    }
+  }
+}
+
+function landscape(t) {
+  ctx.fillStyle = sky;
+  ctx.fillRect(-400, -400, 2400, 2800);
+  ellipse(768, 518, 144, 144, '#f1bf80');
+  ellipse(94 - t * 3, 862, 785, 144, '#806654', -.04);
+  ellipse(894 - t * 7, 881, 612, 112, '#9d7352', .08);
+  ctx.fillStyle = earth;
+  ctx.fillRect(-400, 912, 2400, 1488);
+  for (let i = -4; i < 9; i++) {
+    line([[530 + i * 47, 925], [520 + i * 140, 1250], [500 + i * 330, 2000]],
+      '#54352755', 12 + Math.abs(i) * 3);
+  }
+  wheat(t, false);
+}
+
+function smooth(x) {
+  const u = Math.max(0, Math.min(1, x));
+  return u * u * (3 - 2 * u);
+}
+
+function callAt(frame) {
+  const { onset_frame: onset, peak_frame: peak, end_frame_exclusive: end } = timing.cues[0];
+  if (frame < onset || frame >= end) return 0;
+  return frame < peak ? smooth((frame - onset + 1) / (peak - onset + 1)) :
+    smooth((end - frame) / (end - peak));
+}
+
+function opening(t, frame) {
+  const escape = Math.max(0, t - 1.45);
+  const alert = Math.min(1, .22 + t * .77);
+  const foreground = Math.max(0, t - 2.12);
+  const foregroundX = 489 + foreground * 242;
+  const foregroundY = 1450 + foreground * 43;
+  // Start on the alert bird, reveal the whole flock, then pan with the nearest runner.
+  ctx.save();
+  if (frame < timing.opening_cut_frames[0]) {
+    const push = 2.1 + 1.1 * (1 - Math.pow(Math.max(0, 1 - t / .55), 2));
+    ctx.translate(width / 2, 870);
+    ctx.scale(push, push);
+    ctx.translate(-670, -974 - 24 * alert);
+  } else if (frame >= timing.opening_cut_frames[1]) {
+    ctx.translate(width / 2, 1030);
+    ctx.scale(1.42, 1.42);
+    ctx.translate(-Math.min(1230, foregroundX + 65), -foregroundY + 220);
+  }
+  landscape(t);
+  emu(295 - escape * 116, 1045 - escape * 19, .52, -1, escape, alert);
+  const second = Math.max(0, t - 1.73);
+  if (frame >= timing.opening_cut_frames[0]) {
+    emu(721 + second * 167, 1173 - second * 37, .73, 1, second, alert);
+  }
+  emu(foregroundX, foregroundY, 1.58, 1, foreground,
+    alert - Math.min(.62, foreground), callAt(frame));
+  wheat(t, true);
+  ctx.restore();
+}
+
+function stubble(t) {
+  for (let i = 0; i < 100; i++) {
+    const x = (i * 137.51) % 1190 - 55;
+    const y = 1060 + (i * 43.17) % 620;
+    const length = 30 + (y - 1060) * .19;
+    const tip = [x + length, y - 11 - 3 * Math.sin(3 * t + i)];
+    line([[x, y], [x + length * .4, y - 15], tip], '#8d573b', 4);
+    ellipse(...tip, 11, 4, '#db9f51', -.16);
+  }
+}
+
+function person(x, y, scale, role, { turn = 0, walk = 0, reach = 0, stalk = false } = {}) {
+  const farmer = role === 'farmer';
+  const shirt = farmer ? '#a5845c' : role === 'lead' ? '#635d49' : '#7b7153';
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  ellipse(37, 2, 85, 12, '#402c286c', -.12);
+  for (const side of [-1, 1]) {
+    const step = walk ? Math.sin(walk * 8) * side : 0;
+    const foot = [side * 18 + step * 18, -Math.max(0, step) * 11];
+    line([[side * 13, -84], [side * 14 + step * 6, -43], foot], '#4a3b38', 21);
+    line([foot, [foot[0] + 12, foot[1]]], '#392d2a', 10);
+  }
+  line([[0, -90], [0, -146]], shirt, 57);
+  const hand = [38 + 47 * reach, -119 - 44 * reach];
+  line([[-23, -151], [-33, -113], [-27, -88]], shirt, 15);
+  line([[22, -151], [36, -125], hand], shirt, 15);
+  ellipse(...hand, 7, 7, '#bc8a67');
+  if (stalk) {
+    line([hand, [hand[0] + 14, hand[1] - 19], [hand[0] + 38, hand[1] - 26]], '#ce9a59', 3);
+    ellipse(hand[0] + 39, hand[1] - 26, 8, 4, '#db9f51', -.25);
+  }
+  ellipse(turn * 9, -184, 19, 24, '#bc8a67', turn * .14);
+  ellipse(turn * 12 + 4, -192, 3, 2, '#4a3b38');
+  ellipse(turn * 9, -204, 22, 14, '#4e4034');
+  ellipse(turn * 9 + (farmer ? 0 : 6), -199, farmer ? 39 : 24, farmer ? 5 : 4, '#4e4034');
+  ctx.restore();
+}
+
+function laterScene(id, t, local) {
+  if (id === 'wheat') {
+    ctx.translate(-26 * smooth(local / 6), -35);
+    ctx.scale(1.08, 1.08);
+    landscape(t);
+    stubble(t);
+    person(448, 1380, 1.95, 'farmer', {
+      turn: .55, reach: .17 + .63 * smooth((local - .6) / 2) - .26 * smooth((local - 4) / 2), stalk: true,
+    });
+  } else if (id === 'control') {
+    ctx.translate(0, -78 - local * 9);
+    ctx.scale(1, 1.12);
+    landscape(t);
+    stubble(t);
+    const crossing = Math.max(0, local - 3.8);
+    if (crossing > 0) emu(-90 + crossing * 145, 1125 + crossing * 24, .57, 1, crossing, .4);
+    person(292, 1395, 1.42, 'lead', { turn: .2 + .7 * smooth(local - 2) });
+    person(426, 1440, 1.48, 'farmer', { turn: .8, reach: smooth((local - 1) / 1.7) });
+    person(576, 1390, 1.31, 'second', { turn: -.7 + 1.5 * smooth(local - 3) });
+  } else if (id === 'scatter') {
+    landscape(t);
+    const first = Math.max(0, local - .18);
+    const second = Math.max(0, local - 1.12);
+    const third = Math.max(0, local - 2.74);
+    emu(551 - first * 173, 1290 + first * 19, .91, -1, first, .38);
+    emu(612 + second * 157, 1130 - second * 24, .63, 1, second, .43);
+    emu(385 + third * 180, 1415 + third * 34, 1.18, 1, third, .48);
+    person(268, 1510, 1.35, 'farmer', { turn: .5 - 1.5 * smooth((local - 2.3) / 2) });
+  } else if (id === 'withdraw') {
+    landscape(t);
+    line([[1070, 952], [775, 1100], [503, 1470]], '#b3815688', 79);
+    const distance = local / 8;
+    person(640 + 292 * distance, 1295 - 279 * distance, 1.03 - .58 * distance,
+      'lead', { turn: .8, walk: local });
+    person(552 + 288 * distance, 1350 - 290 * distance, 1.12 - .62 * distance,
+      'second', { turn: .74, walk: local + .3 });
+    ellipse(446, 1521, 167, 13, '#402c2877', -.19);
+    person(315, 1510, 1.9, 'farmer', { turn: .9 - .34 * smooth(local / 7) });
+  } else {
+    ctx.translate(-60 - local * 6, -145);
+    ctx.scale(1.13, 1.13);
+    landscape(t);
+    const crossing = Math.max(0, local - .38);
+    emu(-95 + crossing * 216, 1112 - crossing * 9, .58, 1, crossing, .55);
+    wheat(t + .2, true);
+  }
+  wheat(t, true);
+}
+
+const timeline = gsap.timeline({ paused: true });
+const { fps } = timing;
+const duration = (segment.end_frame_exclusive - segment.start_frame) / fps;
+document.querySelector('main').dataset.duration = duration;
+
+function draw(localTime) {
+  const frame = Math.min(segment.end_frame_exclusive - 1,
+    segment.start_frame + Math.floor(localTime * fps + 1e-5));
+  const t = frame / fps;
+  if (segment.id === 'alert') {
+    opening(t, frame);
+  } else {
+    ctx.save();
+    laterScene(segment.id, t, (frame - segment.start_frame) / fps);
+    ctx.restore();
+  }
+}
+
+timeline.addLabel('scene:' + segment.id, 0);
+if (segment.id === 'alert') {
+  timeline.addLabel('shot:wide', timing.opening_cut_frames[0] / fps);
+  timeline.addLabel('shot:follow', timing.opening_cut_frames[1] / fps);
+  timeline.addLabel('cue:' + timing.cues[0].id, timing.cues[0].onset_frame / fps);
+}
+OM.clock(timeline, draw, duration);
+window.__timelines = { wheatbelt: timeline };
+draw(0);
+</script>
+</body>
+</html>
