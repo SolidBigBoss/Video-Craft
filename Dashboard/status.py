@@ -1,4 +1,4 @@
-﻿"""Read-only collectors for the local Video Craft dashboard."""
+"""Read-only collectors for the local Video Craft dashboard."""
 import hashlib
 import json
 import os
@@ -12,6 +12,7 @@ from threading import Thread
 
 from Production.orchestrator.agent_registry import STAGES
 from Dashboard.manifests import MEDIA_LIMIT, validate, validate_asset
+from Dashboard.activity import project_activity
 
 MANIFEST_LIMIT = 1024 * 1024
 TAIL_LIMIT = 64 * 1024
@@ -158,7 +159,7 @@ def log_row(line):
     return level or "Log entry (message hidden)"
 
 
-def recent(root, parts, stale_after, *, events=False):
+def recent(root, parts, stale_after, *, events=False, activity=False):
     try:
         raw, modified = read_source(root, parts, TAIL_LIMIT, tail=True)
     except FileNotFoundError:
@@ -176,6 +177,8 @@ def recent(root, parts, stale_after, *, events=False):
         "modified": timestamp(modified),
         "items": rows[-20:][::-1],
     }
+    if activity and not events:
+        result["activity"] = project_activity(raw)
     if not events:
         last_line = raw.rstrip(b"\r\n").rpartition(b"\n")[2].rstrip(b"\r")
         marker = EXIT.fullmatch(last_line.decode("ascii", errors="replace")) if raw.endswith(b"\n") else None
@@ -186,7 +189,10 @@ def recent(root, parts, stale_after, *, events=False):
 
 def development_runs(root, stale_after):
     try:
-        raw, modified = read_source(root, ("Production", "development-runs.jsonl"), TAIL_LIMIT, tail=True)
+        try:
+            raw, modified = read_source(root, ("Production", "logs", "development", "development-runs.jsonl"), TAIL_LIMIT, tail=True)
+        except FileNotFoundError:
+            raw, modified = read_source(root, ("Production", "development-runs.jsonl"), TAIL_LIMIT, tail=True)
     except FileNotFoundError:
         return {"state": "missing"}, {}
     except (OSError, ValueError):
@@ -244,7 +250,9 @@ def development_status(root, stale_after):
             process = "invalid"
             finished = None
             if run:
-                log = recent(root, ("Production", f"{prefix}-{number}.log"), stale_after)
+                log = recent(root, ("Production", "logs", "development", agent, f"{prefix}-{number}.log"), stale_after, activity=True)
+                if log["state"] == "missing":
+                    log = recent(root, ("Production", f"{prefix}-{number}.log"), stale_after, activity=True)
                 exit_code = log.pop("exit_code", None)
                 started = datetime.fromisoformat(run["started_at"])
                 if exit_code is not None and datetime.fromisoformat(log["modified"]) >= started:
@@ -397,12 +405,16 @@ def report_status(root, *parts):
 
 
 def run_report(root, agent, batch):
-    if agent == "audio":
+    prefix = {"audio": "AUDIO", "dashboard": "DASHBOARD"}.get(agent, "PILOT" if batch == "003" else "DEVELOPMENT")
+    name = f"{prefix}-BATCH-{batch}-REPORT.md"
+    result = report_status(root, "docs", "development", "reports", name)
+    if result["state"] == "missing":
+        result = report_status(root, name)
+    if result["state"] == "missing" and agent == "dashboard":
+        result = report_status(WORKTREE, name)
+    if result["state"] == "missing" and agent == "audio":
         return {"state": "unavailable"}
-    if agent == "dashboard":
-        return report_status(WORKTREE, f"DASHBOARD-BATCH-{batch}-REPORT.md")
-    prefix = "PILOT" if batch == "003" else "DEVELOPMENT"
-    return report_status(root, f"{prefix}-BATCH-{batch}-REPORT.md")
+    return result
 
 
 def roadmap_status(root):

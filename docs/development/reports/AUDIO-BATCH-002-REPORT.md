@@ -4,7 +4,7 @@
 
 ## Entrega
 
-A CLI em [Production/localization](Production/localization/README.md) gera um pacote independente do orquestrador 0.2. O exemplo tem duas cenas de 4 s em uma timeline comum. Inclui três mixes PCM16 estéreo a 48 kHz, M&E sintético separado, narração separada, clipes por cena, SRT/VTT, título e descrição por idioma e manifesto com duração, níveis e SHA-256. Os arquivos gerados ficam em `tools/audio-batch-002/example/`, ignorado pelo Git. O espanhol contém tons de referência. O master visual de teste usa duas cores e o mix inglês. O pacote registra QA pendente.
+A CLI em [Production/localization](../../../Production/localization/README.md) gera um pacote independente do orquestrador 0.2. O exemplo tem duas cenas de 4 s em uma timeline comum. Inclui três mixes PCM16 estéreo a 48 kHz, M&E sintético separado, narração separada, clipes por cena, SRT/VTT, título e descrição por idioma e manifesto com duração, níveis e SHA-256. Os arquivos gerados ficam em `tools/audio-batch-002/example/`, ignorado pelo Git. O espanhol contém tons de referência. O master visual de teste usa duas cores e o mix inglês. O pacote registra QA pendente.
 
 O contrato v1 valida IDs de fatos referenciados por todas as variantes, localidade da voz, ordem, limites e sobreposição de cues, duração PCM, encaixe do clipe e níveis. O M&E preserva a duração da timeline. A CLI verifica novamente os hashes, as métricas e a posição em amostras de cada clipe no stem. O pacote mantém campos separados para texto editorial e pronúncia usada na síntese. A verificação semântica de fatos e traduções, alinhamento palavra a palavra e escuta com imagem ficam com QA. O exemplo usa apenas um roteiro de teste.
 
@@ -20,7 +20,7 @@ O contrato v1 valida IDs de fatos referenciados por todas as variantes, localida
 | YouTube Auto Dubbing | Opção posterior na plataforma para vídeos elegíveis. Disponibilidade varia por vídeo e idioma, e a plataforma documenta erros de fala, sotaque e nomes. O Studio permite prévia e revisão de publicação. O Piper local permite controlar o texto, os cortes, os stems e a mixagem antes do Studio. [Dublagem automática](https://support.google.com/youtube/answer/15569972), [áudio multilíngue manual](https://support.google.com/youtube/answer/13338784) |
 | ElevenLabs | TTS remoto. O plano gratuito lista TTS e o Starter pago inclui a licença comercial. Sem chamada, cadastro ou envio de texto. [Planos oficiais](https://elevenlabs.io/pricing) |
 
-O SHA-256 da configuração Faber instalada é `6b6801319e5a70aa4d75c63343515f55d1cd671ecd1ac511586bc16216812261`. Comparando o JSON local com o oficial, difere o campo `phoneme_counts`. A síntese deste lote usou o ONNX local e a configuração oficial adjacente, baixada da revisão fixa, com SHA-256 `fa8a8fecb01ae198bc416381e368d3206f85bad1449a0f11e1f6a9edf85a32f1`. [Registro de origens e hashes completos](Production/localization/example-voices.json)
+O SHA-256 da configuração Faber instalada é `6b6801319e5a70aa4d75c63343515f55d1cd671ecd1ac511586bc16216812261`. Comparando o JSON local com o oficial, difere o campo `phoneme_counts`. A síntese deste lote usou o ONNX local e a configuração oficial adjacente, baixada da revisão fixa, com SHA-256 `fa8a8fecb01ae198bc416381e368d3206f85bad1449a0f11e1f6a9edf85a32f1`. [Registro de origens e hashes completos](../../../Production/localization/example-voices.json)
 
 ## Benchmark técnico
 
@@ -84,4 +84,4 @@ foreach ($lang in 'en-US','pt-BR','es-419') {
 
 - Selecionar uma voz es-419 com cadeia completa ou gravar uma faixa autorizada. Repetir o benchmark e trocar o tom pelo stem falado.
 - Fazer QA bilíngue/trilíngue com playback de cada mix, conferindo pronúncia, fatos, cue a cue, inteligibilidade e créditos. Manter a amostra de duas cores como fixture.
-- Integrar o handoff opcional 0.2 em outro lote e registrar o hash do master visual final. Acesso à conta, elegibilidade do canal e teste não listado permanecem pendentes de autorização. O [guia local](Production/localization/README.md) descreve o fluxo manual de MLA.
+- Integrar o handoff opcional 0.2 em outro lote e registrar o hash do master visual final. Acesso à conta, elegibilidade do canal e teste não listado permanecem pendentes de autorização. O [guia local](../../../Production/localization/README.md) descreve o fluxo manual de MLA.

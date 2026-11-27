@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 
 // Run with an installed Node.js 24+, Python and Chromium browser.
 // The dashboard and the browser's debugging endpoint both use temporary loopback ports.
@@ -81,7 +81,7 @@ async function smoke(python, chromium) {
     for (const number of ["002", "003"]) {
       const batch = batches.find(batch => batch.number === number);
       assert.deepEqual(Object.keys(batch.agents), ["backend", "audio", "dashboard"]);
-      assert.equal(batch.agents.audio.report.state, "unavailable");
+      assert.ok(["available", "unavailable"].includes(batch.agents.audio.report.state));
     }
     assert.equal(status.episode.pilot_target_seconds, 42);
     console.log("HTTP 200", url, "registro:", registry.state, "lotes:", batches.map(batch => batch.number),
@@ -115,6 +115,7 @@ async function smoke(python, chromium) {
     assert.equal(await evaluate("document.documentElement.lang"), "pt-BR");
     assert.equal(await evaluate('document.querySelector("#current-batch").textContent'), "Lote atual · " + current);
     assert.equal(await evaluate('document.querySelectorAll("#agents article").length'), Object.keys(batches[0].agents).length);
+    assert.equal(await evaluate('document.querySelectorAll("#agents .agent-feed").length'), Object.keys(batches[0].agents).length);
     assert.equal(await evaluate('document.querySelectorAll("#history section").length'), batches.length - 1);
     assert.equal(await evaluate('document.querySelectorAll("#episode article").length'), 9);
     assert.equal(await evaluate('document.querySelectorAll("#planejamento li strong").length'), 10);

@@ -21,7 +21,7 @@ python -m Production.localization --ffmpeg $ff build Production/localization/exa
 python -m Production.localization --ffmpeg $ff verify tools/audio-batch-002/tones-repeat
 ```
 
-Para sintetizar, copie o registro de vozes e os arquivos validados para a pasta descrita no [relatório](../../AUDIO-BATCH-002-REPORT.md). Acrescente `--voices tools/audio-batch-002/voices.json --piper PATH` ao build e use um novo destino. Omita `--fixture` quando todas as vozes e o M&E reais estiverem disponíveis.
+Para sintetizar, copie o registro de vozes e os arquivos validados para a pasta descrita no [relatório](../../docs/development/reports/AUDIO-BATCH-002-REPORT.md). Acrescente `--voices tools/audio-batch-002/voices.json --piper PATH` ao build e use um novo destino. Omita `--fixture` quando todas as vozes e o M&E reais estiverem disponíveis.
 
 ## Entrega futura ao contrato 0.2
 

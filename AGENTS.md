@@ -14,3 +14,6 @@ Use actual artifacts and explicit blockers. Record decisions, tests, limitations
 7. Leave repository on this feature branch with changes available for review. Do not commit or push; parent reviewer will inspect and decide. Record missing capabilities and next executable steps. Do not implement unrelated UI.
 
 Continue independent work through all feasible items without asking for routine confirmations; when genuinely blocked, record the blocker and proceed with independent tasks.
+
+## Development file layout
+For new batches, put task scopes in docs/development/tasks/ and reports in docs/development/reports/. Use Production/logs/development/<agent>/ for development logs, Production/logs/tests/ for test logs, and Production/logs/diagnostics/ for diagnostic logs. Prefer the coordinator launcher described in docs/development/README.md. Do not move active logs or stage runtime files.

@@ -78,4 +78,8 @@ Run the dashboard suite from this checkout:
 py -3.12 -B -m unittest discover -s Dashboard/tests -v
 ```
 
-See [the batch 002 report](DASHBOARD-BATCH-002-REPORT.md) for the commands and verification results.
+See [the batch 002 report](docs/development/reports/DASHBOARD-BATCH-002-REPORT.md) for the commands and verification results.
+
+## Organização de documentos e logs
+
+Consulte [docs/development/README.md](docs/development/README.md) para a estrutura de tarefas, relatórios, logs e Agent Deck.

@@ -8,7 +8,7 @@ Trabalho no worktree principal, em `feature/production-stabilization`, disponív
 
 - `orchestrator.main migrate-research` aceita a pesquisa legada pronta com texto e hashes do brief atual. Copia o texto integral para `deliverable.findings`, preserva campos e observações e arquiva os bytes originais antes de publicar a revisão 0.2 local. A operação é idempotente e recusa pesquisa com hashes divergentes.
 - No episódio `canal-historia/guerra-dos-emus`, a pesquisa ficou `ready`. Seu arquivo histórico `manifest-history/research-88dfce479a9ada04494ab1e4ce92cb7888583d9cb05b58ab59541737ed6ef9e5.json` teve SHA-256 conferido. As três fontes, seus resumos, ressalvas de confiança e a anotação sobre consulta indireta vieram do material existente.
-- O [roteiro manual em inglês](Production/engines/huashu/emu-script-draft.json) foi submetido como `draft`. O brief real continua `pt-BR` e os estágios dependentes estão `waiting`.
+- O [roteiro manual em inglês](../../../Production/engines/huashu/emu-script-draft.json) foi submetido como `draft`. O brief real continua `pt-BR` e os estágios dependentes estão `waiting`.
 - O runner valida configuração antes da execução e aceita tokens explícitos para o Python atual e os adaptadores do repositório. Listas de argumentos literais continuam aceitas. O smoke Codex usa apenas uma fixture sintética em diretório temporário, passa pelo runner e confere os termos em UTF-8. O coordenador pode executá-lo em sessão autônoma autorizada, a partir de `Production`:
 
   ```powershell
@@ -35,9 +35,9 @@ O `init --style B6 --ratio 9:16` criou `outputs/stickman-b6-portrait` no episód
 
 ### VC-003 · Tratamento e adaptador
 
-O [tratamento de 42 segundos](Production/engines/huashu/emu-treatment.md) contém narração de referência, gancho, composição vertical por plano e marcações para futura edição de áudio. O master previsto é 1080×1920 a 30 fps, com legendas externas. O crédito nativo do Huashu permanece no estudo interno.
+O [tratamento de 42 segundos](../../../Production/engines/huashu/emu-treatment.md) contém narração de referência, gancho, composição vertical por plano e marcações para futura edição de áudio. O master previsto é 1080×1920 a 30 fps, com legendas externas. O crédito nativo do Huashu permanece no estudo interno.
 
-O adaptador `Production/engines/huashu_sample.py` prepara a composição original em diretório novo. Usa GSAP e o runtime local do Huashu para renderizar por Chrome e FFmpeg. Verifica o MP4 com FFprobe, calcula SHA-256 e grava o argv exato quando executado com `--sample`. A configuração do runner envia o MP4 como asset `video` com status `draft` e usa as dependências normais do estágio. A interface e os comandos estão no [README do adaptador](Production/engines/huashu/README.md).
+O adaptador `Production/engines/huashu_sample.py` prepara a composição original em diretório novo. Usa GSAP e o runtime local do Huashu para renderizar por Chrome e FFmpeg. Verifica o MP4 com FFprobe, calcula SHA-256 e grava o argv exato quando executado com `--sample`. A configuração do runner envia o MP4 como asset `video` com status `draft` e usa as dependências normais do estágio. A interface e os comandos estão no [README do adaptador](../../../Production/engines/huashu/README.md).
 
 ### VC-004 · Evidência da amostra
 
@@ -56,7 +56,7 @@ $env:PATH = "$PWD\tools\ffmpeg-9.1-essentials_build\bin;$env:PATH"
 & .\tools\node-v26.13.1-win-x64\node.exe Huashu-Motion/huashu-motion-main/cli/om.js qa "$project/assets/wheatbelt-sample.mp4" --sheet 2
 ```
 
-A rodada `huashu-sample-04` terminou com código 0. A [amostra local](Production/channels/canal-historia/episodes/guerra-dos-emus/outputs/huashu-sample-04/assets/wheatbelt-sample.mp4) é H.264, 1080×1920, 30 fps, 6,000 s, 180 quadros decodificados e um único stream de vídeo. SHA-256 `6e5f62577e3ae781d4847c3b5a46f6a75e92eccf5d2c23ea1f644d3b17162016`. No diretório do estudo, `ffprobe.json` contém a sonda completa, `sample-evidence.json` contém o argv e o hash, e `qa.log` contém a análise automatizada.
+A rodada `huashu-sample-04` terminou com código 0. A [amostra local](../../../Production/channels/canal-historia/episodes/guerra-dos-emus/outputs/huashu-sample-04/assets/wheatbelt-sample.mp4) é H.264, 1080×1920, 30 fps, 6,000 s, 180 quadros decodificados e um único stream de vídeo. SHA-256 `6e5f62577e3ae781d4847c3b5a46f6a75e92eccf5d2c23ea1f644d3b17162016`. No diretório do estudo, `ffprobe.json` contém a sonda completa, `sample-evidence.json` contém o argv e o hash, e `qa.log` contém a análise automatizada.
 
 `om check` reportou zero erros e um aviso de ausência de mídia importada, coerente com a composição autoral em canvas. `om qa` identificou dois cortes (1,20 e 3,27 s) e nenhuma troca isolada de quadro ou trecho imóvel de um segundo. A série de movimento por segundo foi 2,5 · 1,3 · 0,8 · 5,2 · 4,8 · 1,7. Os alertas de ritmo da primeira versão desapareceram. Inspecionei a folha de contato em `assets/sheets/wheatbelt-sample-sheet1.jpg` e confirmei as três composições. Reprodução independente e QA editorial permanecem pendentes. O render completo e a publicação continuam sujeitos aos gates.
 

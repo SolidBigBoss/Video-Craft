@@ -4,7 +4,7 @@
 
 ## Entrega
 
-O pacote local `tools/audio-batch-003/pilot` contém narração Piper de todas as seis cenas em en-US e pt-BR, os 12 clipes, stems de voz, M&E original, mixes, SRT e WebVTT, título e descrição por idioma, `manifest.json` e `handoff.json`. Os mixes e stems montados são PCM16 estéreo a 48 kHz, com 2.016.000 frames de áudio cada. O roteiro localizado e a receita de M&E ficam versionáveis. Os arquivos gerados ficam no diretório ignorado `tools`. [Roteiro](Production/localization/pilot.json) · [CLI e contrato](Production/localization/pilot.py)
+O pacote local `tools/audio-batch-003/pilot` contém narração Piper de todas as seis cenas em en-US e pt-BR, os 12 clipes, stems de voz, M&E original, mixes, SRT e WebVTT, título e descrição por idioma, `manifest.json` e `handoff.json`. Os mixes e stems montados são PCM16 estéreo a 48 kHz, com 2.016.000 frames de áudio cada. O roteiro localizado e a receita de M&E ficam versionáveis. Os arquivos gerados ficam no diretório ignorado `tools`. [Roteiro](../../../Production/localization/pilot.json) · [CLI e contrato](../../../Production/localization/pilot.py)
 
 A adaptação partiu de `research.json` migrado e `script.json` do episódio `guerra-dos-emus` e de `Production/engines/huashu/emu-treatment.md`, lidos em `D:\Video Craft`. O handoff registra os SHA-256 exatos dessas três origens. O brief original usa pt-BR e o tratamento usa inglês como idioma primário da narração. O roteiro localizado mantém o dano às plantações, o controle militar em 1932, a dispersão, a retomada após pedidos de ajuda, o desempenho melhor na segunda tentativa e o abandono. Preserva a guerra como apelido. Os links no roteiro são a procedência registrada na pesquisa migrada.
 
@@ -29,7 +29,7 @@ A primeira tentativa excedeu o teto de pico do mix. O ajuste preserva o ganho de
 
 ## Proveniência e espanhol
 
-Execução com Python 3.12.10, Piper 1.8.0 e FFmpeg 9.1 essentials. Os quatro arquivos ONNX e JSON foram conferidos com SHA-256 antes da síntese. LJ Speech usa gravações de domínio público e treinamento de Bryce Beattie. Faber usa gravações CC0 e a versão retreinada sobre Hi-Fi Multi-Speaker English TTS, leitora 92 Cori Samuel, CC BY 4.0. O handoff preserva o crédito, o ajuste por OHF Voice e a indicação de adaptação para narração sintética, edição e mix. [Revisões e hashes fixados](Production/localization/example-voices.json) · [Licenciamento do Piper](https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/COMMERCIAL_USE.md) · [Hi-Fi TTS](https://www.openslr.org/109/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+Execução com Python 3.12.10, Piper 1.8.0 e FFmpeg 9.1 essentials. Os quatro arquivos ONNX e JSON foram conferidos com SHA-256 antes da síntese. LJ Speech usa gravações de domínio público e treinamento de Bryce Beattie. Faber usa gravações CC0 e a versão retreinada sobre Hi-Fi Multi-Speaker English TTS, leitora 92 Cori Samuel, CC BY 4.0. O handoff preserva o crédito, o ajuste por OHF Voice e a indicação de adaptação para narração sintética, edição e mix. [Revisões e hashes fixados](../../../Production/localization/example-voices.json) · [Licenciamento do Piper](https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/COMMERCIAL_USE.md) · [Hi-Fi TTS](https://www.openslr.org/109/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
 | Candidato | Resultado |
 | --- | --- |

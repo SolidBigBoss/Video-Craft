@@ -29,3 +29,6 @@
 **/credentials.json
 **/auth.json
 **/.vscode/
+
+# Local development and diagnostic logs
+/Production/logs/

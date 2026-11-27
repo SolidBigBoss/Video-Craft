@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 
 const states = {
   available: "Disponível", missing: "Ausente", unknown: "Desconhecido",
@@ -114,6 +114,30 @@ function renderDevelopment(data, blockers) {
       ["Resultado dos testes", report.state === "available" ? "Consulte o relatório local do lote" : "Sem evidência acessível"],
       ["Verificação da entrega", "Sem confirmação automática neste registro"],
     ]));
+    if (number === current) {
+      card.classList.add("agent-window");
+      card.dataset.agent = agent;
+      const previous = document.querySelector('#agents [data-agent="' + agent + '"] .agent-feed');
+      const scroll = previous?.scrollTop ?? 0;
+      const follow = !previous || previous.scrollHeight - previous.clientHeight - scroll < 24;
+      const activity = Array.isArray(log.activity) ? log.activity : [];
+      const recent = activity.slice(-1)[0];
+      card.append(element("h4", "Última atividade"),
+        element("p", recent?.text ?? "Nenhuma ação reconhecida no trecho disponível.", "agent-last"),
+        element("h4", "Diário de execução"));
+      const feed = element("ol", undefined, "agent-feed");
+      feed.setAttribute("aria-label", "Atividade recente de " + name);
+      feed.tabIndex = 0;
+      const labels = {status:"Estado", action:"Ação", file:"Arquivo", result:"Output", test:"Teste", feedback:"Feedback", error:"Falha"};
+      for (const item of activity) {
+        const li = element("li", undefined, "feed-" + (Object.hasOwn(labels,item.kind) ? item.kind : "status"));
+        li.append(element("span", labels[item.kind] ?? "Evento", "feed-label"), element("span", item.text));
+        feed.append(li);
+      }
+      if (!activity.length) feed.append(element("li", "Aguardando eventos verificáveis."));
+      card.append(feed);
+      requestAnimationFrame(() => { feed.scrollTop = follow ? feed.scrollHeight : scroll; });
+    }
     return card;
   });
   replace("current-batch", element("h3", current ? "Lote atual · " + current : "Lote atual indisponível"));
