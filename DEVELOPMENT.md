@@ -73,3 +73,9 @@ O Python inacessível impediu a suíte, o Piper e a validação B6. A conexão C
 Na branch `feature/pilot-localization`, roteiro em seis cenas e pacote local de 42 s em en-US e pt-BR, com Piper LJ Speech e Faber verificados, M&E original, stems, mixes, SRT/VTT, metadados e handoff com hashes. O pacote permanece em rascunho. O es-419 segue pendente após pesquisa de licenças.
 
 Production teve 29 testes aprovados e um smoke legado opt-in ignorado. Dashboard teve 12 aprovados. Os dois mixes decodificaram integralmente. O handoff aceitou a fixture técnica de 42 s e rejeitou a prévia real de 6 s. Vincular o master editorial completo quando disponível e fazer escuta humana com revisão de cortes, legendas e créditos. [Relatório e comandos](AUDIO-BATCH-003-REPORT.md)
+
+## 2026-11-27 · VC-005 · DASHBOARD-BATCH-003
+
+O painel passou a projetar o lote atual e o histórico a partir do JSONL do coordenador, com nomes fixos por agente, horários, marcador de saída e verificação de leitura dos relatórios. A atualização do roadmap aparece como metadados. Para Guerra dos Emus, o painel distingue o corte editorial de 42 s, a prévia de 6 s verificada por hash e o QA independente pendente.
+
+Passaram 16 testes do painel e 25 de Production com FFmpeg existente. O smoke opt-in de Piper ficou desativado. O smoke Chrome validou a fonte real em porta efêmera e confirmou seu encerramento. Entregar o master e registrar a revisão independente continuam como próximos passos do piloto. [Relatório com comandos e limitações](DASHBOARD-BATCH-003-REPORT.md)

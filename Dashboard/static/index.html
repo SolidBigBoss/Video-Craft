@@ -27,9 +27,11 @@
     <noscript>Ative o JavaScript para consultar os estados do painel.</noscript>
     <section id="desenvolvimento" aria-labelledby="dev-titulo">
       <h2 id="dev-titulo">Desenvolvimento</h2>
-      <p>O registro do coordenador identifica a execução. Progresso depende de evidências das entregas, como arquivos, commits e resultados de testes associados à tarefa.</p>
       <p id="registry"></p>
+      <div id="current-batch"></div>
       <div id="agents" class="grid"></div>
+      <h3>Histórico de lotes</h3>
+      <div id="history"></div>
       <div class="grid repositories">
         <article><h3>Repositório da fonte</h3><div id="source-git"></div></article>
         <article><h3>Worktree do painel</h3><div id="dashboard-git"></div></article>
@@ -44,7 +46,8 @@
     </section>
     <section id="planejamento" aria-labelledby="plan-titulo">
       <h2 id="plan-titulo">Planejamento</h2>
-      <p>Roadmap da produção de 26/11/2026. As prioridades indicam a ordem proposta.</p>
+      <p id="roadmap-status"></p>
+      <p>Resumo da revisão de 26/11/2026. Para consultar alterações no conteúdo, abra o roadmap na fonte local.</p>
       <div class="grid">
         <article>
           <h3>P0 · Piloto de qualidade</h3>
@@ -82,6 +85,7 @@
       <dl>
         <dt>Processo observado</dt><dd>O Windows encontrou o PID do registro com horário de início compatível. A identidade do executável é verificada separadamente quando configurada.</dd>
         <dt>Marcador de saída</dt><dd>O log registrou o encerramento. Código 0 indica saída bem-sucedida do processo. A entrega, o commit e os testes precisam de evidências próprias.</dd>
+        <dt>Fim aproximado</dt><dd>Horário da última alteração do log com marcador de saída, pois o marcador não tem horário próprio.</dd>
         <dt>Commit observado</dt><dd>Revisão atual do repositório inspecionado. Para atribuir a revisão a uma entrega, é necessário verificar seu conteúdo.</dd>
         <dt>Manifesto pronto</dt><dd>O dashboard validou o contrato 0.2, as dependências e as evidências exigidas para a etapa. QA exige registro de revisão da reprodução com o hash do vídeo atual.</dd>
         <dt>Ausente</dt><dd>Arquivo ou registro esperado indisponível por ausência.</dd>

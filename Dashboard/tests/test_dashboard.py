@@ -16,7 +16,8 @@ from datetime import datetime, timezone
 from unittest.mock import patch
 
 from Dashboard.__main__ import DashboardServer, parse_args
-from Dashboard.status import MANIFEST_LIMIT, STAGES, git_status, parse_git, process_status, snapshot
+from Dashboard.status import (MANIFEST_LIMIT, STAGES, development_status, git_status, parse_git,
+                              process_status, recent, roadmap_status, sample_status, snapshot)
 
 FIXTURE_PARENT = Path(__file__).resolve().parents[1]
 
@@ -56,7 +57,8 @@ class SourceTests(unittest.TestCase):
         data = snapshot(self.config)
         self.assertEqual(data["episode"]["state"], "missing")
         self.assertEqual(data["events"]["state"], "missing")
-        self.assertEqual(data["development"]["state"], "missing")
+        self.assertEqual(data["development"]["registry"]["state"], "missing")
+        self.assertEqual(data["development"]["batches"], [])
         self.assertEqual(data["process"]["state"], "not configured")
         (self.episode / "brief.json").write_bytes(b"x" * (MANIFEST_LIMIT + 1))
         self.assertEqual(snapshot(self.config)["episode"]["state"], "unknown")
@@ -79,8 +81,10 @@ class SourceTests(unittest.TestCase):
         self.assertEqual(data["events"]["items"], [{
             "event": "agent_failed", "time": "2026-11-26T14:00:00+00:00", "stage": "content-research"
         }])
-        self.assertEqual(data["development"]["state"], "stale")
-        self.assertEqual(data["development"]["items"], ["Log entry (message hidden)", "INFO"])
+        projected_log = recent(self.root, ("Production", log.name), 60)
+        self.assertEqual(projected_log["state"], "stale")
+        self.assertEqual(projected_log["items"], ["Log entry (message hidden)", "INFO"])
+        self.assertNotIn("secret", json.dumps(projected_log))
         self.assertNotIn("secret", json.dumps(data))
         self.assertNotIn("D:/private/path", json.dumps(data))
         self.write_json("brief.json", {"episode_id": "episode", "channel_id": "channel"})
@@ -138,6 +142,7 @@ class SourceTests(unittest.TestCase):
         self.assertEqual(stages()[qa], "invalid")
         self.manifest(qa, hashes, **review, reviewed_sha256=media["rendering-engine"][0]["sha256"])
         self.assertEqual(stages()[qa], "ready")
+        self.assertEqual(snapshot(self.config)["episode"]["qa"], "ready")
         narration = media["audio-engine"][0]
         for fields in ({"path": "assets/../brief.json"}, {"duration_seconds": 1}, {"sha256": "a" * 64}):
             self.manifest("audio-engine", hashes, assets=[narration | fields])
@@ -155,32 +160,106 @@ class SourceTests(unittest.TestCase):
     def test_run_metadata_and_exit_projection(self):
         registry = self.production / "development-runs.jsonl"
         start = datetime.now(timezone.utc).isoformat()
-        row = {"agent": "audio", "batch": "002", "branch": "feature/multilingual-audio",
-               "pid": 12345, "started_at": start, "log_name": "codex-audio-002.log"}
+        row = {"agent": "audio", "batch": "003", "branch": "feature/multilingual-audio",
+               "pid": 12345, "started_at": start, "log_name": "codex-audio-003.log"}
+        old = row | {"batch": "002", "log_name": "codex-audio-002.log"}
         invalid = [
             row | {"pid": True}, row | {"log_name": "../secret"}, row | {"branch": "feature/secret"},
             row | {"started_at": "2026-11-26"}, row | {"extra": "secret"},
+            row | {"batch": "0003"}, row | {"batch": 3}, row | {"batch": "000"},
+            row | {"batch": "００３"}, row | {"agent": ["audio"]}, row | {"task_id": "<script>"},
+            row | {"log_name": "codex-dashboard-003.log"},
         ]
-        registry.write_bytes(b"".join(json.dumps(record).encode() + b"\n" for record in [row, *invalid]))
+        registry.write_bytes(b"".join(json.dumps(record).encode() + b"\n" for record in [row, old, *invalid]))
         log = self.production / row["log_name"]
-        with patch("Dashboard.status.inspect_process", return_value={"state": "running", "started": start, "exe": "secret"}):
+
+        def current(data):
+            return data["batches"][0]["agents"]["audio"]
+
+        with patch("Dashboard.status.inspect_process", return_value={
+            "state": "running", "started": start, "exe": "secret"
+        }) as inspect:
             log.write_bytes(b"INFO <script>secret</script>\nCODEX_EXIT=0")
-            data = snapshot(self.config)
+            data = development_status(self.root, 60)
             self.assertEqual(data["registry"]["invalid_records"], len(invalid))
-            self.assertEqual(data["agents"]["audio"]["process"]["state"], "observed")
-            self.assertNotIn("exit_code", data["agents"]["audio"]["log"])
+            self.assertEqual([batch["number"] for batch in data["batches"]], ["003", "002"])
+            inspect.assert_called_once_with(12345)
+            self.assertEqual(current(data)["process"], "observed")
+            self.assertNotIn("exit_code", current(data)["log"])
             log.write_bytes(b"INFO secret\r\nCODEX_EXIT=0\r\n")
-            self.assertEqual(snapshot(self.config)["agents"]["audio"]["log"]["exit_code"], 0)
+            data = development_status(self.root, 60)
+            self.assertEqual(current(data)["process"], "finished")
+            self.assertEqual(current(data)["log"]["exit_code"], 0)
+            self.assertIsNotNone(current(data)["finished_at"])
+            self.assertEqual(current(data)["report"]["state"], "unavailable")
             self.assertNotIn("secret", json.dumps(data))
+            os.utime(log, (1, 1))
+            self.assertIsNone(current(development_status(self.root, 60))["finished_at"])
         with registry.open("ab") as stream:
             stream.write(json.dumps(row).encode() + b"\n")
-        self.assertIsNone(snapshot(self.config)["agents"]["audio"]["run"])
+        data = development_status(self.root, 60)
+        self.assertIsNone(current(data)["run"])
+        self.assertIsNotNone(data["batches"][1]["agents"]["audio"]["run"])
+
+    def test_future_batches_and_fixed_report(self):
+        records = [
+            {"agent": "backend", "batch": batch, "branch": "feature/work",
+             "pid": 1, "started_at": "2026-11-26T14:00:00Z",
+             "log_name": f"codex-development-{batch}.log", "task_id": "VC-007"}
+            for batch in ("1000", "999", "003")
+        ]
+        registry = self.production / "development-runs.jsonl"
+        registry.write_bytes(b"\n" * 70000 + b"".join(json.dumps(row).encode() + b"\n" for row in records)
+                             + b'{"agent":')
+        report = self.root / "DEVELOPMENT-BATCH-1000-REPORT.md"
+        report.write_text("<script>private report</script>", encoding="utf-8")
+        data = development_status(self.root, 60)
+        self.assertEqual(data["current_batch"], "1000")
+        self.assertEqual([batch["number"] for batch in data["batches"]], ["1000", "999", "003"])
+        self.assertEqual(data["registry"]["invalid_records"], 1)
+        entry = data["batches"][0]["agents"]["backend"]
+        self.assertEqual(entry["run"]["task_id"], "VC-007")
+        self.assertEqual(entry["report"]["state"], "available")
+        self.assertIsNone(entry["finished_at"])
+        self.assertNotIn("private report", json.dumps(data))
+        report.write_bytes(b"\xff")
+        self.assertEqual(development_status(self.root, 60)["batches"][0]["agents"]["backend"]["report"]["state"], "invalid")
+
+    def test_roadmap_projects_metadata_only(self):
+        roadmap = self.production / "roadmap-production.md"
+        self.assertEqual(roadmap_status(self.root)["state"], "missing")
+        roadmap.write_text("# <script>private</script> — 2026-11-27\n<img>", encoding="utf-8")
+        data = roadmap_status(self.root)
+        self.assertEqual(data["revision"], "2026-11-27")
+        self.assertEqual(set(data), {"state", "modified", "revision"})
+
+    def test_fixed_sample_validates_asset_without_promoting_qa(self):
+        parts = ("Production", "channels", "channel", "episodes", "episode")
+        sample = self.episode / "outputs/pilot-batch-003/review"
+        sample.mkdir(parents=True)
+        video = sample / "wheatbelt-review.mp4"
+        video.write_bytes(b"sample fixture")
+        (sample / "evidence.json").write_text(json.dumps({
+            "status": "draft", "artifacts": [{
+                "path": video.name, "sha256": hashlib.sha256(video.read_bytes()).hexdigest(),
+            }],
+        }), encoding="utf-8")
+        (sample / "ffprobe.json").write_text(json.dumps({"streams": [{
+            "codec_type": "video", "duration": "6.000000", "r_frame_rate": "30/1",
+            "width": 1080, "height": 1920,
+        }], "format": {"size": str(video.stat().st_size)}}), encoding="utf-8")
+        self.assertEqual(sample_status(self.root, parts), {
+            "state": "available", "seconds": 6, "width": 1080, "height": 1920, "fps": 30,
+        })
+        self.assertEqual(snapshot(self.config)["episode"]["qa"], "pending")
+        video.write_bytes(b"changed bytes!")
+        self.assertEqual(sample_status(self.root, parts)["state"], "invalid")
 
     def test_tail_discards_partial_prefix_and_caps_rows(self):
         log = self.production / "codex-development.log"
         log.write_text("X" * 70000 + "ERROR hidden\n" + "INFO fixture\n" * 25 + "WARN final\n",
                        encoding="utf-8")
-        items = snapshot(self.config)["development"]["items"]
+        items = recent(self.root, ("Production", log.name), 60)["items"]
         self.assertEqual(items, ["WARN"] + ["INFO"] * 19)
 
     def test_file_and_directory_links_are_rejected(self):
@@ -199,7 +278,24 @@ class SourceTests(unittest.TestCase):
                            check=True, stdout=subprocess.DEVNULL)
             self.assertEqual(snapshot(self.config)["episode"]["state"], "unknown")
         else:
-            self.assertEqual(snapshot(self.config)["development"]["state"], "unknown")
+            self.assertEqual(recent(self.root, ("Production", "codex-development.log"), 60)["state"], "unknown")
+
+    def test_hardlinked_registry_and_report_are_rejected(self):
+        outside = self.root / "outside.md"
+        outside.write_bytes(b"INFO private\n")
+        registry = self.production / "development-runs.jsonl"
+        os.link(outside, registry)
+        self.assertEqual(development_status(self.root, 60)["registry"]["state"], "unknown")
+        registry.unlink()
+        record = {"agent": "backend", "batch": "003", "branch": "feature/pilot",
+                  "pid": 1, "started_at": "2026-11-26T14:00:00Z",
+                  "log_name": "codex-development-003.log"}
+        registry.write_bytes(json.dumps(record).encode() + b"\n")
+        os.link(outside, self.production / record["log_name"])
+        os.link(outside, self.root / "PILOT-BATCH-003-REPORT.md")
+        entry = development_status(self.root, 60)["batches"][0]["agents"]["backend"]
+        self.assertEqual(entry["log"]["state"], "unknown")
+        self.assertEqual(entry["report"]["state"], "unknown")
 
     def test_invalid_ids(self):
         for flag, value in [("--episode", "../secret"), ("--channel", "a/b"), ("--episode", "a" * 65)]:

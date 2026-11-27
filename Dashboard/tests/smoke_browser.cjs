@@ -75,10 +75,17 @@ async function smoke(python, chromium) {
     assert.match(response.headers.get("content-security-policy"), /default-src 'none'/);
     const status = await response.json();
     assert.equal(status.episode.id, "guerra-dos-emus");
-    assert.deepEqual(Object.keys(status.agents), ["backend", "audio", "dashboard"]);
-    console.log("HTTP 200", url, "registro:", status.registry.state, "estágios:", status.episode.stages);
-    console.log("Logs do lote:", Object.fromEntries(Object.entries(status.agents)
-      .map(([agent, data]) => [agent, {state: data.log.state, exit: data.log.exit_code, process: data.process.state}])));
+    assert.notEqual(new URL(url).port, "8765");
+    const {registry, current_batch: current, batches} = status.development;
+    assert.equal(current, batches[0].number);
+    for (const number of ["002", "003"]) {
+      const batch = batches.find(batch => batch.number === number);
+      assert.deepEqual(Object.keys(batch.agents), ["backend", "audio", "dashboard"]);
+      assert.equal(batch.agents.audio.report.state, "unavailable");
+    }
+    assert.equal(status.episode.pilot_target_seconds, 42);
+    console.log("HTTP 200", url, "registro:", registry.state, "lotes:", batches.map(batch => batch.number),
+      "QA:", status.episode.qa, "amostra:", status.episode.sample.state);
 
     browser = spawn(chromium, [
       "--headless=new", "--disable-background-networking", "--disable-component-update",
@@ -91,7 +98,7 @@ async function smoke(python, chromium) {
       try {
         return (await fs.readFile(path.join(profile, "DevToolsActivePort"), "utf8")).split("\n")[0];
       } catch (error) {
-        if (error.code !== "ENOENT") throw error;
+        if (!["ENOENT", "EBUSY"].includes(error.code)) throw error;
       }
     });
     const tabs = await (await fetch("http://127.0.0.1:" + debugPort + "/json/list")).json();
@@ -106,13 +113,23 @@ async function smoke(python, chromium) {
     assert.deepEqual(await evaluate('[...document.querySelectorAll("main h2")].map(node => node.textContent)'),
       ["Desenvolvimento", "Produção audiovisual", "Planejamento", "Impedimentos"]);
     assert.equal(await evaluate("document.documentElement.lang"), "pt-BR");
-    assert.equal(await evaluate('document.querySelectorAll("#agents article").length'), 3);
+    assert.equal(await evaluate('document.querySelector("#current-batch").textContent'), "Lote atual · " + current);
+    assert.equal(await evaluate('document.querySelectorAll("#agents article").length'), Object.keys(batches[0].agents).length);
+    assert.equal(await evaluate('document.querySelectorAll("#history section").length'), batches.length - 1);
     assert.equal(await evaluate('document.querySelectorAll("#episode article").length'), 9);
     assert.equal(await evaluate('document.querySelectorAll("#planejamento li strong").length'), 10);
     assert.equal(await evaluate('document.querySelector("#impedimentos").textContent.includes("aguardam dependências")'),
       Object.values(status.episode.stages).includes("waiting"));
-    assert.equal(await evaluate('document.querySelector("#agents article:last-child").textContent.includes("Consulte o relatório local do lote")'),
-      status.reports.dashboard.state === "available");
+    assert.equal(await evaluate('document.querySelector("#episode").textContent.includes("QA pendente")'),
+      status.episode.qa === "pending");
+    assert.match(await evaluate('document.querySelector("#episode").textContent'), /Meta editorial · 42 s/);
+    assert.equal(await evaluate('document.querySelector("#episode").textContent.includes("Corte editorial en-US")'),
+      status.episode.pilot_treatment.state === "available");
+    assert.equal(await evaluate('document.querySelector("#episode").textContent.includes("Prévia audiovisual do lote 003")'),
+      status.episode.sample.state === "available");
+    assert.match(await evaluate('document.querySelector("#roadmap-status").textContent'), /Arquivo do roadmap/);
+    assert.equal(await evaluate('document.querySelector("#desenvolvimento").textContent.includes("Consulte o relatório local do lote")'),
+      batches.some(batch => Object.values(batch.agents).some(agent => agent.report.state === "available")));
     const widthFits = "document.documentElement.scrollWidth <= innerWidth";
     for (const width of [1280, 360]) {
       await cdp.send("Emulation.setDeviceMetricsOverride", {width, height: 800, deviceScaleFactor: 1, mobile: false});
