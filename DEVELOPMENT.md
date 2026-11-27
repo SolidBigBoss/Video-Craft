@@ -111,3 +111,9 @@ A suíte JavaScript passou 6/6 e o verificador aceitou o pacote histórico 004. 
 ## 2026-11-27 · DASHBOARD-BATCH-005
 
 Na branch `feature/production-review-gates`, foi implementado o validador read-only do piloto 004 e a projeção técnica do Agent Deck. A conferência local com FFprobe, FFmpeg e Node verificou 42 arquivos, decodificou 17 MP4 e conferiu os pares SRT/VTT das três versões completas. Os três testes Node passaram. O Python 3.12 da venv retornou código 103 antes de iniciar as suítes, o CLI e o smoke HTTP em porta efêmera. Revisão editorial, direitos e escolha EN-US permanecem pendentes. [Relatório e localização das evidências](docs/development/reports/DASHBOARD-BATCH-005-REPORT.md)
+
+## 2026-11-27 · ART-BATCH-006
+
+Na branch `feature/narrator-art-rig`, a preparação RGBA ganhou máscaras manuais com hashes, manifesto para engenharia, folha de contato e recibo de revisão ligado ao manifesto. A prancha oficial retornou `ENOENT`. A fixture sintética foi gerada e verificada localmente. A arte oficial, os visemas e a aprovação visual aguardam a prancha exata e as máscaras revisadas.
+
+Os cinco testes próprios passaram. A rodada Node mais ampla teve 11 aprovados e duas falhas por dependências locais ausentes. As suítes Python retornaram 103 antes de iniciar. [Relatório, comandos e evidências](docs/development/reports/DASHBOARD-BATCH-006-REPORT.md)
