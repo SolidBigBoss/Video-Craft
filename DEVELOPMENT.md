@@ -127,3 +127,9 @@ Na branch `feature/narrator-sound-sync`, a demo original de 15 s foi construída
 Na branch `feature/narrator-art-rig`, a preparação RGBA ganhou máscaras manuais com hashes, manifesto para engenharia, folha de contato e recibo de revisão ligado ao manifesto. A prancha oficial retornou `ENOENT`. A fixture sintética foi gerada e verificada localmente. A arte oficial, os visemas e a aprovação visual aguardam a prancha exata e as máscaras revisadas.
 
 Os cinco testes próprios passaram. A rodada Node mais ampla teve 11 aprovados e duas falhas por dependências locais ausentes. As suítes Python retornaram 103 antes de iniciar. [Relatório, comandos e evidências](docs/development/reports/DASHBOARD-BATCH-006-REPORT.md)
+
+## 2026-11-27 · AUDIO-BATCH-007
+
+Na branch `feature/narrator-microtest-audio`, o microteste local de 12 s entrega trilha e Foley originais, stems, mixes pt-BR e en-US, timeline a 30 fps e poses de boca aproximadas por RMS. As tomadas Faber e John do 006 foram preservadas byte a byte dentro dos stems, a partir da amostra 168.000. O FFmpeg verificou duração, níveis e picos, e os hashes conferiram.
+
+Os três testes próprios passaram. A rodada Node com FFmpeg no PATH teve 27 sucessos e uma falha legada por caminho fixo do FFmpeg no Rubber Hose 005. As duas suítes Python retornaram 103 antes da descoberta. O mux aguarda o vídeo 007 e a conferência dos cues. Escuta e aprovação visual seguem pendentes. [Relatório e evidências](docs/development/reports/AUDIO-BATCH-007-REPORT.md)
