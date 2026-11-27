@@ -74,7 +74,7 @@ def locale_metadata(project, language):
             "primary": language == project.primary}
 
 
-def produce_voice(audio, project, language, folder, scratch, piper, spec):
+def produce_voice(audio, project, language, folder, scratch, piper, spec, voice_args=()):
     converted = scratch / "converted.wav"
     clips = folder / "scenes"
     clips.mkdir()
@@ -89,14 +89,17 @@ def produce_voice(audio, project, language, folder, scratch, piper, spec):
             began = perf_counter()
             if spec:
                 run([str(piper), "--model", str(spec["model"]),
-                     "--output-file", str(source), "--volume", "0.65"],
+                     "--output-file", str(source), "--volume", "0.65", *voice_args],
                     payload=(local.spoken_text + "\n").encode("utf-8"))
             else:
                 hz = 360 + list(LOCALES).index(language) * 80
                 audio.tone(source, hz, max(1, room * 3 // 4), -1)
             elapsed = perf_counter() - began
-            pcm, duration, levels = audio.scene_pcm(source, converted, room)
-            output.writeframesraw(position_scene(scene, start, room, pcm))
+            try:
+                pcm, duration, levels = audio.scene_pcm(source, converted, room)
+                output.writeframesraw(position_scene(scene, start, room, pcm))
+            except ValueError as exc:
+                raise ValueError(f"{language}/{scene.scene_id}: {exc}") from exc
             stats.append({"scene_id": scene.scene_id, "offset_ms": start,
                           "audio_seconds": duration, "generation_seconds": round(elapsed, 6),
                           "levels": levels})
@@ -118,7 +121,7 @@ def expected_paths(project):
     return paths
 
 
-def build(args, audio):
+def build(args, audio, *, voice_args=()):
     raw = read(args.project)
     project = parse(raw)
     specs = voice_specs(args.voices, project)
@@ -147,7 +150,8 @@ def build(args, audio):
             folder = root / language
             folder.mkdir()
             spec = specs.get(language)
-            stats = produce_voice(audio, project, language, folder, scratch, args.piper, spec)
+            stats = produce_voice(audio, project, language, folder, scratch, args.piper, spec,
+                                  voice_args)
             levels = audio.mix(folder / "voice.wav", me, scratch / "mix.wav",
                                folder / "mix.wav", project.duration_ms)
             for ext in ("srt", "vtt"):

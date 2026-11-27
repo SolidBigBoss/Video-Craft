@@ -67,3 +67,9 @@ Dashboard initial development report: [Dashboard/DEVELOPMENT-BATCH-001.md](Dashb
 O roteiro en-US de 42 s mantém os seis intervalos do tratamento 002. As fontes foram verificadas diretamente e o hash do brief pt-BR continua compatível com a pesquisa migrada. A abertura de 6 s recebeu efeitos originais sobre o render Huashu preservado. Duas gerações do pacote tiveram hashes idênticos, o FFprobe contou 180 quadros e o FFmpeg completou a decodificação.
 
 O Python inacessível impediu a suíte, o Piper e a validação B6. A conexão CDP do Huashu encerrou com código 1006 e a composição revisada ficou aguardando render. A revisão independente permanece pendente. O relatório registra os arquivos locais, comandos, critérios de revisão e próximos passos. [PILOT-BATCH-003-REPORT.md](PILOT-BATCH-003-REPORT.md)
+
+## 2026-11-27 · AUDIO-BATCH-003
+
+Na branch `feature/pilot-localization`, roteiro em seis cenas e pacote local de 42 s em en-US e pt-BR, com Piper LJ Speech e Faber verificados, M&E original, stems, mixes, SRT/VTT, metadados e handoff com hashes. O pacote permanece em rascunho. O es-419 segue pendente após pesquisa de licenças.
+
+Production teve 29 testes aprovados e um smoke legado opt-in ignorado. Dashboard teve 12 aprovados. Os dois mixes decodificaram integralmente. O handoff aceitou a fixture técnica de 42 s e rejeitou a prévia real de 6 s. Vincular o master editorial completo quando disponível e fazer escuta humana com revisão de cortes, legendas e créditos. [Relatório e comandos](AUDIO-BATCH-003-REPORT.md)
