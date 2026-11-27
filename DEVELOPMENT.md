@@ -127,3 +127,9 @@ Na branch `feature/narrator-sound-sync`, a demo original de 15 s foi construída
 Na branch `feature/narrator-art-rig`, a preparação RGBA ganhou máscaras manuais com hashes, manifesto para engenharia, folha de contato e recibo de revisão ligado ao manifesto. A prancha oficial retornou `ENOENT`. A fixture sintética foi gerada e verificada localmente. A arte oficial, os visemas e a aprovação visual aguardam a prancha exata e as máscaras revisadas.
 
 Os cinco testes próprios passaram. A rodada Node mais ampla teve 11 aprovados e duas falhas por dependências locais ausentes. As suítes Python retornaram 103 antes de iniciar. [Relatório, comandos e evidências](docs/development/reports/DASHBOARD-BATCH-006-REPORT.md)
+
+## 2026-11-27 · PILOT-BATCH-007
+
+O motor recebeu um contrato separado para o pacote do narrador oficial, membros cúbicos, encaixes registrados nas extremidades e quatro microtestes a 30 fps. A composição geométrica em 1080 × 1920 nos dois fundos e o smoke de codec passaram com FFmpeg local. A suíte Node registrou 23 de 25, incluindo 4 de 4 do rig. Dois testes legados dependem de vozes locais ausentes. As duas suítes Python retornaram 103 antes da descoberta. [Relatório e retomada](docs/development/reports/DEVELOPMENT-BATCH-007-REPORT.md)
+
+O caminho contratado de arte retornou `ENOENT`. Montagem do personagem, clipes e inspeção das pranchas aguardam o pacote completo.

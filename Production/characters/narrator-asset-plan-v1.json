@@ -1,0 +1,470 @@
+{
+  "schema_version": 1,
+  "character": "narrator-v1",
+  "library_version": "1.0-plan",
+  "status": "planned",
+  "source": {
+    "path": "Production/characters/references/narrator-v1.png",
+    "sha256": "f4b51f2f7ff693362e6d900121689ec120b1d084e5ea38796f57ab6cc4143f16"
+  },
+  "strategy": "limited-animation-pose-to-pose",
+  "active_locales": [
+    "pt-BR",
+    "en-US"
+  ],
+  "canvas": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30
+  },
+  "poses": [
+    {
+      "id": "P01",
+      "key": "idle",
+      "label": "Repouso ativo",
+      "description": "Em pé, peso distribuído, braços relaxados, expressão confiante",
+      "emotion": "neutral",
+      "priority": "required",
+      "status": "planned",
+      "asset_path": "poses/idle.png"
+    },
+    {
+      "id": "P02",
+      "key": "welcome",
+      "label": "Apresentação",
+      "description": "Braços abertos, palmas visíveis",
+      "emotion": "happy",
+      "priority": "required",
+      "status": "planned",
+      "asset_path": "poses/welcome.png"
+    },
+    {
+      "id": "P03",
+      "key": "explain",
+      "label": "Explicação",
+      "description": "Uma mão aberta na altura do peito, outra relaxada",
+      "emotion": "confident",
+      "priority": "required",
+      "status": "planned",
+      "asset_path": "poses/explain.png"
+    },
+    {
+      "id": "P04",
+      "key": "point",
+      "label": "Apontar",
+      "description": "Indicador aponta para a direita do palco, olhar acompanha",
+      "emotion": "curious",
+      "priority": "required",
+      "status": "planned",
+      "asset_path": "poses/point.png"
+    },
+    {
+      "id": "P05",
+      "key": "think",
+      "label": "Pensativo",
+      "description": "Mão no queixo, inclinação corporal leve",
+      "emotion": "thinking",
+      "priority": "required",
+      "status": "planned",
+      "asset_path": "poses/think.png"
+    },
+    {
+      "id": "P06",
+      "key": "surprise",
+      "label": "Surpreso",
+      "description": "Corpo recuado, mãos abertas, pés firmes",
+      "emotion": "surprise",
+      "priority": "required",
+      "status": "planned",
+      "asset_path": "poses/surprise.png"
+    },
+    {
+      "id": "P07",
+      "key": "angry",
+      "label": "Bravo",
+      "description": "Punhos fechados, postura firme, inclinação à frente",
+      "emotion": "angry",
+      "priority": "required",
+      "status": "planned",
+      "asset_path": "poses/angry.png"
+    },
+    {
+      "id": "P08",
+      "key": "fear",
+      "label": "Assustado",
+      "description": "Braços recolhidos, postura defensiva cômica",
+      "emotion": "fear",
+      "priority": "required",
+      "status": "planned",
+      "asset_path": "poses/fear.png"
+    },
+    {
+      "id": "P09",
+      "key": "celebrate",
+      "label": "Comemorar",
+      "description": "Braços erguidos e punhos fechados, sorriso largo",
+      "emotion": "excited",
+      "priority": "required",
+      "status": "planned",
+      "asset_path": "poses/celebrate.png"
+    },
+    {
+      "id": "P10",
+      "key": "sad",
+      "label": "Triste",
+      "description": "Ombros baixos, mãos relaxadas",
+      "emotion": "sad",
+      "priority": "required",
+      "status": "planned",
+      "asset_path": "poses/sad.png"
+    },
+    {
+      "id": "P11",
+      "key": "investigate",
+      "label": "Investigar",
+      "description": "Inclinado, mão segura lupa opcional",
+      "emotion": "curious",
+      "priority": "desirable",
+      "status": "planned",
+      "asset_path": "poses/investigate.png"
+    },
+    {
+      "id": "P12",
+      "key": "read",
+      "label": "Ler / observar",
+      "description": "Segura mapa ou livro com as duas mãos",
+      "emotion": "thinking",
+      "priority": "desirable",
+      "status": "planned",
+      "asset_path": "poses/read.png"
+    },
+    {
+      "id": "P13",
+      "key": "shrug",
+      "label": "Dar de ombros",
+      "description": "Palmas para cima, sobrancelhas assimétricas",
+      "emotion": "skeptical",
+      "priority": "desirable",
+      "status": "planned",
+      "asset_path": "poses/shrug.png"
+    },
+    {
+      "id": "P14",
+      "key": "laugh",
+      "label": "Rir",
+      "description": "Tronco recuado e mão próxima à barriga",
+      "emotion": "laugh",
+      "priority": "desirable",
+      "status": "planned",
+      "asset_path": "poses/laugh.png"
+    },
+    {
+      "id": "P15",
+      "key": "thumbs-up",
+      "label": "Joinha",
+      "description": "Polegar para cima com punho alinhado; outra mão na cintura",
+      "emotion": "confident",
+      "priority": "desirable",
+      "status": "planned",
+      "asset_path": "poses/thumbs-up.png"
+    }
+  ],
+  "expressions": [
+    {
+      "id": "neutral",
+      "label": "Neutro",
+      "description": "Olhos abertos pie-cut, sorriso discreto",
+      "priority": "required",
+      "status": "planned"
+    },
+    {
+      "id": "happy",
+      "label": "Alegre",
+      "description": "Sorriso aberto natural",
+      "priority": "required",
+      "status": "planned"
+    },
+    {
+      "id": "excited",
+      "label": "Empolgado",
+      "description": "Sorriso largo, sobrancelhas levantadas",
+      "priority": "required",
+      "status": "planned"
+    },
+    {
+      "id": "surprise",
+      "label": "Surpreso",
+      "description": "Olhos abertos, sobrancelhas altas, boca O",
+      "priority": "required",
+      "status": "planned"
+    },
+    {
+      "id": "fear",
+      "label": "Assustado",
+      "description": "Tensão nas sobrancelhas, boca contraída",
+      "priority": "required",
+      "status": "planned"
+    },
+    {
+      "id": "angry",
+      "label": "Bravo",
+      "description": "Sobrancelhas inclinadas, boca firme",
+      "priority": "required",
+      "status": "planned"
+    },
+    {
+      "id": "skeptical",
+      "label": "Desconfiado",
+      "description": "Uma sobrancelha elevada, olhar lateral",
+      "priority": "required",
+      "status": "planned"
+    },
+    {
+      "id": "sad",
+      "label": "Triste",
+      "description": "Sobrancelhas internas altas, boca caída",
+      "priority": "required",
+      "status": "planned"
+    },
+    {
+      "id": "thinking",
+      "label": "Pensativo",
+      "description": "Olhar lateral ou superior, lábios fechados",
+      "priority": "required",
+      "status": "planned"
+    },
+    {
+      "id": "confident",
+      "label": "Confiante",
+      "description": "Sorriso assimétrico discreto",
+      "priority": "required",
+      "status": "planned"
+    },
+    {
+      "id": "curious",
+      "label": "Curioso",
+      "description": "Sobrancelhas levantadas, atenção direcionada",
+      "priority": "desirable",
+      "status": "planned"
+    },
+    {
+      "id": "laugh",
+      "label": "Rindo",
+      "description": "Olhos semicerrados, sorriso amplo",
+      "priority": "desirable",
+      "status": "planned"
+    },
+    {
+      "id": "embarrassed",
+      "label": "Envergonhado",
+      "description": "Rubor discreto",
+      "priority": "desirable",
+      "status": "planned"
+    },
+    {
+      "id": "tired",
+      "label": "Cansado",
+      "description": "Pálpebras baixas",
+      "priority": "desirable",
+      "status": "planned"
+    },
+    {
+      "id": "determined",
+      "label": "Determinado",
+      "description": "Olhar focado, boca firme",
+      "priority": "desirable",
+      "status": "planned"
+    }
+  ],
+  "mouths": [
+    {
+      "id": "closed",
+      "label": "Fechada",
+      "description": "Silêncio e aproximação M/B/P",
+      "priority": "required",
+      "status": "planned"
+    },
+    {
+      "id": "small-open",
+      "label": "Semiaberta",
+      "description": "Fala baixa e vogais curtas",
+      "priority": "required",
+      "status": "planned"
+    },
+    {
+      "id": "open",
+      "label": "Aberta",
+      "description": "Vogais abertas e ênfase",
+      "priority": "required",
+      "status": "planned"
+    },
+    {
+      "id": "round-o",
+      "label": "Arredondada",
+      "description": "Aproximação O/U",
+      "priority": "required",
+      "status": "planned"
+    },
+    {
+      "id": "smile-open",
+      "label": "Sorriso falado",
+      "description": "Fala alegre",
+      "priority": "required",
+      "status": "planned"
+    },
+    {
+      "id": "wide-e",
+      "label": "Estreita horizontal",
+      "description": "Fala com dentes discretos",
+      "priority": "desirable",
+      "status": "planned"
+    },
+    {
+      "id": "teeth-fv",
+      "label": "Dentes no lábio",
+      "description": "Aproximação F/V",
+      "priority": "desirable",
+      "status": "planned"
+    },
+    {
+      "id": "tongue-l",
+      "label": "Língua visível",
+      "description": "Aproximação L",
+      "priority": "desirable",
+      "status": "planned"
+    }
+  ],
+  "hands": [
+    {
+      "id": "relaxed",
+      "label": "Relaxada",
+      "priority": "required",
+      "status": "planned"
+    },
+    {
+      "id": "open-palm",
+      "label": "Palma aberta",
+      "priority": "required",
+      "status": "planned"
+    },
+    {
+      "id": "fist",
+      "label": "Punho fechado",
+      "priority": "required",
+      "status": "planned"
+    },
+    {
+      "id": "thumbs-up",
+      "label": "Joinha",
+      "priority": "required",
+      "status": "planned"
+    },
+    {
+      "id": "point",
+      "label": "Indicador apontando",
+      "priority": "required",
+      "status": "planned"
+    },
+    {
+      "id": "chin",
+      "label": "Mão no queixo",
+      "priority": "required",
+      "status": "planned"
+    },
+    {
+      "id": "raised",
+      "label": "Mão levantada",
+      "priority": "desirable",
+      "status": "planned"
+    },
+    {
+      "id": "startled",
+      "label": "Mão aberta de susto",
+      "priority": "desirable",
+      "status": "planned"
+    },
+    {
+      "id": "hold",
+      "label": "Segurando objeto",
+      "priority": "desirable",
+      "status": "planned"
+    },
+    {
+      "id": "celebrate",
+      "label": "Punho erguido",
+      "priority": "desirable",
+      "status": "planned"
+    }
+  ],
+  "locomotion": [
+    {
+      "id": "walk-contact-left",
+      "priority": "desirable",
+      "status": "planned"
+    },
+    {
+      "id": "walk-pass-left",
+      "priority": "desirable",
+      "status": "planned"
+    },
+    {
+      "id": "walk-contact-right",
+      "priority": "desirable",
+      "status": "planned"
+    },
+    {
+      "id": "walk-pass-right",
+      "priority": "desirable",
+      "status": "planned"
+    },
+    {
+      "id": "run-contact-left",
+      "priority": "future",
+      "status": "planned"
+    },
+    {
+      "id": "run-flight-left",
+      "priority": "future",
+      "status": "planned"
+    },
+    {
+      "id": "run-contact-right",
+      "priority": "future",
+      "status": "planned"
+    },
+    {
+      "id": "run-flight-right",
+      "priority": "future",
+      "status": "planned"
+    }
+  ],
+  "extras": [
+    {
+      "id": "blink",
+      "priority": "required",
+      "status": "planned"
+    },
+    {
+      "id": "idle-bounce",
+      "priority": "required",
+      "status": "planned"
+    },
+    {
+      "id": "speech-lines",
+      "priority": "desirable",
+      "status": "planned"
+    },
+    {
+      "id": "reaction-accent",
+      "priority": "desirable",
+      "status": "planned"
+    }
+  ],
+  "rules": {
+    "primary": "whole-body authored poses with limbs and gloves already aligned; no continuous joint reconstruction as default",
+    "facial": "pose-specific registered overlays; only compatible overlays may substitute; no combinatorial cross-product requirement",
+    "handedness": "anatomical left/right defined from character perspective; stage-left/right explicit separately",
+    "qa": "human visual approval required before production",
+    "speech": "RMS mouth opening is approximate, not phonetic alignment"
+  }
+}
