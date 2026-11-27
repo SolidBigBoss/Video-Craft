@@ -9,7 +9,7 @@ class PipelineTest(unittest.TestCase):
             save(root/"brief.json",{"episode_id":"test"})
             self.assertEqual(status(root)["content-research"],"available")
             self.assertEqual(status(root)["script-engine"],"waiting")
-            data={"schema_version":"0.1","episode_id":"test","stage":"content-research","status":"ready","inputs":[],"outputs":["fixture"],"blockers":[],"notes":[]}
+            data={"schema_version":"0.2","episode_id":"test","stage":"content-research","status":"ready","inputs":[],"outputs":["fixture"],"blockers":[],"notes":[],"deliverable":{"findings":"fixture"}}
             source=root/"draft.json"; save(source,data)
             submit(root,"content-research",source)
             self.assertEqual(status(root)["script-engine"],"available")

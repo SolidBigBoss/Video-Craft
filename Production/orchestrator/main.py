@@ -1,14 +1,16 @@
 import argparse, json, re
 from pathlib import Path
-from .agent_registry import STAGES
-from .pipeline import status, submit
+from .agent_registry import ACTIONABLE, STAGES
+from .pipeline import ready_tasks, status, submit
+from .process_io import configure_stdio
 from .contracts import load
 from .state_manager import save
 from .event_bus import emit
 BASE=Path(__file__).resolve().parents[1]
 def main():
+    configure_stdio()
     p=argparse.ArgumentParser()
-    p.add_argument("command",choices=["init","status","task","submit"])
+    p.add_argument("command",choices=["init","status","plan","task","submit"])
     p.add_argument("channel")
     p.add_argument("episode")
     p.add_argument("--topic")
@@ -27,9 +29,12 @@ def main():
     elif a.command=="submit":
         if not a.stage or not a.file: p.error("--stage and --file required")
         submit(root,a.stage,a.file)
+    elif a.command=="plan":
+        print(json.dumps(ready_tasks(root), ensure_ascii=False))
+        return
     elif a.command=="task":
         s=status(root)
-        if not a.stage or s[a.stage] not in ("available","stale","needs-repair","blocked","draft"): p.error("Stage not actionable")
+        if not a.stage or s[a.stage] not in ACTIONABLE: p.error("Stage not actionable")
         name,deps=STAGES[a.stage]
         print(json.dumps({"stage":a.stage,"skill":str(BASE/"skills"/a.stage/"SKILL.md"),"inputs":[str(root/"brief.json")]+[str(root/STAGES[d][0]) for d in deps],"output":str(root/name)},ensure_ascii=False,indent=2))
         return

@@ -25,5 +25,5 @@
       "D:\\Video Craft\\Production\\orchestrator\\codex_worker.py"
     ]
   },
-  "notes": "Text-only pilot. Audio, render and QA require real media workers; do not simulate."
+  "notes": "Requires separate authorization for standalone Codex use. Character design, audio, render and QA require media or independent review."
 }

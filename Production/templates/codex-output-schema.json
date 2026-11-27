@@ -44,9 +44,11 @@
         "type": "string"
       }
     },
-    "content": {
-      "type": "string",
-      "description": "Actual substantive deliverable in Markdown, not a claim that a separate file exists."
+    "deliverable": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {},
+      "required": []
     }
   },
   "required": [
@@ -58,6 +60,6 @@
     "outputs",
     "blockers",
     "notes",
-    "content"
+    "deliverable"
   ]
 }

@@ -1,0 +1,3 @@
+# Implementation batch 001
+
+Implement the current milestone in AGENTS.md, in order of dependency. First inspect existing code and native engine documentation only as needed. Make concrete changes and tests, not a proposal. Preserve local runtime state. Stay within the workspace-write sandbox. No network calls, external publication, credential access, or package installs. The local Windows environment includes Python, FFmpeg, Piper, Codex CLI, Huashu and Stickman; verify actual paths and capabilities rather than assume. Use safe local test fixtures. Leave a concise final report plus DEVELOPMENT.md with completed items, test output, decisions and actual blockers.

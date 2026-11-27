@@ -8,9 +8,10 @@ class RunnerTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);save(root/"brief.json",{"episode_id":"fixture"})
             worker="import json,sys; c=json.load(sys.stdin); print(json.dumps(dict(schema_version='0.1',episode_id=c['inputs']['brief.json']['episode_id'],stage=c['stage'],status='blocked',inputs=[],outputs=[],blockers=['fixture only'],notes=[])))"
-            self.assertEqual(run_stage(root,"content-research",[sys.executable,"-c",worker]),"blocked")
+            self.assertEqual(run_stage(root,"content-research",[sys.executable,"-c",worker], retries=3),"blocked")
             self.assertEqual(status(root)["script-engine"],"waiting")
             self.assertIn("agent_finished",(root/"events.jsonl").read_text())
+            self.assertNotIn("agent_retry",(root/"events.jsonl").read_text())
     def test_failure(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);save(root/"brief.json",{"episode_id":"fixture"})

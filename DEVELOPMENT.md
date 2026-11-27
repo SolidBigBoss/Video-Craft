@@ -1,0 +1,54 @@
+# Production stabilization
+
+## 2026-11-26 · Development batch 001
+
+- Standardized worker input and output on UTF-8, including redirected Python streams on Windows and the existing Codex adapter. The runner records JSONL start, retry, result and failure events. Diagnostics hold fixed reason codes, exit status and byte counts. Captured subprocess text is temporary and excluded from events and the production log. Stdout responses are limited to 1 MiB before decoding.
+- Added a retry budget from 0 to 5, default 0. Set `retries` in the provider config or override it with `--retries`. A worker timeout or explicit exit 75 can retry with bounded backoff. Workers must reserve exit 75 for temporary failures, such as brief local resource contention. Other nonzero exits, invalid manifests and terminal results such as `blocked` get no retry. Failures leave the last submitted manifest intact, and the CLI can continue to an independent stage.
+- Declared direct inputs for each stage and fingerprinted the exact JSON sent to workers. A changed input prevents submission. Missing or modified assets invalidate their stage and make downstream stages wait. The storyboard waits for ready narration to support synchronization. Use `python -m orchestrator.main plan CHANNEL EPISODE` from `Production` to list actionable stages. After a ready script, art direction and narration can run independently. The runner still executes sequentially. External concurrent writers and process-tree cleanup after timeouts have not been implemented.
+- Added read-only engine discovery and native doctor probes. The Piper worker runs the installed executable with the installed Faber pt-BR model and config and measures the generated PCM WAV. Its ready output represents the narration track. Music, effects, cues, and listening review remain pending.
+
+### Manifest and worker protocol
+
+Schema 0.2 keeps the common identity and status fields, plus string lists for `inputs`, `outputs`, `blockers`, and `notes`. Ready results require an output description, no blockers, and all fields in the corresponding row. A draft can carry partial deliverables. The stage and episode ID must match the request.
+
+| Stage | Required ready deliverable |
+| --- | --- |
+| Content research | `deliverable.findings` |
+| Script | `deliverable.narration` |
+| Art direction | `deliverable.style_guide` |
+| Character design | `deliverable.character_guide` and one or more `character` image assets |
+| Audio | One `narration` WAV with measured `duration_seconds` |
+| Storyboard | `deliverable.scene_plan` |
+| Rendering | One `video` MP4 |
+| QA | `deliverable.reviewer`, `deliverable.review`, `verdict: "pass"`, `playback_reviewed: true`, and `reviewed_sha256` matching the current render |
+| Publishing | `deliverable.title`, `deliverable.description`, and `deliverable.thumbnail_brief` |
+
+A configured trusted worker reads UTF-8 JSON from stdin, uses `episode_root` to locate input assets and writes output assets into its private working directory. Asset records specify a `role`, a portable `assets/…` path, and a SHA-256 hash. The runner checks containment, file size, hash, and role-specific extension, validates WAV duration, and installs assets under `assets/STAGE/HASH.EXT`. Manual submission references assets already inside the episode. Image and video checks cover file identity and expected extension. Media integrity and creative acceptance still require real playback and independent review. Ready QA is accepted only through manual submission after that review.
+
+Legacy 0.1 ready manifests appear invalid until re-submitted with populated 0.2 fields and verified assets. Legacy non-ready results remain readable. No episode-wide conversion runs automatically. When explicitly replacing a legacy manifest, the prior data is stored in that episode’s `manifest-history` directory.
+
+To use Piper when episode synthesis is authorized, point the provider config’s `commands.audio-engine` argv to the installed Python executable and the absolute path to `Production/engines/piper_worker.py`. Run `python -m orchestrator.agent_runner CHANNEL EPISODE --stage audio-engine --config CONFIG` from `Production`. A ready script and a `pt-BR` brief are required. There is no automatic provider.
+
+### Verification
+
+Used the configured approval mechanism for the existing workspace Python interpreter, version **3.12.10**. From `Production` in PowerShell:
+
+```powershell
+$env:PYTHONUTF8 = '1'
+$env:PYTHONDONTWRITEBYTECODE = '1'
+$env:VIDEO_CRAFT_PIPER_SMOKE = '1'
+& '..\tools\piper-venv\Scripts\python.exe' -m unittest discover -s tests -v
+& '..\tools\piper-venv\Scripts\python.exe' -m engines.diagnostics --probe --b6-python '..\tools\piper-venv\Scripts\python.exe'
+```
+
+- The final suite reported **16 tests in 3.016 s, OK**. It exercised UTF-8, invalid and oversized responses, timeouts and explicit temporary failures, deliberate blocked results, invalidation and resumption, traversal, legacy preservation, monitoring, mocked Codex protocol, and a real Piper asset handoff. The final short Piper fixture measured **2.601 s**, with its duration and SHA-256 validated. The actual Codex CLI was not invoked.
+- Huashu doctor reported exit **0**. Node, FFmpeg/FFprobe, encoders, and Chrome were detected.
+- Stickman B6 doctor reported exit **1**. Its other checks passed, but the probe interpreter has NumPy and lacks Pillow and OpenCV. The probe uses the Python running diagnostics by default. Pass `--b6-python PATH` to check B6 with a separately verified installed interpreter.
+
+### Remaining work
+
+- Locate a compatible installed B6 Python and rerun its doctor with `--b6-python`, or address the missing dependencies in an authorized follow-up.
+- For a selected, authorized project, implement the engine-specific render handoff and run the local style workflow. Huashu can proceed to its documented project checks with a real composition. No project was rendered or played during this batch. Independent QA therefore remains pending.
+- Add serialized event and manifest writes and test concurrent processes before enabling execution of multiple stages at once.
+
+Existing episodes and installations were left in place. Work is available for review on `feature/production-stabilization`.

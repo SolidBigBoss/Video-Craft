@@ -1,4 +1,5 @@
 {
   "commands": {},
+  "retries": 0,
   "notes": "Configure explicit trusted local worker argv per stage. Worker reads context JSON on stdin and returns manifest JSON on stdout. Empty configuration runs no workers."
 }
