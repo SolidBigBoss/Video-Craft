@@ -85,6 +85,38 @@ function renderGit(id, git) {
   replace(id, pairs([["Leitura", states[git.state]], ...details]));
 }
 
+// Execution status is independent from delivery and editorial approval.
+function agentExecutionStatus(entry) {
+  const {run, process, log = {}} = entry;
+  if (run && process === "finished" && Number.isInteger(log.exit_code)) {
+    return log.exit_code === 0
+      ? {kind:"success", symbol:"\u2713", label:"Execução concluída", detail:"Código 0. Não significa entrega ou QA aprovado."}
+      : {kind:"error", symbol:"\u00d7", label:"Erro", detail:"Processo encerrado com código " + log.exit_code + "."};
+  }
+  if (run && (process === "observed" || process === "running")) {
+    return {kind:"running", symbol:"", label:"Em andamento", detail:"Processo ativo observado."};
+  }
+  if (run && process === "different process") {
+    return {kind:"error", symbol:"\u00d7", label:"Erro", detail:"PID ou horário de início divergente."};
+  }
+  return {kind:"stopped", symbol:"\u25a0", label:run ? (process === "not running" ? "Parado" : "Não confirmado") : "Parado",
+    detail:run ? "Sem execução ativa ou encerramento confirmado." : "Nenhuma execução registrada neste lote."};
+}
+
+function agentHeading(tag, name, entry) {
+  const status = agentExecutionStatus(entry);
+  const title = element(tag, undefined, "agent-title");
+  title.append(element("span", name));
+  const indicator = element("span", undefined, "agent-execution agent-execution-" + status.kind);
+  indicator.dataset.state = status.kind;
+  indicator.title = status.detail;
+  const symbol = element("span", status.symbol, "agent-execution-symbol");
+  symbol.setAttribute("aria-hidden", "true");
+  indicator.append(symbol, element("span", status.label, "agent-execution-label"));
+  title.append(indicator);
+  return title;
+}
+
 function renderDevelopment(data, blockers) {
   const {registry, current_batch: current, batches} = data.development;
   replace("registry", element("span",
@@ -93,7 +125,8 @@ function renderDevelopment(data, blockers) {
     problems.has(registry.state) ? "warning" : "muted"));
   if (problems.has(registry.state)) blockers.push("Registro de execuções · " + states[registry.state]);
   const batchCards = ({number, agents}, heading) => Object.entries(agents).map(([agent, entry]) => {
-    const [name, task002, task003] = agentInfo[agent];
+    const [defaultName, task002, task003] = agentInfo[agent];
+    const name = agent === "dashboard" && entry.run?.task_id === "VC-003" ? "Arte e rigging" : defaultName;
     const {run, process, log} = entry;
     const task = run?.task_id ?? {"002": task002, "003": task003}[number] ?? "Descrição da tarefa indisponível";
     const {report} = entry;
@@ -103,7 +136,7 @@ function renderDevelopment(data, blockers) {
       if (process === "different process") blockers.push(name + " · PID e início divergentes do registro");
     }
     const card = element("article");
-    card.append(element(heading, name), pairs([
+    card.append(agentHeading(heading, name, entry), pairs([
       ["Tarefa", task],
       ["Início", run ? time(run.started_at) + " · PID " + run.pid : "Registro inválido"],
       ["Fim aproximado", entry.finished_at ? time(entry.finished_at) : "Desconhecido"],

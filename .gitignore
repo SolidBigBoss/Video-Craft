@@ -32,3 +32,6 @@
 
 # Local development and diagnostic logs
 /Production/logs/
+
+# Local source art (preserved by checksum)
+/Production/characters/references/

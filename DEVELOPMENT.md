@@ -111,3 +111,9 @@ A suíte JavaScript passou 6/6 e o verificador aceitou o pacote histórico 004. 
 ## 2026-11-27 · DASHBOARD-BATCH-005
 
 Na branch `feature/production-review-gates`, foi implementado o validador read-only do piloto 004 e a projeção técnica do Agent Deck. A conferência local com FFprobe, FFmpeg e Node verificou 42 arquivos, decodificou 17 MP4 e conferiu os pares SRT/VTT das três versões completas. Os três testes Node passaram. O Python 3.12 da venv retornou código 103 antes de iniciar as suítes, o CLI e o smoke HTTP em porta efêmera. Revisão editorial, direitos e escolha EN-US permanecem pendentes. [Relatório e localização das evidências](docs/development/reports/DASHBOARD-BATCH-005-REPORT.md)
+
+## 2026-11-27 · PILOT-BATCH-006
+
+O motor local passou a compor sprites PNG RGBA verificados por SHA-256 e deformar membros com malha Bézier. O lote produziu duas amostras técnicas silenciosas de 450 quadros em 1080 × 1920 a 30 fps. A conferência independente repetiu a decodificação e recalculou os hashes. A grade real PT-BR foi validada em leitura, com voz pendente. O Monitor forneceu uma fixture de extração. A arte oficial, o plano de poses oficial e o QA humano continuam pendentes.
+
+A suíte Node registrou 15 sucessos, incluindo os 6 testes novos, e uma falha legada por ausência local dos modelos de voz 004. As duas suítes Python encerraram com 103 porque a venv aponta para um Python 3.12 indisponível. [Relatório, evidências e comando de retomada](docs/development/reports/DEVELOPMENT-BATCH-006-REPORT.md)

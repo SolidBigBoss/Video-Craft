@@ -1,4 +1,4 @@
-﻿:root {
+:root {
   color-scheme: dark;
   font-family: system-ui, sans-serif;
   background: #10171b;
@@ -57,3 +57,17 @@ summary { cursor: pointer; color: var(--accent); font-weight: 700; padding-block
 .feed-feedback .feed-label { color: #c3b8f1; }
 @media (max-width: 980px) { .agent-deck { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 650px) { .agent-deck { grid-template-columns: minmax(0,1fr); } }
+
+
+/* Visible execution indicators: shape and text, not color alone. */
+.agent-title { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem .65rem; }
+.agent-execution { display:inline-flex; align-items:center; gap:.35rem; font-size:.76rem; font-weight:650; line-height:1.4; }
+.agent-execution-symbol { display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; width:1.15rem; height:1.15rem; flex:none; border:1.5px solid currentColor; border-radius:50%; font-size:.88rem; font-weight:800; line-height:1; }
+.agent-execution-stopped { color:#bdccd2; }
+.agent-execution-stopped .agent-execution-symbol { font-size:.57rem; }
+.agent-execution-running { color:#9dccff; }
+.agent-execution-running .agent-execution-symbol { border-width:2px; border-color:currentColor currentColor currentColor transparent; animation:agent-spin 1.1s linear infinite; }
+.agent-execution-success { color:#9ee5b7; }
+.agent-execution-error { color:#ffaaa5; }
+@keyframes agent-spin { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion:reduce) { .agent-execution-running .agent-execution-symbol { animation:none; } }

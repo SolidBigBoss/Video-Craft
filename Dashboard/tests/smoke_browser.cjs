@@ -116,6 +116,11 @@ async function smoke(python, chromium) {
     assert.equal(await evaluate('document.querySelector("#current-batch").textContent'), "Lote atual · " + current);
     assert.equal(await evaluate('document.querySelectorAll("#agents article").length'), Object.keys(batches[0].agents).length);
     assert.equal(await evaluate('document.querySelectorAll("#agents .agent-feed").length'), Object.keys(batches[0].agents).length);
+    assert.equal(await evaluate('document.querySelectorAll("#agents .agent-title .agent-execution").length'), Object.keys(batches[0].agents).length);
+    assert.deepEqual(await evaluate('[...document.querySelectorAll("#agents .agent-execution")].map(n => n.dataset.state)'),
+      Object.values(batches[0].agents).map(a => a.run && a.process === "finished" && Number.isInteger(a.log.exit_code)
+        ? (a.log.exit_code === 0 ? "success" : "error")
+        : a.run && ["observed","running"].includes(a.process) ? "running" : a.run && a.process === "different process" ? "error" : "stopped"));
     assert.equal(await evaluate('document.querySelectorAll("#history section").length'), batches.length - 1);
     assert.equal(await evaluate('document.querySelectorAll("#episode article").length'), 9);
     assert.equal(await evaluate('document.querySelectorAll("#planejamento li strong").length'), 10);
