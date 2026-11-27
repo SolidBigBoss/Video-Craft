@@ -139,3 +139,9 @@ O caminho contratado de arte retornou `ENOENT`. Montagem do personagem, clipes e
 Na branch `feature/narrator-microtest-audio`, o microteste local de 12 s entrega trilha e Foley originais, stems, mixes pt-BR e en-US, timeline a 30 fps e poses de boca aproximadas por RMS. As tomadas Faber e John do 006 foram preservadas byte a byte dentro dos stems, a partir da amostra 168.000. O FFmpeg verificou duração, níveis e picos, e os hashes conferiram.
 
 Os três testes próprios passaram. A rodada Node com FFmpeg no PATH teve 27 sucessos e uma falha legada por caminho fixo do FFmpeg no Rubber Hose 005. As duas suítes Python retornaram 103 antes da descoberta. O mux aguarda o vídeo 007 e a conferência dos cues. Escuta e aprovação visual seguem pendentes. [Relatório e evidências](docs/development/reports/AUDIO-BATCH-007-REPORT.md)
+
+## 2026-11-27 · ART-BATCH-007
+
+Na branch `feature/narrator-production-art`, a prancha oficial verificada orientou 13 sprites vetoriais rasterizados em RGBA e uma pose de três quartos em 1080 × 1920. A prova estática registrou sobreposições de 13–19 px nos encaixes e cinco expressões alinhadas. O manifesto foi entregue localmente por rename com revisão humana pendente.
+
+Os três testes do candidato passaram. A suíte Node geral passou 20/23, com dependências legadas ausentes no Monitor. As duas suítes Python encerraram com 103 antes da descoberta. A validação em movimento e a aprovação visual seguem pendentes. [Relatório, artefatos e comandos](docs/development/reports/DASHBOARD-BATCH-007-REPORT.md)
