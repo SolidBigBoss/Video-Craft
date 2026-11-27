@@ -111,3 +111,7 @@ A suíte JavaScript passou 6/6 e o verificador aceitou o pacote histórico 004. 
 ## 2026-11-27 · DASHBOARD-BATCH-005
 
 Na branch `feature/production-review-gates`, foi implementado o validador read-only do piloto 004 e a projeção técnica do Agent Deck. A conferência local com FFprobe, FFmpeg e Node verificou 42 arquivos, decodificou 17 MP4 e conferiu os pares SRT/VTT das três versões completas. Os três testes Node passaram. O Python 3.12 da venv retornou código 103 antes de iniciar as suítes, o CLI e o smoke HTTP em porta efêmera. Revisão editorial, direitos e escolha EN-US permanecem pendentes. [Relatório e localização das evidências](docs/development/reports/DASHBOARD-BATCH-005-REPORT.md)
+
+## 2026-11-27 · AUDIO-BATCH-006
+
+Na branch `feature/narrator-sound-sync`, a demo original de 15 s foi construída e verificada a 30 fps e 48 kHz, com stems, cues, métricas e hashes. Os três modelos locais passaram na verificação de integridade. Seis tentativas Piper retornaram 103, deixando fala, abertura de boca da tomada, escuta e sincronização com o rig pendentes. A suíte completa Node passou 11/12, com um bloqueio de caminho do FFmpeg no teste visual. As duas suítes Python encerraram antes da descoberta. [Relatório, inventário e comandos](docs/development/reports/AUDIO-BATCH-006-REPORT.md)

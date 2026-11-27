@@ -20,11 +20,11 @@ const voices = {
   'en-US': 'Watch closely. The emu stretched its neck, took two steps... and changed its mind!',
 };
 
-function check(condition, message) {
+export function check(condition, message) {
   if (!condition) throw new Error(message);
 }
 
-function safeRead(path) {
+export function safeRead(path) {
   check(realpathSync(path) === path, 'Redirected audio asset');
   return readFileSync(path);
 }
@@ -35,20 +35,20 @@ function previous([name, sha256]) {
   return path;
 }
 
-function ff(executable, ...args) {
+export function ff(executable, ...args) {
   return run(executable, ['-hide_banner', '-nostdin', '-xerror', ...args]);
 }
 
-function decode(ffmpeg, path) {
+export function decode(ffmpeg, path) {
   return ff(ffmpeg, '-loglevel', 'error', '-i', path, '-ar', String(rate), '-ac', '1',
     '-f', 's16le', '-').stdout;
 }
 
-function samples(buffer) {
+export function samples(buffer) {
   return Float64Array.from({ length: buffer.length / 2 }, (_, i) => buffer.readInt16LE(2 * i) / 32768);
 }
 
-function wav(path, track) {
+export function wav(path, track) {
   const size = track.length * 4;
   const buffer = Buffer.alloc(44 + size);
   buffer.write('RIFF', 0);
@@ -72,7 +72,7 @@ function wav(path, track) {
   writeFileSync(path, buffer, { flag: 'wx' });
 }
 
-function measure(ffmpeg, path, peakLimit = -1) {
+export function measure(ffmpeg, path, peakLimit = -1) {
   const log = ff(ffmpeg, '-i', path, '-af', 'loudnorm=print_format=json', '-f', 'null', '-').stderr.toString();
   const stats = JSON.parse(log.slice(log.lastIndexOf('{'), log.lastIndexOf('}') + 1));
   const lufs = stats.input_i === '-inf' ? -Infinity : Number(stats.input_i);
@@ -83,7 +83,7 @@ function measure(ffmpeg, path, peakLimit = -1) {
   return { seconds, lufs: Number.isFinite(lufs) ? lufs : null, dbtp };
 }
 
-function cuePeak(track) {
+export function cuePeak(track) {
   const block = rate / 100;
   let max = -1;
   let at = 0;

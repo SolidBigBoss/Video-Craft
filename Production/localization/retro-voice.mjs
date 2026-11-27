@@ -46,17 +46,23 @@ export function verifyVoice(locale, directory, spec) {
     source: spec.source, license: spec.license, ...(spec.credit ? { credit: spec.credit } : {}) };
 }
 
-export function localVoice(locale) {
+export function localVoice(locale, candidate) {
   if (!Object.hasOwn(registry, locale)) throw new Error('Inactive voice locale');
+  if (locale === 'en-US' && candidate === 'john') {
+    return verifyVoice(locale, join(root, 'audio-batch-004/male-voices/john'),
+      json('./pilot-004-male-voices.json').john);
+  }
+  if (candidate !== undefined && candidate !== (locale === 'en-US' ? 'norman' : 'faber'))
+    throw new Error('Invalid local voice candidate');
   const spec = registry[locale];
   return verifyVoice(locale, join(root, spec.directory), spec);
 }
 
-export function piperProvider(executable) {
+export function piperProvider(executable, { candidate, lengthScale = 1.06 } = {}) {
   return {
     synthesize({ locale, text, output }) {
-      const { model, config, ...provenance } = localVoice(locale);
-      const prosody = { length_scale: 1.06, noise_scale: .32, noise_w_scale: .25, sentence_silence: .15 };
+      const { model, config, ...provenance } = localVoice(locale, candidate);
+      const prosody = { length_scale: lengthScale, noise_scale: .32, noise_w_scale: .25, sentence_silence: .15 };
       run(executable, ['--model', model, '--config', config, '--output-file', output,
         ...Object.entries(prosody).flatMap(([key, value]) => ['--' + key.replaceAll('_', '-'), String(value)]),
         '--volume', '0.7'], Buffer.from(text + '\n', 'utf8'));
