@@ -121,3 +121,9 @@ A suíte Node registrou 15 sucessos, incluindo os 6 testes novos, e uma falha le
 ## 2026-11-27 · AUDIO-BATCH-006
 
 Na branch `feature/narrator-sound-sync`, a demo original de 15 s foi construída e verificada a 30 fps e 48 kHz, com stems, cues, métricas e hashes. Os três modelos locais passaram na verificação de integridade. Seis tentativas Piper retornaram 103, deixando fala, abertura de boca da tomada, escuta e sincronização com o rig pendentes. A suíte completa Node passou 11/12, com um bloqueio de caminho do FFmpeg no teste visual. As duas suítes Python encerraram antes da descoberta. [Relatório, inventário e comandos](docs/development/reports/AUDIO-BATCH-006-REPORT.md)
+
+## 2026-11-27 · ART-BATCH-006
+
+Na branch `feature/narrator-art-rig`, a preparação RGBA ganhou máscaras manuais com hashes, manifesto para engenharia, folha de contato e recibo de revisão ligado ao manifesto. A prancha oficial retornou `ENOENT`. A fixture sintética foi gerada e verificada localmente. A arte oficial, os visemas e a aprovação visual aguardam a prancha exata e as máscaras revisadas.
+
+Os cinco testes próprios passaram. A rodada Node mais ampla teve 11 aprovados e duas falhas por dependências locais ausentes. As suítes Python retornaram 103 antes de iniciar. [Relatório, comandos e evidências](docs/development/reports/DASHBOARD-BATCH-006-REPORT.md)
