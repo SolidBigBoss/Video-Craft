@@ -78,16 +78,17 @@ class RealAudioTest(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.audio = Audio(FFMPEG)
 
-    def test_three_mixes_and_stale_or_invalid_manifest(self):
+    def test_active_mixes_and_stale_or_invalid_manifest(self):
         target = self.root / "package"
         build(Namespace(project=EXAMPLE, output=target, fixture=True, voices=None,
                         piper=None, me=None), self.audio)
         verify(target, self.audio)
         manifest = read(target / "manifest.json")
-        self.assertEqual(set(manifest["locales"]), {"en-US", "pt-BR", "es-419"})
+        self.assertEqual(set(manifest["locales"]), {"en-US", "pt-BR"})
+        self.assertFalse((target / "es-419").exists())
         self.assertEqual(manifest["qa_status"], "pending")
         self.assertEqual(len({manifest["sha256"][f"{code}/mix.wav"]
-                              for code in manifest["locales"]}), 3)
+                              for code in manifest["locales"]}), 2)
         for code, record in manifest["locales"].items():
             self.assertEqual(record["voice_kind"], "fixture-tone")
             self.audio.timeline(target / code / "mix.wav", 8000)

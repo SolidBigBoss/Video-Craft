@@ -134,7 +134,7 @@ def handoff(root, audio, master=None, ffprobe=None):
                 ("mix", "mix.wav"), ("voice", "voice.wav"), ("srt", "captions.srt"),
                 ("vtt", "captions.vtt"), ("metadata", "metadata.json"))}}
             for language in project.locales
-        } | {"es-419": {"status": "pending", "reason": "Commercial voice chain unverified"}},
+        },
     }
 
 
@@ -174,7 +174,12 @@ def main():
             build_pilot(args, audio)
         else:
             expected = handoff(args.output.resolve(), audio)
-            require(read(contained(args.output, "handoff.json")) == expected, "Stale pilot handoff")
+            recorded = read(contained(args.output, "handoff.json"))
+            legacy = {"status": "pending", "reason": "Commercial voice chain unverified"}
+            locales = recorded.get("locales") if isinstance(recorded, dict) else None
+            if isinstance(locales, dict) and locales.get("es-419") == legacy:
+                del locales["es-419"]
+            require(recorded == expected, "Stale pilot handoff")
             if args.master:
                 expected["master"] = master_record(args.master, args.ffprobe)
             print(json.dumps(expected, ensure_ascii=True, indent=2))

@@ -4,6 +4,8 @@ from dataclasses import dataclass
 from html import escape
 import re
 
+ACTIVE_LOCALES = frozenset(("en-US", "pt-BR"))
+# Keep the historical locale available for reading and verifying v1 packages.
 LOCALES = {"en-US": "en_US", "pt-BR": "pt_BR", "es-419": "es_MX"}
 IDENTIFIER = re.compile(r"[a-z][a-z0-9-]{0,63}")
 

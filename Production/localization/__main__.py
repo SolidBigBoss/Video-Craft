@@ -14,7 +14,7 @@ from time import perf_counter
 import wave
 
 from .audio import Audio, BYTE_RATE_MS, RATE, run, wav
-from .project import LOCALES, captions, fields, line, parse, require
+from .project import ACTIVE_LOCALES, LOCALES, captions, fields, line, parse, require
 
 
 def read(path):
@@ -42,12 +42,14 @@ def contained(root, relative):
     return path
 
 
-def voice_specs(path, project):
+def voice_specs(path, project, *, active_only=False):
     if path is None:
         return {}
     specs = read(path)
-    require(isinstance(specs, dict) and specs.keys() <= project.locales.keys(),
-            "Unknown voice locale")
+    allowed = project.locales.keys() | (LOCALES.keys() - ACTIVE_LOCALES if active_only else set())
+    require(isinstance(specs, dict) and specs.keys() <= allowed, "Unknown voice locale")
+    if active_only:
+        specs = {language: spec for language, spec in specs.items() if language in ACTIVE_LOCALES}
     for language, spec in specs.items():
         fields(spec, "model", "config", "model_sha256", "config_sha256", "source", "license")
         for key in ("source", "license"):
@@ -123,8 +125,13 @@ def expected_paths(project):
 
 def build(args, audio, *, voice_args=()):
     raw = read(args.project)
+    fields(raw, "schema_version", "primary", "facts", "scenes", "locales")
+    require(isinstance(raw["locales"], dict) and raw["locales"].keys() <= LOCALES.keys(),
+            "Unsupported locale")
+    raw["locales"] = {language: item for language, item in raw["locales"].items()
+                      if language in ACTIVE_LOCALES}
     project = parse(raw)
-    specs = voice_specs(args.voices, project)
+    specs = voice_specs(args.voices, project, active_only=True)
     require(not specs or args.piper is not None, "Supply the local Piper executable")
     require(args.fixture or set(specs) == project.locales.keys(),
             "Missing voice specifications; explicitly enable fixtures for gaps")

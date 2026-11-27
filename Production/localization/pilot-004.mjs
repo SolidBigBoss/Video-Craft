@@ -345,7 +345,6 @@ try {
     const locales = {
       'pt-BR': { status: 'pending', reason: 'Voice not generated in this package' },
       'en-US': { status: 'pending', reason: 'Voice not generated in this package' },
-      'es-419': { status: 'pending', reason: 'Voice provenance unresolved' },
     };
     if (piper) locales[locale] = { ...voiceBuild(), status: 'draft' };
     save('manifest.json', { batch: 'AUDIO-BATCH-004', status: 'draft', master: 'pending',

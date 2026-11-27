@@ -101,3 +101,9 @@ O Python da venv ficou indisponível, bloqueando Faber e a descoberta das suíte
 O estudo Rubber Hose de 8 s foi renderizado localmente com System.Drawing e FFmpeg após erro CDP 1006 no Huashu. FFprobe confirmou 240 quadros a 30 fps em 1080 × 1920, e a decodificação integral e os cinco hashes passaram. A prancha levou à correção das ancoragens dos membros. O hash do master 004 permaneceu igual.
 
 Os sete testes Node passaram. O Python 3.12 apontado pela venv está indisponível e bloqueou as duas suítes, inclusive o teste novo de handoff e retomada. Playback independente e aprovação editorial seguem pendentes. [Relatório e evidências](docs/development/reports/DEVELOPMENT-BATCH-005-REPORT.md)
+
+## 2026-11-27 · AUDIO-BATCH-005
+
+Na branch `feature/retro-audio-engine`, foram gerados e verificados dois instrumentais originais, o tema do narrador, sete cues Foley em grade de 30 fps e dois mixes de 10 s com stems separados e ducking. Os novos builds usam en-US e pt-BR, com leitura v1 do espanhol histórico preservada.
+
+A suíte JavaScript passou 6/6 e o verificador aceitou o pacote histórico 004. O Python 3.12 referenciado pelas venvs está indisponível. As suítes Python e a síntese curta Piper retornaram 103 antes de executar. Os mixes usam voz arquivada do piloto 004. Repetir a síntese e as suítes após restaurar o runtime local. Escuta independente e sincronização com imagem seguem pendentes. [Relatório, inventário e comandos](docs/development/reports/AUDIO-BATCH-005-REPORT.md)
