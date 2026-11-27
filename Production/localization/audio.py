@@ -96,6 +96,11 @@ class Audio:
         levels = self.levels(intermediate)
         loudness = levels["integrated_lufs"]
         require(loudness is not None, "Cannot normalize silent or excessively short audio")
-        self.ff("-loglevel", "error", "-i", intermediate, "-af",
-                f"volume={TARGET_LUFS - loudness}dB", *PCM, output)
+        gain = TARGET_LUFS - loudness
+        filters = f"volume={gain}dB"
+        peak = levels["true_peak_dbtp"]
+        if peak is not None and peak + gain > PEAK_LIMIT:
+            # Oversample before limiting and leave margin for final resampling.
+            filters += ",aresample=192000,alimiter=limit=0.85:level=0:latency=1"
+        self.ff("-loglevel", "error", "-i", intermediate, "-af", filters, *PCM, output)
         return self.check_mix(output, duration_ms)

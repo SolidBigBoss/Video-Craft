@@ -61,3 +61,9 @@ O build e a verificação reais produziram três mixes de 8 s, com Piper LJ Spee
 
 
 Dashboard initial development report: [Dashboard/DEVELOPMENT-BATCH-001.md](Dashboard/DEVELOPMENT-BATCH-001.md).
+
+## 2026-11-27 · AUDIO-BATCH-003
+
+Na branch `feature/pilot-localization`, roteiro em seis cenas e pacote local de 42 s em en-US e pt-BR, com Piper LJ Speech e Faber verificados, M&E original, stems, mixes, SRT/VTT, metadados e handoff com hashes. O pacote permanece em rascunho. O es-419 segue pendente após pesquisa de licenças.
+
+Production teve 29 testes aprovados e um smoke legado opt-in ignorado. Dashboard teve 12 aprovados. Os dois mixes decodificaram integralmente. O handoff aceitou a fixture técnica de 42 s e rejeitou a prévia real de 6 s. Vincular o master editorial completo quando disponível e fazer escuta humana com revisão de cortes, legendas e créditos. [Relatório e comandos](AUDIO-BATCH-003-REPORT.md)

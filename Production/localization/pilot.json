@@ -1,0 +1,256 @@
+{
+  "schema_version": "1",
+  "primary": "en-US",
+  "facts": {
+    "crop-damage": {
+      "statement": "Migrating emus damaged wheat crops in Western Australia.",
+      "source": "Migrated research.json summary | https://www.australiangeographic.com.au/nature-wildlife/2016/10/australias-emu-wars/"
+    },
+    "campaign": {
+      "statement": "In 1932 the military conducted an emu-control campaign in Western Australia. The Emu War is a nickname.",
+      "source": "Migrated research.json summary | https://www.naa.gov.au/blog/environmental-issues-not-so-distant-past"
+    },
+    "dispersal": {
+      "statement": "Dispersal contributed to the operation's difficulties.",
+      "source": "Migrated research.json summary | https://www.naa.gov.au/blog/environmental-issues-not-so-distant-past"
+    },
+    "renewal": {
+      "statement": "After requests for support, the military effort resumed.",
+      "source": "Migrated research.json summary | https://www.abc.net.au/news/2022-12-10/great-emu-war-90-years-on-army-wheatbelt-battle-history/101752238"
+    },
+    "second-effort": {
+      "statement": "The second effort did better than the first.",
+      "source": "Migrated research.json summary | https://www.australiangeographic.com.au/nature-wildlife/2016/10/australias-emu-wars/"
+    },
+    "abandonment": {
+      "statement": "The operation was eventually abandoned.",
+      "source": "Migrated research.json summary | https://www.naa.gov.au/blog/environmental-issues-not-so-distant-past"
+    }
+  },
+  "scenes": [
+    {
+      "scene_id": "hook",
+      "duration_ms": 6000,
+      "fact_ids": []
+    },
+    {
+      "scene_id": "wheat",
+      "duration_ms": 6000,
+      "fact_ids": [
+        "crop-damage"
+      ]
+    },
+    {
+      "scene_id": "military-control",
+      "duration_ms": 7000,
+      "fact_ids": [
+        "campaign"
+      ]
+    },
+    {
+      "scene_id": "scattering",
+      "duration_ms": 8000,
+      "fact_ids": [
+        "dispersal"
+      ]
+    },
+    {
+      "scene_id": "renewed-effort",
+      "duration_ms": 8000,
+      "fact_ids": [
+        "renewal",
+        "second-effort",
+        "abandonment"
+      ]
+    },
+    {
+      "scene_id": "nickname",
+      "duration_ms": 7000,
+      "fact_ids": [
+        "campaign"
+      ]
+    }
+  ],
+  "locales": {
+    "en-US": {
+      "title": "The Emu War",
+      "description": "How crop damage in Western Australia led to a military emu-control operation in 1932.",
+      "scenes": {
+        "hook": {
+          "narration": "How did Australia send soldiers after a flock of birds?",
+          "spoken_text": "How did Australia send soldiers after a flock of birds?",
+          "fact_ids": [],
+          "cues": [
+            {
+              "start_ms": 0,
+              "end_ms": 5700,
+              "text": "How did Australia send soldiers after a flock of birds?"
+            }
+          ]
+        },
+        "wheat": {
+          "narration": "In Western Australia, migrating emus damaged wheat crops.",
+          "spoken_text": "In Western Australia, migrating emus damaged wheat crops.",
+          "fact_ids": [
+            "crop-damage"
+          ],
+          "cues": [
+            {
+              "start_ms": 220,
+              "end_ms": 5700,
+              "text": "In Western Australia, migrating emus damaged wheat crops."
+            }
+          ]
+        },
+        "military-control": {
+          "narration": "In 1932, troops were sent to control emus.",
+          "spoken_text": "In nineteen thirty-two, troops were sent to control emus.",
+          "fact_ids": [
+            "campaign"
+          ],
+          "cues": [
+            {
+              "start_ms": 0,
+              "end_ms": 4000,
+              "text": "In 1932, troops were sent to control emus."
+            }
+          ]
+        },
+        "scattering": {
+          "narration": "The emus scattered in different directions, and the operation struggled.",
+          "spoken_text": "The emus scattered in different directions, and the operation struggled.",
+          "fact_ids": [
+            "dispersal"
+          ],
+          "cues": [
+            {
+              "start_ms": 180,
+              "end_ms": 6500,
+              "text": "The emus scattered in different directions, and the operation struggled."
+            }
+          ]
+        },
+        "renewed-effort": {
+          "narration": "After calls for help, troops tried again. They did better, but the operation was abandoned.",
+          "spoken_text": "After calls for help, troops tried again. They did better, but the operation was abandoned.",
+          "fact_ids": [
+            "renewal",
+            "second-effort",
+            "abandonment"
+          ],
+          "cues": [
+            {
+              "start_ms": 100,
+              "end_ms": 7850,
+              "text": "After calls for help, troops tried again. They did better, but the operation was abandoned."
+            }
+          ]
+        },
+        "nickname": {
+          "narration": "The wheat and the soldiers were real. The war was a nickname.",
+          "spoken_text": "The wheat and the soldiers were real. The war was a nickname.",
+          "fact_ids": [
+            "campaign"
+          ],
+          "cues": [
+            {
+              "start_ms": 100,
+              "end_ms": 5800,
+              "text": "The wheat and the soldiers were real. The war was a nickname."
+            }
+          ]
+        }
+      }
+    },
+    "pt-BR": {
+      "title": "A Guerra dos Emus",
+      "description": "Como os estragos no trigo da Austrália Ocidental levaram a uma campanha militar de controle de emus em 1932.",
+      "scenes": {
+        "hook": {
+          "narration": "Como a Austrália acabou mandando soldados atrás de aves?",
+          "spoken_text": "Como a Austrália acabou mandando soldados atrás de aves?",
+          "fact_ids": [],
+          "cues": [
+            {
+              "start_ms": 0,
+              "end_ms": 5700,
+              "text": "Como a Austrália acabou mandando soldados atrás de aves?"
+            }
+          ]
+        },
+        "wheat": {
+          "narration": "Na Austrália Ocidental, emus migratórios estragavam o trigo.",
+          "spoken_text": "Na Austrália Ocidental, emus migratórios estragavam o trigo.",
+          "fact_ids": [
+            "crop-damage"
+          ],
+          "cues": [
+            {
+              "start_ms": 220,
+              "end_ms": 5700,
+              "text": "Na Austrália Ocidental, emus migratórios estragavam o trigo."
+            }
+          ]
+        },
+        "military-control": {
+          "narration": "Em 1932, houve controle militar de emus.",
+          "spoken_text": "Em mil novecentos e trinta e dois, houve controle militar de emus.",
+          "fact_ids": [
+            "campaign"
+          ],
+          "cues": [
+            {
+              "start_ms": 0,
+              "end_ms": 4000,
+              "text": "Em 1932, houve controle militar de emus."
+            }
+          ]
+        },
+        "scattering": {
+          "narration": "Os emus se espalharam em várias direções, e a operação perdeu força.",
+          "spoken_text": "Os emus se espalharam em várias direções, e a operação perdeu força.",
+          "fact_ids": [
+            "dispersal"
+          ],
+          "cues": [
+            {
+              "start_ms": 180,
+              "end_ms": 6500,
+              "text": "Os emus se espalharam em várias direções, e a operação perdeu força."
+            }
+          ]
+        },
+        "renewed-effort": {
+          "narration": "Após pedidos de ajuda, houve nova tentativa. Foi melhor, mas a operação foi abandonada.",
+          "spoken_text": "Após pedidos de ajuda, houve nova tentativa. Foi melhor, mas a operação foi abandonada.",
+          "fact_ids": [
+            "renewal",
+            "second-effort",
+            "abandonment"
+          ],
+          "cues": [
+            {
+              "start_ms": 100,
+              "end_ms": 7850,
+              "text": "Após pedidos de ajuda, houve nova tentativa. Foi melhor, mas a operação foi abandonada."
+            }
+          ]
+        },
+        "nickname": {
+          "narration": "O trigo e os soldados eram reais. Guerra era só o apelido.",
+          "spoken_text": "O trigo e os soldados eram reais. Guerra era só o apelido.",
+          "fact_ids": [
+            "campaign"
+          ],
+          "cues": [
+            {
+              "start_ms": 100,
+              "end_ms": 5800,
+              "text": "O trigo e os soldados eram reais. Guerra era só o apelido."
+            }
+          ]
+        }
+      }
+    }
+  }
+}
