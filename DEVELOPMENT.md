@@ -95,3 +95,9 @@ Production passou 30/30 com FFmpeg, fixture de handoff e smoke Piper. Dashboard 
 Na branch `feature/pilot-voice-refinement`, os roteiros pt-BR e en-US têm 97 palavras cada. O cache novo contém duas variantes originais de Foley grave, M&E de 42 s, recorte de 6 s e handoff verificado. O pico do cue escolhido foi medido em 0,775 s. O teste de integração Node e FFmpeg passou, com dois builds de hashes idênticos e rejeição de cue adulterado.
 
 O Python da venv ficou indisponível, bloqueando Faber e a descoberta das suítes Python. O download de LibriTTS High falhou e o stem antigo retornou acesso negado. Permanecem pendentes as faixas de voz, a comparação de atividade e a revisão com imagem. [Relatório, artefatos e comandos](docs/development/reports/AUDIO-BATCH-004-REPORT.md)
+
+## 2026-11-27 · AUDIO-BATCH-005
+
+Na branch `feature/retro-audio-engine`, foram gerados e verificados dois instrumentais originais, o tema do narrador, sete cues Foley em grade de 30 fps e dois mixes de 10 s com stems separados e ducking. Os novos builds usam en-US e pt-BR, com leitura v1 do espanhol histórico preservada.
+
+A suíte JavaScript passou 6/6 e o verificador aceitou o pacote histórico 004. O Python 3.12 referenciado pelas venvs está indisponível. As suítes Python e a síntese curta Piper retornaram 103 antes de executar. Os mixes usam voz arquivada do piloto 004. Repetir a síntese e as suítes após restaurar o runtime local. Escuta independente e sincronização com imagem seguem pendentes. [Relatório, inventário e comandos](docs/development/reports/AUDIO-BATCH-005-REPORT.md)

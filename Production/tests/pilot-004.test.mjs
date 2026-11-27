@@ -26,7 +26,8 @@ test('real FFmpeg build, deterministic handoff and rejection of unsafe or altere
     passes(invoke('verify', a));
     assert.deepEqual(readFileSync(join(a, 'handoff.json')), readFileSync(join(b, 'handoff.json')));
     const manifest = JSON.parse(readFileSync(join(b, 'manifest.json')));
-    for (const locale of ['pt-BR', 'en-US', 'es-419']) assert.equal(manifest.locales[locale].status, 'pending');
+    assert.deepEqual(Object.keys(manifest.locales).sort(), ['en-US', 'pt-BR']);
+    for (const locale of ['pt-BR', 'en-US']) assert.equal(manifest.locales[locale].status, 'pending');
     assert.equal(manifest.independent_qa, 'pending');
     fails(invoke('build', a), /EEXIST/);
     fails(invoke('build', join(cache, '..', 'outside-pilot-004')), /direct child/);

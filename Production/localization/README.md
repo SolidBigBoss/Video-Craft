@@ -1,6 +1,8 @@
 # Localização e áudio
 
-O pacote v1 é um artefato local de revisão. O mesmo `scene_id` e a mesma duração inteira em milissegundos valem para todos os idiomas. `en-US`, `pt-BR` e `es-419` são as localidades aceitas. A configuração de voz mexicana `es_MX` pode alimentar a variante editorial `es-419` após revisão regional.
+O pacote v1 é um artefato local de revisão. O mesmo `scene_id` e a mesma duração inteira em milissegundos valem para todos os idiomas. Novos builds usam as localidades ativas presentes no projeto, `en-US` e `pt-BR`. A localidade primária precisa estar ativa. Projetos e pacotes v1 históricos continuam legíveis com `es-419`.
+
+O [relatório do lote 005](../../docs/development/reports/AUDIO-BATCH-005-REPORT.md) inclui o inventário e os comandos para gerar e verificar amostras de música, Foley e voz.
 
 ## Entradas e saídas
 
