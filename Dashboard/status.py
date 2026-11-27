@@ -11,6 +11,7 @@ from pathlib import Path
 from threading import Thread
 
 from Production.orchestrator.agent_registry import STAGES
+from Production.quality_assurance import package as pilot_review
 from Dashboard.manifests import MEDIA_LIMIT, validate, validate_asset
 from Dashboard.activity import project_activity
 
@@ -457,6 +458,61 @@ def sample_status(root, episode_parts):
         return {"state": "invalid"}
 
 
+def pilot_review_status(source_root, report_root=WORKTREE):
+    """Project fixed evidence fields and confirm the saved inventory still matches."""
+    try:
+        report, _, _ = json_source(report_root, pilot_review.REPORT_PARTS)
+        if (type(report["schema_version"]) is not int or report["schema_version"] != 1
+                or report["batch"] != "004" or report["episode_id"] != pilot_review.EPISODE[-1]
+                or report["editorial"] != "pending"):
+            raise ValueError("Unknown review report")
+        if report["technical"] == "invalid":
+            return {"state": "invalid"}
+        if report["technical"] == "partial":
+            return {"state": "partial"}
+        if (report["technical"] != "verified" or report["issues"] != []
+                or report["tools"].get("ffprobe") is not True
+                or report["tools"].get("ffmpeg") is not True):
+            raise ValueError("Invalid technical result")
+        expected = pilot_review.inventory()
+        if report["assets"].keys() != expected.keys():
+            raise ValueError("Invalid inventory")
+        profiles = pilot_review.media_profiles()
+        if (report["measurements"].keys() != profiles.keys()
+                or report["caption_counts"].keys() != pilot_review.VARIANTS.keys()
+                or any(type(count) is not int or count < 1 for count in report["caption_counts"].values())):
+            raise ValueError("Incomplete measurements")
+        for name, (seconds, audio) in profiles.items():
+            measured = report["measurements"][name]
+            if (measured["decoded"] is not True or type(measured["seconds"]) not in (int, float)
+                    or not abs(measured["seconds"] - seconds) <= 1 / 30
+                    or (measured["width"], measured["height"], measured["fps"], measured["frames"],
+                        measured["video_codec"], measured["audio_codec"])
+                    != (1080, 1920, 30, seconds * 30, "h264", "aac" if audio else None)
+                    or (audio and (measured["audio_hz"], measured["audio_channels"]) != (48000, 2))):
+                raise ValueError("Unexpected media profile")
+        for name, role in expected.items():
+            record = report["assets"][name]
+            if record["role"] != role or not pilot_review.HASH.fullmatch(record["sha256"]):
+                raise ValueError("Invalid asset record")
+            relative = "/".join((*pilot_review.EPISODE, pilot_review.BATCH, name))
+            try:
+                digest = pilot_review.fingerprint(pilot_review.safe_path(source_root, relative))
+            except FileNotFoundError:
+                return {"state": "stale"}
+            if digest != record["sha256"]:
+                return {"state": "stale"}
+        return {"state": "verified", "seconds": 42, "width": 1080, "height": 1920, "fps": 30,
+                "localized_versions": len(pilot_review.VARIANTS), "locales": ["en-US", "pt-BR"],
+                "editorial": "pending"}
+    except FileNotFoundError:
+        return {"state": "missing"}
+    except OSError:
+        return {"state": "unknown"}
+    except (ValueError, TypeError, LookupError, AttributeError, RecursionError):
+        return {"state": "invalid"}
+
+
 def snapshot(config):
     parts = ("Production", "channels", config.channel, "episodes", config.episode)
     episode = episode_status(config.source_root, parts, config.channel, config.episode)
@@ -466,6 +522,7 @@ def snapshot(config):
             config.source_root, "Production", "engines", "huashu", "emu-pilot-003.md"
         )
         episode["sample"] = sample_status(config.source_root, parts)
+        episode["pilot_review"] = pilot_review_status(config.source_root)
     episode["qa"] = "ready" if episode["stages"].get("quality-assurance") == "ready" else "pending"
     return {
         "updated": datetime.now(timezone.utc).isoformat(),

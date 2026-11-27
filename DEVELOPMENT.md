@@ -107,3 +107,7 @@ Os sete testes Node passaram. O Python 3.12 apontado pela venv está indisponív
 Na branch `feature/retro-audio-engine`, foram gerados e verificados dois instrumentais originais, o tema do narrador, sete cues Foley em grade de 30 fps e dois mixes de 10 s com stems separados e ducking. Os novos builds usam en-US e pt-BR, com leitura v1 do espanhol histórico preservada.
 
 A suíte JavaScript passou 6/6 e o verificador aceitou o pacote histórico 004. O Python 3.12 referenciado pelas venvs está indisponível. As suítes Python e a síntese curta Piper retornaram 103 antes de executar. Os mixes usam voz arquivada do piloto 004. Repetir a síntese e as suítes após restaurar o runtime local. Escuta independente e sincronização com imagem seguem pendentes. [Relatório, inventário e comandos](docs/development/reports/AUDIO-BATCH-005-REPORT.md)
+
+## 2026-11-27 · DASHBOARD-BATCH-005
+
+Na branch `feature/production-review-gates`, foi implementado o validador read-only do piloto 004 e a projeção técnica do Agent Deck. A conferência local com FFprobe, FFmpeg e Node verificou 42 arquivos, decodificou 17 MP4 e conferiu os pares SRT/VTT das três versões completas. Os três testes Node passaram. O Python 3.12 da venv retornou código 103 antes de iniciar as suítes, o CLI e o smoke HTTP em porta efêmera. Revisão editorial, direitos e escolha EN-US permanecem pendentes. [Relatório e localização das evidências](docs/development/reports/DASHBOARD-BATCH-005-REPORT.md)
