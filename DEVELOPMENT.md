@@ -89,3 +89,9 @@ Dashboard com janelas por agente, launcher JSONL, estrutura de documentos e logs
 Na branch `feature/pilot-visual-refinement`, o Huashu renderizou seis cenas e o master visual silencioso de 42 s. FFprobe e FFmpeg verificaram 1.260 quadros na grade, 1080 × 1920, 30 fps e decodificação integral. O validador de áudio classificou o master como `technical-match`. O cue `emu-call-01` foi conferido nas pranchas e comparado com o PCM da faixa independente, com desvios inferiores a um frame.
 
 Production passou 30/30 com FFmpeg, fixture de handoff e smoke Piper. Dashboard passou 22/22, e os dois testes novos do Huashu passaram. A captura com quatro workers atingiu timeout no CDP. A captura serial concluiu o lote. QA editorial, reprodução integrada e aprovação humana seguem pendentes. [Relatório e evidências](docs/development/reports/PILOT-BATCH-004-REPORT.md)
+
+## 2026-11-27 · AUDIO-BATCH-004
+
+Na branch `feature/pilot-voice-refinement`, os roteiros pt-BR e en-US têm 97 palavras cada. O cache novo contém duas variantes originais de Foley grave, M&E de 42 s, recorte de 6 s e handoff verificado. O pico do cue escolhido foi medido em 0,775 s. O teste de integração Node e FFmpeg passou, com dois builds de hashes idênticos e rejeição de cue adulterado.
+
+O Python da venv ficou indisponível, bloqueando Faber e a descoberta das suítes Python. O download de LibriTTS High falhou e o stem antigo retornou acesso negado. Permanecem pendentes as faixas de voz, a comparação de atividade e a revisão com imagem. [Relatório, artefatos e comandos](docs/development/reports/AUDIO-BATCH-004-REPORT.md)

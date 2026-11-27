@@ -1,0 +1,20 @@
+{
+  "windows_ms": [0, 6000, 12000, 19000, 27000, 35000, 42000],
+  "clarification_deadline_ms": 16000,
+  "pt-BR": [
+    ["Soldados atrás de um bando de aves?", "Foi assim que os emus entraram para a história."],
+    ["Na Austrália Ocidental, os emus migravam pela região e causavam estragos nas plantações de trigo."],
+    ["Em 1932, militares foram controlar emus.", "E como foi essa operação?"],
+    ["Os emus se espalharam em várias direções. A dispersão dificultou o trabalho dos soldados e atrapalhou a operação."],
+    ["Depois de pedidos de ajuda, os militares tentaram de novo.", "A segunda tentativa foi melhor, mas a operação acabou abandonada."],
+    ["O trigo era real. Os soldados também.", "E aquela história de guerra? Era o apelido que ficou."]
+  ],
+  "en-US": [
+    ["Soldiers chasing a flock of birds?", "That's how emus ended up with a place in history."],
+    ["In Western Australia, migrating emus moved through the region, damaging wheat crops along the way."],
+    ["In 1932, troops were sent to control emus.", "So how did the operation go?"],
+    ["The emus scattered in different directions. That made things harder for the soldiers, and the operation struggled."],
+    ["After requests for help, troops tried again.", "The second attempt went better, but the operation was eventually abandoned."],
+    ["The wheat was real. So were the soldiers.", "And the war? That was the nickname that stuck."]
+  ]
+}
