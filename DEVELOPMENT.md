@@ -127,3 +127,9 @@ Na branch `feature/narrator-sound-sync`, a demo original de 15 s foi construída
 Na branch `feature/narrator-art-rig`, a preparação RGBA ganhou máscaras manuais com hashes, manifesto para engenharia, folha de contato e recibo de revisão ligado ao manifesto. A prancha oficial retornou `ENOENT`. A fixture sintética foi gerada e verificada localmente. A arte oficial, os visemas e a aprovação visual aguardam a prancha exata e as máscaras revisadas.
 
 Os cinco testes próprios passaram. A rodada Node mais ampla teve 11 aprovados e duas falhas por dependências locais ausentes. As suítes Python retornaram 103 antes de iniciar. [Relatório, comandos e evidências](docs/development/reports/DASHBOARD-BATCH-006-REPORT.md)
+
+## 2026-11-27 · ART-BATCH-007
+
+Na branch `feature/narrator-production-art`, a prancha oficial verificada orientou 13 sprites vetoriais rasterizados em RGBA e uma pose de três quartos em 1080 × 1920. A prova estática registrou sobreposições de 13–19 px nos encaixes e cinco expressões alinhadas. O manifesto foi entregue localmente por rename com revisão humana pendente.
+
+Os três testes do candidato passaram. A suíte Node geral passou 20/23, com dependências legadas ausentes no Monitor. As duas suítes Python encerraram com 103 antes da descoberta. A validação em movimento e a aprovação visual seguem pendentes. [Relatório, artefatos e comandos](docs/development/reports/DASHBOARD-BATCH-007-REPORT.md)
