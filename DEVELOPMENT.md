@@ -58,3 +58,6 @@ Existing episodes and installations were left in place. Work is available for re
 Na branch `feature/multilingual-audio`, o novo pacote `Production/localization` usa timeline compartilhada, referências factuais estáveis, roteiros e cues localizados, stems WAV separados e manifesto verificável. A integração 0.2 foi desenhada como um handoff opcional do stem primário.
 
 O build e a verificação reais produziram três mixes de 8 s, com Piper LJ Speech en-US, Faber pt-BR identificado pelo hash do modelo retreinado e tom de teste es-419. O FFprobe verificou o master visual de teste em 1080 × 1920 a 30 fps. A suíte final coletou 22 testes, aprovou 21 e ignorou o smoke legado opt-in. Voz es-419 com cadeia verificada, playback humano e teste autorizado no Studio continuam pendentes. [Relatório com comandos, auditoria e métricas](AUDIO-BATCH-002-REPORT.md)
+
+
+Dashboard initial development report: [Dashboard/DEVELOPMENT-BATCH-001.md](Dashboard/DEVELOPMENT-BATCH-001.md).
