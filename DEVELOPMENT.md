@@ -117,3 +117,7 @@ Na branch `feature/production-review-gates`, foi implementado o validador read-o
 O motor local passou a compor sprites PNG RGBA verificados por SHA-256 e deformar membros com malha Bézier. O lote produziu duas amostras técnicas silenciosas de 450 quadros em 1080 × 1920 a 30 fps. A conferência independente repetiu a decodificação e recalculou os hashes. A grade real PT-BR foi validada em leitura, com voz pendente. O Monitor forneceu uma fixture de extração. A arte oficial, o plano de poses oficial e o QA humano continuam pendentes.
 
 A suíte Node registrou 15 sucessos, incluindo os 6 testes novos, e uma falha legada por ausência local dos modelos de voz 004. As duas suítes Python encerraram com 103 porque a venv aponta para um Python 3.12 indisponível. [Relatório, evidências e comando de retomada](docs/development/reports/DEVELOPMENT-BATCH-006-REPORT.md)
+
+## 2026-11-27 · AUDIO-BATCH-006
+
+Na branch `feature/narrator-sound-sync`, a demo original de 15 s foi construída e verificada a 30 fps e 48 kHz, com stems, cues, métricas e hashes. Os três modelos locais passaram na verificação de integridade. Seis tentativas Piper retornaram 103, deixando fala, abertura de boca da tomada, escuta e sincronização com o rig pendentes. A suíte completa Node passou 11/12, com um bloqueio de caminho do FFmpeg no teste visual. As duas suítes Python encerraram antes da descoberta. [Relatório, inventário e comandos](docs/development/reports/AUDIO-BATCH-006-REPORT.md)

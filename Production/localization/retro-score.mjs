@@ -32,7 +32,7 @@ const arrangements = {
   },
 };
 
-function note(track, start, length, midi, instrument, gain) {
+export function note(track, start, length, midi, instrument, gain) {
   const offset = Math.round(start * rate);
   const count = Math.round(length * rate);
   const hz = 440 * 2 ** ((midi - 69) / 12);
@@ -131,11 +131,11 @@ export function foley(cue) {
   });
 }
 
-export function ambience() {
+export function ambience(length = duration) {
   const noise = noiseGenerator();
   let air = 0;
-  return Float64Array.from({ length: duration }, (_, i) => {
+  return Float64Array.from({ length }, (_, i) => {
     air = .98 * air + .02 * noise();
-    return .12 * air * Math.min(1, i / 9600, (duration - i) / 9600);
+    return .12 * air * Math.min(1, i / 9600, (length - i) / 9600);
   });
 }
