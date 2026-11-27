@@ -1,0 +1,193 @@
+import hashlib
+import http.client
+from contextlib import redirect_stderr
+from io import StringIO
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+from threading import Thread
+import unittest
+
+from Dashboard.__main__ import DashboardServer, parse_args
+from Dashboard.status import MANIFEST_LIMIT, git_status, parse_git, process_status, snapshot
+
+FIXTURE_PARENT = Path(__file__).resolve().parents[1]
+
+
+class SourceTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(dir=FIXTURE_PARENT)
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.config = parse_args(["--source-root", str(self.root), "--channel", "channel",
+                                  "--episode", "episode", "--port", "0", "--stale-after", "60"])
+        self.production = self.root / "Production"
+        self.episode = self.production / "channels/channel/episodes/episode"
+        self.episode.mkdir(parents=True)
+
+    def write_json(self, name, data):
+        raw = json.dumps(data).encode("utf-8")
+        (self.episode / name).write_bytes(raw)
+        return hashlib.sha256(raw).hexdigest()
+
+    def brief(self):
+        return self.write_json("brief.json", {
+            "episode_id": "episode", "channel_id": "channel", "topic": "secret-brief"
+        })
+
+    def test_missing_and_invalid_sources(self):
+        data = snapshot(self.config)
+        self.assertEqual(data["episode"]["state"], "missing")
+        self.assertEqual(data["events"]["state"], "missing")
+        self.assertEqual(data["development"]["state"], "missing")
+        self.assertEqual(data["process"]["state"], "not configured")
+        (self.episode / "brief.json").write_bytes(b"x" * (MANIFEST_LIMIT + 1))
+        self.assertEqual(snapshot(self.config)["episode"]["state"], "unknown")
+
+    def test_hashes_and_whitelisted_metadata(self):
+        brief_hash = self.brief()
+        self.write_json("research.json", {
+            "schema_version": 1, "episode_id": "episode", "stage": "content-research",
+            "status": "ready", "inputs": [], "outputs": ["secret-output"], "blockers": [],
+            "notes": [], "dependency_hashes": {"brief.json": brief_hash},
+        })
+        (self.episode / "events.jsonl").write_text(
+            '{"event":"agent_failed","timestamp":"2026-11-26T14:00:00+00:00",'
+            '"stage":"content-research","error":"<script>secret-event</script>"}\n'
+            'bad json\n{"event":"agent_started","timestamp":"2026-11-26T14:00:01+00:00"}',
+            encoding="utf-8",
+        )
+        log = self.production / "codex-development.log"
+        log.write_text("INFO secret-log D:/private/path\n<iframe>secret-html</iframe>", encoding="utf-8")
+        os.utime(log, (1, 1))
+        data = snapshot(self.config)
+        self.assertEqual(data["episode"]["stages"]["content-research"], "ready")
+        self.assertEqual(data["episode"]["stages"]["script-engine"], "available")
+        self.assertEqual(data["events"]["items"], [{
+            "event": "agent_failed", "time": "2026-11-26T14:00:00+00:00", "stage": "content-research"
+        }])
+        self.assertEqual(data["development"]["state"], "stale")
+        self.assertEqual(data["development"]["items"], ["Log entry (message hidden)", "INFO"])
+        self.assertNotIn("secret", json.dumps(data))
+        self.assertNotIn("D:/private/path", json.dumps(data))
+        self.write_json("brief.json", {"episode_id": "episode", "channel_id": "channel"})
+        stages = snapshot(self.config)["episode"]["stages"]
+        self.assertEqual((stages["content-research"], stages["script-engine"]), ("stale", "waiting"))
+
+    def test_tail_discards_partial_prefix_and_caps_rows(self):
+        log = self.production / "codex-development.log"
+        log.write_text("X" * 70000 + "ERROR hidden\n" + "INFO fixture\n" * 25 + "WARN final\n",
+                       encoding="utf-8")
+        items = snapshot(self.config)["development"]["items"]
+        self.assertEqual(items, ["WARN"] + ["INFO"] * 19)
+
+    def test_file_and_directory_links_are_rejected(self):
+        outside = self.root / "outside"
+        outside.mkdir()
+        secret = outside / "secret"
+        secret.write_text("ERROR secret", encoding="utf-8")
+        try:
+            (self.production / "codex-development.log").symlink_to(secret)
+        except OSError:
+            if os.name != "nt":
+                raise
+            # Directory junction creation on Windows does not require symlink privileges.
+            self.episode.rmdir()
+            subprocess.run(["cmd.exe", "/d", "/c", "mklink", "/J", str(self.episode), str(outside)],
+                           check=True, stdout=subprocess.DEVNULL)
+            self.assertEqual(snapshot(self.config)["episode"]["state"], "unknown")
+        else:
+            self.assertEqual(snapshot(self.config)["development"]["state"], "unknown")
+
+    def test_invalid_ids(self):
+        for flag, value in [("--episode", "../secret"), ("--channel", "a/b"), ("--episode", "a" * 65)]:
+            with self.subTest(value=value), redirect_stderr(StringIO()), self.assertRaises(SystemExit):
+                parse_args([flag, value])
+
+    def test_http_reads_only_loopback_and_allowlisted_routes(self):
+        with DashboardServer(self.config) as server:
+            self.assertEqual(server.server_address[0], "127.0.0.1")
+            thread = Thread(target=server.serve_forever)
+            thread.start()
+            try:
+                with_connection = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=10)
+                self.addCleanup(with_connection.close)
+
+                def request(method, url, headers=None):
+                    with_connection.request(method, url, headers=headers or {})
+                    response = with_connection.getresponse()
+                    return response, response.read()
+
+                response, body = request("GET", "/")
+                self.assertEqual(response.status, 200)
+                self.assertIn(b"Video Craft", body)
+                self.assertIn("frame-ancestors 'none'", response.getheader("Content-Security-Policy"))
+                for asset in ("/dashboard.css", "/dashboard.js"):
+                    self.assertEqual(request("GET", asset)[0].status, 200)
+                response, body = request("GET", "/api/status")
+                self.assertEqual(response.status, 200)
+                self.assertEqual(response.getheader("Cache-Control"), "no-store")
+                self.assertEqual(json.loads(body)["episode"]["id"], "episode")
+                self.assertEqual(request("HEAD", "/")[1], b"")
+                self.assertEqual(request("GET", "/api/status?path=x")[0].status, 404)
+                self.assertEqual(request("GET", "/../README.md")[0].status, 404)
+                self.assertEqual(request("GET", "/", {"Host": "rebound.example"})[0].status, 403)
+                self.assertEqual(request("GET", "/", {"Sec-Fetch-Site": "cross-site"})[0].status, 403)
+                self.assertEqual(request("POST", "/api/status")[0].status, 405)
+            finally:
+                server.shutdown()
+                thread.join()
+
+
+class GitTests(unittest.TestCase):
+    def test_porcelain_projection(self):
+        result = parse_git(b"# branch.head feature/local-dashboard\x00# branch.oid " + b"a" * 40
+                           + b"\x001 MM secret-file\x00? another-secret\x00u UU private-file\x00")
+        self.assertEqual(result["branch"], "feature/local-dashboard")
+        self.assertEqual(result["commit"], "a" * 40)
+        self.assertEqual(result["changes"], dict(staged=1, unstaged=1, untracked=1, conflicts=1))
+        self.assertNotIn("secret", json.dumps(result))
+        self.assertIsNone(parse_git(b"# branch.head ghp_secret\x00")["branch"])
+
+    @unittest.skipUnless(shutil.which("git"), "Git is required for the fixture repository")
+    def test_real_git_status_does_not_write_index(self):
+        with tempfile.TemporaryDirectory(dir=FIXTURE_PARENT) as directory:
+            root = Path(directory)
+
+            def git(*args):
+                subprocess.run(["git", "-C", directory, *args], check=True, capture_output=True)
+
+            git("init", "-b", "main")
+            tracked = root / "tracked.txt"
+            tracked.write_text("base", encoding="utf-8")
+            git("add", "tracked.txt")
+            # Use an object and direct ref for the fixture, without creating a Git commit.
+            tracked.write_text("changed", encoding="utf-8")
+            (root / "untracked.txt").touch()
+            index = root / ".git/index"
+            before = (index.read_bytes(), index.stat().st_mtime_ns)
+            data = git_status(root)
+            self.assertEqual(data["branch"], "main")
+            self.assertIsNone(data["commit"])
+            self.assertEqual(data["changes"], dict(staged=1, unstaged=1, untracked=1, conflicts=0))
+            self.assertEqual((index.read_bytes(), index.stat().st_mtime_ns), before)
+            git("config", "filter.fixture.clean", "unexpected-command")
+            self.assertEqual(git_status(root)["state"], "unknown")
+
+
+@unittest.skipUnless(os.name == "nt", "Windows process inspection")
+class ProcessTests(unittest.TestCase):
+    def test_current_process_matches_executable(self):
+        executable = Path(sys.executable).resolve()
+        self.assertEqual(process_status(os.getpid(), executable)["state"], "running")
+        self.assertEqual(process_status(os.getpid(), executable.with_name("different.exe"))["state"],
+                         "different process")
+        self.assertEqual(process_status(2**31 - 1, executable)["state"], "not running")
+
+
+if __name__ == "__main__":
+    unittest.main()
