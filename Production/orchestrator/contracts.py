@@ -47,7 +47,7 @@ def asset_path(root, value):
     return resolved
 
 
-def validate(data, stage, episode, root=None, dependencies=None):
+def validate(data, stage, episode, root=None, dependencies=None, *, allow_legacy_ready=False):
     required = {"schema_version", "episode_id", "stage", "status", "inputs", "outputs", "blockers", "notes"}
     if not isinstance(data, dict) or not required <= data.keys():
         raise ValueError("Missing manifest fields")
@@ -62,7 +62,7 @@ def validate(data, stage, episode, root=None, dependencies=None):
         if not isinstance(data[key], list) or not all(isinstance(item, str) for item in data[key]):
             raise ValueError(f"{key} must be a list of strings")
     if version == "0.1":
-        if data["status"] == "ready":
+        if data["status"] == "ready" and not allow_legacy_ready:
             raise ValueError("Ready requires migration to schema 0.2")
         return
 

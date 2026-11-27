@@ -1,0 +1,9 @@
+{
+  "episode_id": "codex-smoke",
+  "channel_id": "fixture",
+  "language": "pt-BR",
+  "topic": "Círculo de papel azul",
+  "source_evidence": [
+    {"publisher": "Fixture sintética", "summary": "O círculo de papel é azul. Escreva apenas a observação fornecida, sem links ou fatos novos."}
+  ]
+}

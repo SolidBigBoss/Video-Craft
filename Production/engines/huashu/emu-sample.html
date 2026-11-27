@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wheatbelt visual study</title>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/om.js"></script>
+<style>
+html, body { margin: 0; overflow: hidden; background: #513928; }
+canvas { display: block; }
+</style>
+</head>
+<body>
+<main data-composition-id="wheatbelt" data-width="1080" data-height="1920" data-duration="6">
+  <canvas id="picture" width="1080" height="1920" aria-label="Animated emus scattering across a wheat field"></canvas>
+</main>
+<script>
+const ctx = document.querySelector('#picture').getContext('2d');
+const width = 1080;
+const height = 1920;
+const sky = ctx.createLinearGradient(0, 0, 0, 1300);
+sky.addColorStop(0, '#293a41');
+sky.addColorStop(.62, '#c58559');
+sky.addColorStop(1, '#efbf79');
+const earth = ctx.createLinearGradient(0, 900, 0, height);
+earth.addColorStop(0, '#ae7345');
+earth.addColorStop(1, '#402c28');
+
+function ellipse(x, y, rx, ry, color, rotation = 0) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx, ry, rotation, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function line(points, color, weight) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = weight;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(...points[0]);
+  for (const point of points.slice(1)) ctx.lineTo(...point);
+  ctx.stroke();
+}
+
+function emu(x, y, scale, direction, stride, alert) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(direction * scale, scale);
+  ellipse(0, 9, 117, 21, '#482b285c');
+  ctx.translate(0, Math.abs(stride) * -14);
+  for (const sign of [-1, 1]) {
+    const swing = stride * sign;
+    const ankle = [swing * 72, Math.min(0, swing * 23)];
+    line([[sign * 30, -126], [-30 + swing * 44, -66], ankle,
+      [ankle[0] + 26, ankle[1]]], sign < 0 ? '#51322d' : '#75473b', 12);
+  }
+  ellipse(-18, -152, 119, 63, '#453333', -.16);
+  for (let i = 0; i < 11; i++) {
+    ellipse(-104 + i * 16, -157 + 11 * Math.sin(i), 39, 13,
+      ['#92684b', '#75503d', '#ad8058'][i % 3], -.41);
+  }
+  const head = [109 + 21 * (1 - alert), -237 - 76 * alert];
+  line([[60, -152], [81, -208], [head[0] - 9, head[1]], head], '#494042', 32);
+  ellipse(...head, 30, 22, '#474a47', -.2);
+  line([[head[0] + 19, head[1] + 5], [head[0] + 47, head[1] + 7]], '#bb8d5d', 9);
+  ellipse(head[0] + 12, head[1] - 6, 5, 5, '#f6d38b');
+  ellipse(head[0] + 13, head[1] - 6, 2, 2, '#201d1c');
+  ctx.restore();
+}
+
+function wheat(t, front) {
+  const count = front ? 125 : 285;
+  for (let i = 0; i < count; i++) {
+    const x = (i * 197.33) % 1720 - 240;
+    const y = (front ? 1530 : 940) + (i * 71.17) % (front ? 430 : 485);
+    const size = (front ? 90 : 25) + (i * 17.23) % (front ? 136 : 68);
+    const bend = Math.sin(t * 2.6 + i * 1.3) * size * .12;
+    const color = (front ? ['#bc8243', '#db9f51', '#8d573b'] :
+      ['#d59e5e', '#bf8245', '#ae7140'])[i % 3];
+    line([[x, y], [x + bend * .5, y - size * .56], [x + bend, y - size]],
+      color, front ? 4 : 2);
+    for (const side of [-1, 1]) {
+      ellipse(x + bend + side * size * .044, y - size * .95,
+        size * .026, size * .08, color, side * .45);
+    }
+  }
+}
+
+function draw(t) {
+  const escape = Math.max(0, t - 1.45);
+  const alert = Math.min(1, .22 + t * .77);
+  const foreground = Math.max(0, t - 2.12);
+  const foregroundX = 489 + foreground * 242;
+  const foregroundY = 1450 + foreground * 43;
+  // Start on the alert bird, reveal the whole flock, then pan with the nearest runner.
+  ctx.save();
+  if (t < 1.2) {
+    const push = 2.1 + 1.1 * (1 - Math.pow(Math.max(0, 1 - t / .55), 2));
+    ctx.translate(width / 2, 870);
+    ctx.scale(push, push);
+    ctx.translate(-630, -996 + 85 * alert);
+  } else if (t >= 3.25) {
+    ctx.translate(width / 2, 1030);
+    ctx.scale(1.42, 1.42);
+    ctx.translate(-Math.min(1230, foregroundX + 65), -foregroundY + 220);
+  }
+  ctx.fillStyle = sky;
+  ctx.fillRect(-400, 0, 2140, 2400);
+  ellipse(768, 518, 144, 144, '#f1bf80');
+  ellipse(94 - t * 3, 862, 785, 144, '#806654', -.04);
+  ellipse(894 - t * 7, 881, 612, 112, '#9d7352', .08);
+  ctx.fillStyle = earth;
+  ctx.fillRect(-400, 912, 2140, 1488);
+  wheat(t, false);
+  emu(295 - escape * 116, 1045 - escape * 19, .52, -1, Math.sin(escape * 15), alert);
+  emu(721 + escape * 167, 1173 - escape * 37, .73, 1, Math.sin(escape * 16), alert);
+  emu(foregroundX, foregroundY, 1.58, 1,
+    Math.sin(foreground * 17), alert - Math.min(.62, foreground));
+  wheat(t, true);
+  ctx.restore();
+}
+
+const timeline = gsap.timeline({ paused: true });
+timeline.addLabel('scene:alert', 0);
+timeline.addLabel('scene:scatter', 1.2);
+timeline.addLabel('scene:follow', 3.25);
+OM.clock(timeline, draw, 6);
+window.__timelines = { wheatbelt: timeline };
+draw(0);
+</script>
+</body>
+</html>

@@ -2,6 +2,7 @@
 import argparse
 import json
 import re
+import sys
 import tempfile
 import time
 from pathlib import Path
@@ -15,6 +16,20 @@ from .state_manager import save
 
 BASE = Path(__file__).resolve().parents[1]
 MAX_RETRIES = 5
+
+
+def provider_commands(config):
+    if not isinstance(config, dict):
+        raise ValueError("Provider config must be an object")
+    commands = config.get("commands")
+    if not isinstance(commands, dict) or commands.keys() - STAGES.keys():
+        raise ValueError("Provider commands must map known stages to argv")
+    replacements = {"{python}": sys.executable, "{codex_worker}": str(BASE / "orchestrator/codex_worker.py"),
+                    "{huashu_sample}": str(BASE / "engines/huashu_sample.py")}
+    for argv in commands.values():
+        if not isinstance(argv, list) or not argv or not all(isinstance(arg, str) and arg.strip() for arg in argv):
+            raise ValueError("Each configured stage requires nonempty argv")
+    return {stage: [replacements.get(arg, arg) for arg in argv] for stage, argv in commands.items()}
 
 
 def context(root, stage, inputs=None):
@@ -93,13 +108,19 @@ def main():
         return
     if not args.config:
         parser.error("Explicit provider config required")
-    config = load(args.config)
-    retries = config.get("retries", 0) if args.retries is None else args.retries
+    try:
+        config = load(args.config)
+        commands = provider_commands(config)
+        retries = config.get("retries", 0) if args.retries is None else args.retries
+        if type(retries) is not int or not 0 <= retries <= MAX_RETRIES or args.timeout <= 0:
+            raise ValueError("Invalid worker timeout or retry budget")
+    except (ValueError, OSError) as exc:
+        parser.error(str(exc) if type(exc) is ValueError else "Cannot load provider config")
     failed = False
     for stage in STAGES:
         if (args.stage and stage != args.stage) or status(root)[stage] not in ACTIONABLE:
             continue
-        command = config.get("commands", {}).get(stage)
+        command = commands.get(stage)
         if not command:
             print(f"{stage}: no configured worker")
             continue

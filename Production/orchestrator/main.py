@@ -1,7 +1,7 @@
 import argparse, json, re
 from pathlib import Path
 from .agent_registry import ACTIONABLE, STAGES
-from .pipeline import ready_tasks, status, submit
+from .pipeline import migrate_research, ready_tasks, status, submit
 from .process_io import configure_stdio
 from .contracts import load
 from .state_manager import save
@@ -10,7 +10,7 @@ BASE=Path(__file__).resolve().parents[1]
 def main():
     configure_stdio()
     p=argparse.ArgumentParser()
-    p.add_argument("command",choices=["init","status","plan","task","submit"])
+    p.add_argument("command",choices=["init","status","plan","task","submit","migrate-research"])
     p.add_argument("channel")
     p.add_argument("episode")
     p.add_argument("--topic")
@@ -29,6 +29,8 @@ def main():
     elif a.command=="submit":
         if not a.stage or not a.file: p.error("--stage and --file required")
         submit(root,a.stage,a.file)
+    elif a.command=="migrate-research":
+        migrate_research(root)
     elif a.command=="plan":
         print(json.dumps(ready_tasks(root), ensure_ascii=False))
         return

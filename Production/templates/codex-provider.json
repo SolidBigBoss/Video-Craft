@@ -1,29 +1,11 @@
 {
+  "retries": 0,
   "commands": {
-    "content-research": [
-      "python",
-      "D:\\Video Craft\\Production\\orchestrator\\codex_worker.py"
-    ],
-    "script-engine": [
-      "python",
-      "D:\\Video Craft\\Production\\orchestrator\\codex_worker.py"
-    ],
-    "art-direction": [
-      "python",
-      "D:\\Video Craft\\Production\\orchestrator\\codex_worker.py"
-    ],
-    "character-design": [
-      "python",
-      "D:\\Video Craft\\Production\\orchestrator\\codex_worker.py"
-    ],
-    "storyboard-engine": [
-      "python",
-      "D:\\Video Craft\\Production\\orchestrator\\codex_worker.py"
-    ],
-    "publishing": [
-      "python",
-      "D:\\Video Craft\\Production\\orchestrator\\codex_worker.py"
-    ]
+    "content-research": ["{python}", "{codex_worker}"],
+    "script-engine": ["{python}", "{codex_worker}"],
+    "art-direction": ["{python}", "{codex_worker}"],
+    "storyboard-engine": ["{python}", "{codex_worker}"],
+    "publishing": ["{python}", "{codex_worker}"]
   },
-  "notes": "Requires separate authorization for standalone Codex use. Character design, audio, render and QA require media or independent review."
+  "notes": "Requires separate authorization for standalone Codex use. Media and independent QA use their own workflows."
 }

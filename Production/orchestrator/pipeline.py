@@ -3,6 +3,7 @@ import json
 import os
 import shutil
 import tempfile
+from pathlib import Path
 
 from .agent_registry import ACTIONABLE, STAGES
 from .contracts import asset_path, digest, load, validate
@@ -41,6 +42,28 @@ def status(root):
 
 def ready_tasks(root):
     return [stage for stage, state in status(root).items() if state in ACTIONABLE]
+
+
+def migrate_research(root):
+    """Promote the known legacy research shape without refreshing stale evidence."""
+    stage = "content-research"
+    source = root / STAGES[stage][0]
+    data = load(source)
+    inputs, hashes = snapshot(root, stage)
+    validate(data, stage, inputs["brief.json"]["episode_id"], root, inputs,
+             allow_legacy_ready=True)
+    if data.get("dependency_hashes") != hashes or data["status"] != "ready":
+        raise ValueError("Migration requires ready research tied to the current brief")
+    if data["schema_version"] == "0.2":
+        return data["status"]
+    findings = data.get("content")
+    if not isinstance(findings, str) or not findings.strip():
+        raise ValueError("Legacy research has no findings to migrate")
+    data.update(schema_version="0.2", deliverable={"findings": findings})
+    with tempfile.TemporaryDirectory(dir=root) as directory:
+        candidate = Path(directory) / "research.json"
+        save(candidate, data)
+        return submit(root, stage, candidate, expected=hashes)
 
 
 def submit(root, stage, source, *, expected=None, worker_assets=None):
@@ -91,8 +114,15 @@ def submit(root, stage, source, *, expected=None, worker_assets=None):
             if not archive.resolve().is_relative_to(root.resolve() / "manifest-history"):
                 raise ValueError("Manifest archive escaped the episode history directory")
             if not archive.is_file():
-                # Store the historical manifest before replacing it, with atomic JSON writes.
-                save(archive, historical)
+                # Keep the original bytes so the filename's digest is independently verifiable.
+                archive.parent.mkdir(parents=True, exist_ok=True)
+                with tempfile.NamedTemporaryFile(dir=archive.parent, delete=False) as temporary:
+                    pending = archive.parent / os.path.basename(temporary.name)
+                    temporary.write(previous)
+                try:
+                    os.replace(pending, archive)
+                finally:
+                    pending.unlink(missing_ok=True)
     save(target, data)
     emit(root, "stage_submitted", stage=stage, status=data["status"])
     return data["status"]

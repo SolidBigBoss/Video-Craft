@@ -1,0 +1,6 @@
+{
+  "retries": 0,
+  "commands": {
+    "rendering-engine": ["{python}", "{huashu_sample}"]
+  }
+}

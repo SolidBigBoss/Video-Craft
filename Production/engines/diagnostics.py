@@ -36,6 +36,15 @@ def doctor_checks(engine, raw):
     return result
 
 
+def native_environment(root):
+    env = {key: os.environ[key] for key in ("SystemRoot", "WINDIR", "LOCALAPPDATA",
+           "ProgramFiles", "ProgramFiles(x86)", "TEMP", "TMP") if key in os.environ}
+    system = Path(env.get("SystemRoot", r"C:\Windows")) / "System32"
+    env["PATH"] = os.pathsep.join(str(path) for path in (root / FFMPEG, root / NODE.parent, system))
+    env["PATHEXT"] = ".COM;.EXE;.BAT;.CMD"
+    return env
+
+
 def discover(root=ROOT, *, probe=False, b6_python=Path(sys.executable)):
     reports = {}
     for engine, (directory, entrypoint, args) in INSTALLATIONS.items():
@@ -51,11 +60,7 @@ def discover(root=ROOT, *, probe=False, b6_python=Path(sys.executable)):
         if missing or not probe:
             continue
         # Native doctor only needs system locations and the installed media tools.
-        env = {key: os.environ[key] for key in ("SystemRoot", "WINDIR", "LOCALAPPDATA",
-               "ProgramFiles", "ProgramFiles(x86)", "TEMP", "TMP") if key in os.environ}
-        system = Path(env.get("SystemRoot", r"C:\Windows")) / "System32"
-        env["PATH"] = os.pathsep.join(str(path) for path in (root / FFMPEG, root / NODE.parent, system))
-        env["PATHEXT"] = ".COM;.EXE;.BAT;.CMD"
+        env = native_environment(root)
         command = [str(root / NODE), str(cwd / entrypoint), *args]
         if engine == "stickman":
             command.extend(["--python", str(b6_python.resolve())])

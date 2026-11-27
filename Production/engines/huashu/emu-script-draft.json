@@ -1,0 +1,16 @@
+{
+  "schema_version": "0.2",
+  "episode_id": "guerra-dos-emus",
+  "stage": "script-engine",
+  "status": "draft",
+  "inputs": ["brief.json", "research.json"],
+  "outputs": ["Manual English narration draft for a 42-second treatment"],
+  "blockers": [],
+  "notes": [
+    "Written manually for Batch 002 from the episode's recorded research summaries.",
+    "English editorial draft. The episode brief remains pt-BR. Timing awaits an approved recording."
+  ],
+  "deliverable": {
+    "narration": "How did Australia end up sending soldiers after a flock of birds? In Western Australia's Wheatbelt, migrating emus were damaging wheat crops. In 1932 the military was brought in for a bird-control operation. But when the emus scattered, the effort struggled. The campaign resumed after more requests for help, and the second effort did better than the first. The operation was eventually abandoned. The wheat was real, the soldiers were real, and the birds went their separate ways. The part we call a war is the nickname."
+  }
+}
