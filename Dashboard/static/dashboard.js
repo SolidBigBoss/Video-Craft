@@ -7,6 +7,7 @@ const states = {
   running: "Ativo com executável confirmado", observed: "PID e início observados",
   "not running": "PID sem processo ativo", "different process": "Processo diferente",
   "not configured": "Não configurado",
+  finished: "Processo finalizado · marcador no log", unavailable: "Indisponível",
 };
 const events = {
   episode_created: "Episódio criado", agent_started: "Agente iniciado",
@@ -25,9 +26,9 @@ const stageInfo = {
   publishing: ["Preparação editorial", "Reúne título, descrição e orientação para a miniatura."],
 };
 const agentInfo = {
-  backend: ["Backend", "VC-001 a VC-004 · Estabilização da produção", "Contrato 0.2, execução resiliente e evidências dos estágios."],
-  audio: ["Áudio", "VC-006 · Áudio multilíngue", "Preparação e validação de faixas locais para internacionalização."],
-  dashboard: ["Painel", "VC-005 · Clareza e observabilidade", "Interface, observação de execuções e verificação local."],
+  backend: ["Backend", "VC-001 a VC-004 · Estabilização da produção", "VC-003 e VC-004 · Prévia editorial de Guerra dos Emus"],
+  audio: ["Áudio", "VC-006 · Áudio multilíngue", "VC-006 · Localização do piloto"],
+  dashboard: ["Painel", "VC-005 · Clareza e observabilidade", "VC-005 · Acompanhamento contínuo dos lotes"],
 };
 const problems = new Set(["missing", "unknown", "invalid", "stale", "blocked", "needs-repair", "different process"]);
 const clock = new Intl.DateTimeFormat("pt-BR", {dateStyle: "short", timeStyle: "medium"});
@@ -85,34 +86,46 @@ function renderGit(id, git) {
 }
 
 function renderDevelopment(data, blockers) {
-  const registry = data.registry;
+  const {registry, current_batch: current, batches} = data.development;
   replace("registry", element("span",
     "Registro de execuções · " + fileStatus(registry)
     + (registry.invalid_records ? " · registros rejeitados: " + registry.invalid_records : ""),
     problems.has(registry.state) ? "warning" : "muted"));
   if (problems.has(registry.state)) blockers.push("Registro de execuções · " + states[registry.state]);
-  replace("agents", ...Object.entries(data.agents).map(([agent, entry]) => {
-    const [name, task, delivery] = agentInfo[agent];
+  const batchCards = ({number, agents}, heading) => Object.entries(agents).map(([agent, entry]) => {
+    const [name, task002, task003] = agentInfo[agent];
     const {run, process, log} = entry;
-    if (problems.has(log.state)) blockers.push(name + " · log " + states[log.state].toLocaleLowerCase("pt-BR"));
-    if (log.exit_code !== undefined && log.exit_code !== 0) blockers.push(name + " · saída do processo com código " + log.exit_code);
-    if (run && process.state === "different process") blockers.push(name + " · PID e início divergentes do registro");
-    const report = data.reports[agent];
-    const metadata = [
-      ["Branch do lote 002", entry.branch],
-      ["Registro do agente", run ? "PID " + run.pid + " · início " + time(run.started_at) : "Ausente ou inválido"],
-      ["Processo", states[process.state]],
-      [entry.log_name, logStatus(log)],
-      ["Relatório", report ? fileStatus(report) : "Desconhecido"],
-      ["Testes da entrega", report?.state === "available" ? "Consulte o relatório local do lote" : "Desconhecido"],
-    ];
-    if (entry.previous_log?.state !== "missing" && entry.previous_log) {
-      metadata.push(["Log anterior", logStatus(entry.previous_log)]);
+    const task = run?.task_id ?? {"002": task002, "003": task003}[number] ?? "Descrição da tarefa indisponível";
+    const {report} = entry;
+    if (number === current) {
+      if (problems.has(log.state)) blockers.push(name + " · log " + states[log.state].toLocaleLowerCase("pt-BR"));
+      if (log.exit_code !== undefined && log.exit_code !== 0) blockers.push(name + " · saída do processo com código " + log.exit_code);
+      if (process === "different process") blockers.push(name + " · PID e início divergentes do registro");
     }
     const card = element("article");
-    card.append(element("h3", name), element("p", task), element("p", delivery, "muted"), pairs(metadata));
+    card.append(element(heading, name), pairs([
+      ["Tarefa", task],
+      ["Início", run ? time(run.started_at) + " · PID " + run.pid : "Registro inválido"],
+      ["Fim aproximado", entry.finished_at ? time(entry.finished_at) : "Desconhecido"],
+      ["Processo", states[process]],
+      ["Log", logStatus(log)],
+      ["Relatório", report.state === "available"
+        ? report.name + " · arquivo verificado em leitura · " + time(report.modified) : fileStatus(report)],
+      ["Resultado dos testes", report.state === "available" ? "Consulte o relatório local do lote" : "Sem evidência acessível"],
+      ["Verificação da entrega", "Sem confirmação automática neste registro"],
+    ]));
     return card;
-  }));
+  });
+  replace("current-batch", element("h3", current ? "Lote atual · " + current : "Lote atual indisponível"));
+  replace("agents", ...(batches.length ? batchCards(batches[0], "h4") : []));
+  const history = batches.slice(1).map(batch => {
+    const section = element("section");
+    const grid = element("div", undefined, "grid");
+    grid.append(...batchCards(batch, "h5"));
+    section.append(element("h4", "Lote " + batch.number), grid);
+    return section;
+  });
+  replace("history", ...(history.length ? history : [element("p", "Sem lotes anteriores no registro consultado.")]));
   renderGit("source-git", data.git);
   renderGit("dashboard-git", data.dashboard_git);
   replace("process", pairs([
@@ -127,6 +140,23 @@ function renderEpisode(data, blockers) {
   const ready = stages.filter(([, state]) => state === "ready").length;
   const waiting = stages.filter(([, state]) => state === "waiting").length;
   const summary = [element("p", episode.channel + " / " + episode.id), element("p", "Briefing · " + fileStatus(episode))];
+  if (episode.pilot_target_seconds) {
+    summary.push(element("p", "Meta editorial · " + episode.pilot_target_seconds + " s. "
+      + (episode.stages["rendering-engine"] === "ready"
+        ? "Arquivo de vídeo verificado pelo manifesto. Duração do master sem confirmação no painel."
+        : "Render do piloto sem entrega verificada.")));
+    if (episode.pilot_treatment.state === "available") {
+      summary.push(element("p", "Corte editorial en-US em " + episode.pilot_treatment.name + " · "
+        + fileStatus(episode.pilot_treatment)));
+    }
+  }
+  if (episode.sample?.state === "available") {
+    const {seconds, width, height, fps} = episode.sample;
+    summary.push(element("p", "Prévia audiovisual do lote 003 · arquivo conferido por hash. Medição registrada de "
+      + seconds + " s, " + width + " × " + height + ", " + fps + " fps."));
+  }
+  summary.push(element("p", episode.qa === "ready" ? "QA · revisão de reprodução registrada"
+    : "QA pendente · revisão de reprodução sem confirmação"));
   if (stages.length) summary.push(element("p", ready + " de " + stages.length + " etapas com entrega pronta verificada."));
   else blockers.push("Briefing do episódio · " + states[episode.state]);
   if (waiting) blockers.push(waiting + " de " + stages.length + " etapas aguardam dependências prontas.");
@@ -159,6 +189,8 @@ function render(data) {
   const blockers = [];
   renderDevelopment(data, blockers);
   renderEpisode(data, blockers);
+  replace("roadmap-status", element("span", "Arquivo do roadmap · " + fileStatus(data.roadmap)
+    + (data.roadmap.revision ? " · revisão " + data.roadmap.revision : "")));
   replace("blockers", blockers.length ? bullets(blockers) : element("p", "Sem impedimentos detectados nas fontes consultadas."));
 }
 

@@ -16,6 +16,7 @@ body { margin: 0; }
 h1 { margin: 0; font-size: clamp(1.8rem, 5vw, 3.2rem); line-height: 1.12; letter-spacing: -.035em; }
 h2 { margin: 0 0 .65rem; font-size: clamp(1.35rem, 3vw, 1.75rem); color: var(--accent); }
 h3 { margin: 0 0 .55rem; font-size: 1.07rem; }
+h4, h5 { margin: 0 0 .45rem; font-size: 1rem; }
 p { margin: .45rem 0; }
 a { color: var(--accent); }
 nav { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin-top: .85rem; }
@@ -24,6 +25,8 @@ main { padding-block: 1rem 3rem; }
 section, main > details { padding-block: 1.4rem; border-bottom: 1px solid var(--line); }
 .grid { display: grid; gap: .85rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
 .repositories { margin-top: .85rem; }
+#agents { margin-bottom: 1.1rem; }
+#history section { padding-block: .55rem .85rem; border: 0; }
 article { min-width: 0; padding: 1rem; border: 1px solid var(--line); background: var(--surface); border-radius: .65rem; overflow-wrap: anywhere; }
 .stages { margin-block: .9rem 1.15rem; }
 .muted, dt { color: var(--muted); }

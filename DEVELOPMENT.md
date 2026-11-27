@@ -61,3 +61,9 @@ O build e a verificação reais produziram três mixes de 8 s, com Piper LJ Spee
 
 
 Dashboard initial development report: [Dashboard/DEVELOPMENT-BATCH-001.md](Dashboard/DEVELOPMENT-BATCH-001.md).
+
+## 2026-11-27 · VC-005 · DASHBOARD-BATCH-003
+
+O painel passou a projetar o lote atual e o histórico a partir do JSONL do coordenador, com nomes fixos por agente, horários, marcador de saída e verificação de leitura dos relatórios. A atualização do roadmap aparece como metadados. Para Guerra dos Emus, o painel distingue o corte editorial de 42 s, a prévia de 6 s verificada por hash e o QA independente pendente.
+
+Passaram 16 testes do painel e 25 de Production com FFmpeg existente. O smoke opt-in de Piper ficou desativado. O smoke Chrome validou a fonte real em porta efêmera e confirmou seu encerramento. Entregar o master e registrar a revisão independente continuam como próximos passos do piloto. [Relatório com comandos e limitações](DASHBOARD-BATCH-003-REPORT.md)
