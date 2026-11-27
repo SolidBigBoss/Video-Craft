@@ -167,8 +167,8 @@ function renderEpisode(data, blockers) {
   if (episode.pilot_target_seconds) {
     summary.push(element("p", "Meta editorial · " + episode.pilot_target_seconds + " s. "
       + (episode.stages["rendering-engine"] === "ready"
-        ? "Arquivo de vídeo verificado pelo manifesto. Duração do master sem confirmação no painel."
-        : "Render do piloto sem entrega verificada.")));
+        ? "Entrega da etapa de renderização verificada pelo manifesto."
+        : "Etapa de renderização sem entrega verificada pelo manifesto.")));
     if (episode.pilot_treatment.state === "available") {
       summary.push(element("p", "Corte editorial en-US em " + episode.pilot_treatment.name + " · "
         + fileStatus(episode.pilot_treatment)));
@@ -178,6 +178,21 @@ function renderEpisode(data, blockers) {
     const {seconds, width, height, fps} = episode.sample;
     summary.push(element("p", "Prévia audiovisual do lote 003 · arquivo conferido por hash. Medição registrada de "
       + seconds + " s, " + width + " × " + height + ", " + fps + " fps."));
+  }
+  if (episode.pilot_review?.state === "verified") {
+    const review = episode.pilot_review;
+    summary.push(element("p", "Lote 004 · master visual conferido · "
+      + review.seconds + " s, " + review.width + " × " + review.height + ", " + review.fps + " fps. "
+      + review.localized_versions + " versões com legendas (" + review.locales.join(", ")
+      + "). Revisão editorial do lote pendente."));
+  } else {
+    const reviewStatus = {
+      partial: "Medição técnica parcial.",
+      stale: "Arquivos alterados após a validação.",
+      invalid: "Evidência técnica inválida.",
+      unknown: "Evidência técnica indisponível.",
+    }[episode.pilot_review?.state];
+    if (reviewStatus) summary.push(element("p", "Lote 004 · " + reviewStatus, "warning"));
   }
   summary.push(element("p", episode.qa === "ready" ? "QA · revisão de reprodução registrada"
     : "QA pendente · revisão de reprodução sem confirmação"));
