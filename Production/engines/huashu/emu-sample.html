@@ -44,17 +44,22 @@ function line(points, color, weight) {
   ctx.stroke();
 }
 
-function emu(x, y, scale, direction, stride, alert) {
+function emu(x, y, scale, direction, runTime, alert) {
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(direction * scale, scale);
   ellipse(0, 9, 117, 21, '#482b285c');
-  ctx.translate(0, Math.abs(stride) * -14);
-  for (const sign of [-1, 1]) {
-    const swing = stride * sign;
-    const ankle = [swing * 72, Math.min(0, swing * 23)];
-    line([[sign * 30, -126], [-30 + swing * 44, -66], ankle,
-      [ankle[0] + 26, ankle[1]]], sign < 0 ? '#51322d' : '#75473b', 12);
+  const running = Math.min(1, runTime * 8);
+  ctx.translate(0, -running * (1 - Math.cos(runTime * 34)) * 5);
+  for (const side of [0, 1]) {
+    const phase = (runTime * 2.7 + side * .5) % 1;
+    const planted = phase < .56;
+    const lift = planted ? 0 : Math.sin(Math.PI * (phase - .56) / .44);
+    const stride = planted ? 1 - 2 * phase / .56 : -Math.cos(Math.PI * (phase - .56) / .44);
+    const ankle = [running * stride * 60 + side * 16, -running * lift * 38];
+    line([[side * 30 - 15, -126], [ankle[0] * .55 - 26, -65 - lift * 15],
+      ankle, [ankle[0] + 24 - lift * 8, ankle[1] + lift * 12]],
+      side ? '#75473b' : '#51322d', 12);
   }
   ellipse(-18, -152, 119, 63, '#453333', -.16);
   for (let i = 0; i < 11; i++) {
@@ -65,8 +70,9 @@ function emu(x, y, scale, direction, stride, alert) {
   line([[60, -152], [81, -208], [head[0] - 9, head[1]], head], '#494042', 32);
   ellipse(...head, 30, 22, '#474a47', -.2);
   line([[head[0] + 19, head[1] + 5], [head[0] + 47, head[1] + 7]], '#bb8d5d', 9);
-  ellipse(head[0] + 12, head[1] - 6, 5, 5, '#f6d38b');
-  ellipse(head[0] + 13, head[1] - 6, 2, 2, '#201d1c');
+  const blink = runTime === 0 && alert > .63 && alert < .72 ? 1 : 5;
+  ellipse(head[0] + 12, head[1] - 6, 5, blink, '#f6d38b');
+  ellipse(head[0] + 13, head[1] - 6, 2, Math.min(2, blink), '#201d1c');
   ctx.restore();
 }
 
@@ -100,7 +106,7 @@ function draw(t) {
     const push = 2.1 + 1.1 * (1 - Math.pow(Math.max(0, 1 - t / .55), 2));
     ctx.translate(width / 2, 870);
     ctx.scale(push, push);
-    ctx.translate(-630, -996 + 85 * alert);
+    ctx.translate(-670, -974 - 24 * alert);
   } else if (t >= 3.25) {
     ctx.translate(width / 2, 1030);
     ctx.scale(1.42, 1.42);
@@ -113,11 +119,15 @@ function draw(t) {
   ellipse(894 - t * 7, 881, 612, 112, '#9d7352', .08);
   ctx.fillStyle = earth;
   ctx.fillRect(-400, 912, 2140, 1488);
+  for (let i = -4; i < 9; i++) {
+    line([[530 + i * 47, 925], [520 + i * 140, 1250], [500 + i * 330, 2000]],
+      '#54352755', 12 + Math.abs(i) * 3);
+  }
   wheat(t, false);
-  emu(295 - escape * 116, 1045 - escape * 19, .52, -1, Math.sin(escape * 15), alert);
-  emu(721 + escape * 167, 1173 - escape * 37, .73, 1, Math.sin(escape * 16), alert);
-  emu(foregroundX, foregroundY, 1.58, 1,
-    Math.sin(foreground * 17), alert - Math.min(.62, foreground));
+  emu(295 - escape * 116, 1045 - escape * 19, .52, -1, escape, alert);
+  const second = Math.max(0, t - 1.73);
+  emu(721 + second * 167, 1173 - second * 37, .73, 1, second, alert);
+  emu(foregroundX, foregroundY, 1.58, 1, foreground, alert - Math.min(.62, foreground));
   wheat(t, true);
   ctx.restore();
 }

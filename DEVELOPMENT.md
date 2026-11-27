@@ -61,3 +61,9 @@ O build e a verificação reais produziram três mixes de 8 s, com Piper LJ Spee
 
 
 Dashboard initial development report: [Dashboard/DEVELOPMENT-BATCH-001.md](Dashboard/DEVELOPMENT-BATCH-001.md).
+
+## 2026-11-27 · VC-003 · PILOT-BATCH-003
+
+O roteiro en-US de 42 s mantém os seis intervalos do tratamento 002. As fontes foram verificadas diretamente e o hash do brief pt-BR continua compatível com a pesquisa migrada. A abertura de 6 s recebeu efeitos originais sobre o render Huashu preservado. Duas gerações do pacote tiveram hashes idênticos, o FFprobe contou 180 quadros e o FFmpeg completou a decodificação.
+
+O Python inacessível impediu a suíte, o Piper e a validação B6. A conexão CDP do Huashu encerrou com código 1006 e a composição revisada ficou aguardando render. A revisão independente permanece pendente. O relatório registra os arquivos locais, comandos, critérios de revisão e próximos passos. [PILOT-BATCH-003-REPORT.md](PILOT-BATCH-003-REPORT.md)
