@@ -95,3 +95,9 @@ Production passou 30/30 com FFmpeg, fixture de handoff e smoke Piper. Dashboard 
 Na branch `feature/pilot-voice-refinement`, os roteiros pt-BR e en-US têm 97 palavras cada. O cache novo contém duas variantes originais de Foley grave, M&E de 42 s, recorte de 6 s e handoff verificado. O pico do cue escolhido foi medido em 0,775 s. O teste de integração Node e FFmpeg passou, com dois builds de hashes idênticos e rejeição de cue adulterado.
 
 O Python da venv ficou indisponível, bloqueando Faber e a descoberta das suítes Python. O download de LibriTTS High falhou e o stem antigo retornou acesso negado. Permanecem pendentes as faixas de voz, a comparação de atividade e a revisão com imagem. [Relatório, artefatos e comandos](docs/development/reports/AUDIO-BATCH-004-REPORT.md)
+
+## 2026-11-27 · PILOT-BATCH-005
+
+O estudo Rubber Hose de 8 s foi renderizado localmente com System.Drawing e FFmpeg após erro CDP 1006 no Huashu. FFprobe confirmou 240 quadros a 30 fps em 1080 × 1920, e a decodificação integral e os cinco hashes passaram. A prancha levou à correção das ancoragens dos membros. O hash do master 004 permaneceu igual.
+
+Os sete testes Node passaram. O Python 3.12 apontado pela venv está indisponível e bloqueou as duas suítes, inclusive o teste novo de handoff e retomada. Playback independente e aprovação editorial seguem pendentes. [Relatório e evidências](docs/development/reports/DEVELOPMENT-BATCH-005-REPORT.md)

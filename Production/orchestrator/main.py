@@ -10,12 +10,13 @@ BASE=Path(__file__).resolve().parents[1]
 def main():
     configure_stdio()
     p=argparse.ArgumentParser()
-    p.add_argument("command",choices=["init","status","plan","task","submit","migrate-research"])
+    p.add_argument("command",choices=["init","status","plan","task","submit","migrate-research","render-rubber-hose"])
     p.add_argument("channel")
     p.add_argument("episode")
     p.add_argument("--topic")
     p.add_argument("--stage",choices=STAGES)
     p.add_argument("--file",type=Path)
+    p.add_argument("--backend", choices=("windows", "huashu"), default="windows")
     a=p.parse_args()
     if not all(re.fullmatch(r"[a-z0-9][a-z0-9-]*",x) for x in (a.channel,a.episode)): p.error("Use lowercase slug IDs")
     root=BASE/"channels"/a.channel/"episodes"/a.episode
@@ -29,6 +30,10 @@ def main():
     elif a.command=="submit":
         if not a.stage or not a.file: p.error("--stage and --file required")
         submit(root,a.stage,a.file)
+    elif a.command=="render-rubber-hose":
+        from .rubber_hose import render_visual_draft
+        print(json.dumps({"output": str(render_visual_draft(root, a.backend)), "status": "draft"}, ensure_ascii=False))
+        return
     elif a.command=="migrate-research":
         migrate_research(root)
     elif a.command=="plan":

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Estudo Rubber Hose</title>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/om.js"></script>
+<script src="scene.js"></script>
+<script src="rig.js"></script>
+<style>
+  html, body { margin: 0; overflow: hidden; background: #254641; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<main data-composition-id="clearing" data-om-signature="off" data-width="1080" data-height="1920" data-duration="__DURATION__">
+<canvas id="picture" width="1080" height="1920"></canvas>
+<script>
+const ctx = document.querySelector('canvas').getContext('2d');
+
+function landscape() {
+  const sky = ctx.createLinearGradient(0, 0, 0, 1920);
+  sky.addColorStop(0, '#264443');
+  sky.addColorStop(.56, '#769a83');
+  sky.addColorStop(1, '#274b43');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, 1080, 1920);
+  ellipse(ctx, 772, 423, 129, 129, '#f2d39a');
+  for (const [x, y, rx, ry, fill] of [
+    [220, 1110, 820, 468, '#496e63'], [964, 1140, 557, 385, '#3e6457'],
+    [470, 1590, 963, 645, '#638575'], [440, 1550, 850, 273, '#86a386'],
+    [548, 2060, 940, 350, '#30564c'],
+  ]) ellipse(ctx, x, y, rx, ry, fill);
+  for (let i = 0; i < 39; i++) {
+    const x = (i * 169 + 17) % 1080;
+    const y = 1450 + (i * 97) % 466;
+    hose(ctx, [x, y], [x + 12, y - 19 - (i % 4) * 7], -5, 4, '#486d5a');
+  }
+}
+
+function bird(frame) {
+  const cue = scene.cues.find(item => item.action === 'reaction');
+  const jump = cue ? pulse(frame, cue.start_frame - 6, cue.peak_frame - 6, cue.end_frame) : 0;
+  const x = 846 + jump * 71;
+  const y = 1410 - jump * 106;
+  ellipse(ctx, x, 1448, 53 - jump * 16, 8, '#4c735e');
+  hose(ctx, [x - 14, y + 13], [x - 17, y + 33], 2, 5, ink);
+  hose(ctx, [x + 6, y + 13], [x + 10, y + 33], 2, 5, ink);
+  ellipse(ctx, x, y, 44, 32, '#db9a4f', 5);
+  ellipse(ctx, x - 3, y + 6, 24, 13, '#986231', 0, -.25 - jump);
+  ellipse(ctx, x - 32, y - 23, 24, 23, '#e5b66b', 5);
+  shape(ctx, '#a76035', () => {
+    ctx.moveTo(x - 50, y - 30);
+    ctx.lineTo(x - 78, y - 20);
+    ctx.lineTo(x - 50, y - 15);
+  }, 4);
+  ellipse(ctx, x - 40, y - 26, 4, 6, ink);
+}
+
+function draw(time) {
+  const frame = Math.min(scene.frames - 1, Math.floor(time * 30 + 1e-5));
+  landscape();
+  bird(frame);
+  if (narrator) {
+    const pose = motion(scene, frame);
+    drawNarrator(ctx, 224 + pose.travel, 1440, 2.25, pose);
+  }
+}
+const timeline = gsap.timeline({paused: true});
+OM.clock(timeline, draw, scene.frames / 30);
+window.__timelines = { clearing: timeline };
+draw(0);
+</script>
+</main>
+</body>
+</html>

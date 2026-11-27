@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "episode_id": "rubber-hose-study",
+  "characters": {"host": {"rig": "provisional-narrator-v1"}},
+  "scenes": [{
+    "id": "clearing",
+    "frames": 240,
+    "narrator": "host",
+    "cues": [
+      {"action": "walk", "start_frame": 0, "peak_frame": 42, "end_frame": 84},
+      {"action": "reaction", "start_frame": 90, "peak_frame": 110, "end_frame": 136},
+      {"action": "gesture", "start_frame": 140, "peak_frame": 166, "end_frame": 197},
+      {"action": "pause", "start_frame": 197, "peak_frame": 216, "end_frame": 240}
+    ]
+  }]
+}
