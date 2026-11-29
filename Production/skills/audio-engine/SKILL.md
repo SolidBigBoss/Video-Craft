@@ -1,6 +1,6 @@
 ---
 name: audio-engine
-description: Produzir narração, música, efeitos e sincronização.
+description: Produzir narração, música, efeitos e sincronização para os idiomas solicitados.
 ---
 # audio-engine
 
@@ -14,7 +14,7 @@ script.json, brief.json, storyboard.json preliminar quando disponível
 audio.json e arquivos de áudio
 
 ## Procedimento
-Gere voz consistente em pt-BR quando solicitado; meça duração real e marque cues. Separe voz, música, ambiente e efeitos; preserve licenças, evite clipping e assegure inteligibilidade. Não use serviços pagos sem autorização.
+Adapte a fala idiomaticamente por locale e mantenha identidade vocal consistente. Meça cada take antes de congelar o timing. Separe voz, música, ambiente e efeitos. Confira pronúncia, prosódia, inteligibilidade e clipping em escuta e registre os direitos. Entregue cues de boca e legendas separadamente quando solicitados. Leia [alinhamento portátil](../../localization/portable_alignment/README.md) quando precisar importar visemas. Consulte o [perfil de voz](../profiles.md) quando selecionado.
 
 ## Contrato
-Leia apenas os artefatos necessários do episódio e as regras compartilhadas. Escreva somente os entregáveis da sua camada na pasta do episódio; não sobrescreva entregáveis de outros agentes. Use schema_version, episode_id, status, inputs, outputs, blockers e notes no manifesto JSON. Status: draft, ready, needs-repair, blocked. Não declare verificações não realizadas. Devolva bloqueios ao orquestrador.
+Leia apenas os artefatos necessários do episódio e as regras compartilhadas. Escreva somente os entregáveis da sua camada na pasta do episódio; não sobrescreva entregáveis de outros agentes. Preserve o manifesto v0.2 e os campos informados pelo orquestrador. Use caminhos de assets relativos ao episódio na entrega e inclua os hashes previstos no contrato. Status: draft, ready, needs-repair, blocked. Use ready somente com os entregáveis reais e as verificações exigidas pela etapa. Devolva bloqueios ao orquestrador.

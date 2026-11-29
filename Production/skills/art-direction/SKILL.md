@@ -1,6 +1,6 @@
 ---
 name: art-direction
-description: Definir identidade visual e composição.
+description: Definir identidade visual e composição para orientar personagens, cenários e planos.
 ---
 # art-direction
 
@@ -14,7 +14,7 @@ brief.json, script.json
 style.json
 
 ## Procedimento
-Defina paleta, contornos, iluminação, cenário, tipografia, proporções e enquadramento nativo. Use referências como padrão de qualidade, não como assets de terceiros sem licença. Respeite o estilo nativo do motor.
+Defina paleta, silhueta, iluminação, cenário, tipografia, proporções e enquadramento. Valide hierarquia, contraste e leitura no formato de entrega. Registre referências e direitos. Escolha soluções compatíveis com o motor selecionado e sinalize capacidades ainda sem prova.
 
 ## Contrato
-Leia apenas os artefatos necessários do episódio e as regras compartilhadas. Escreva somente os entregáveis da sua camada na pasta do episódio; não sobrescreva entregáveis de outros agentes. Use schema_version, episode_id, status, inputs, outputs, blockers e notes no manifesto JSON. Status: draft, ready, needs-repair, blocked. Não declare verificações não realizadas. Devolva bloqueios ao orquestrador.
+Leia apenas os artefatos necessários do episódio e as regras compartilhadas. Escreva somente os entregáveis da sua camada na pasta do episódio; não sobrescreva entregáveis de outros agentes. Preserve o manifesto v0.2 e os campos informados pelo orquestrador. Use caminhos de assets relativos ao episódio na entrega e inclua os hashes previstos no contrato. Status: draft, ready, needs-repair, blocked. Use ready somente com os entregáveis reais e as verificações exigidas pela etapa. Devolva bloqueios ao orquestrador.
