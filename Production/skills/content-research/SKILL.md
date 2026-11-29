@@ -1,6 +1,6 @@
 ---
 name: content-research
-description: Pesquisar e verificar fatos para vídeos.
+description: Pesquisar e verificar afirmações antes do roteiro de um vídeo factual.
 ---
 # content-research
 
@@ -14,7 +14,7 @@ brief.json
 research.json
 
 ## Procedimento
-Registre cada afirmação com fonte, URL, data e grau de confiança. Diferencie fatos, hipóteses e dramatizações. Não invente fontes. Sinalize conflitos e bloqueie afirmações centrais não verificadas.
+Registre evidência, fonte, URL, data de acesso e grau de certeza por afirmação. Busque duas fontes independentes para pontos centrais controversos quando viável e justifique exceções. Diferencie fatos, hipóteses e dramatizações. Sinalize divergências e bloqueie afirmações centrais sem verificação.
 
 ## Contrato
-Leia apenas os artefatos necessários do episódio e as regras compartilhadas. Escreva somente os entregáveis da sua camada na pasta do episódio; não sobrescreva entregáveis de outros agentes. Use schema_version, episode_id, status, inputs, outputs, blockers e notes no manifesto JSON. Status: draft, ready, needs-repair, blocked. Não declare verificações não realizadas. Devolva bloqueios ao orquestrador.
+Leia apenas os artefatos necessários do episódio e as regras compartilhadas. Escreva somente os entregáveis da sua camada na pasta do episódio; não sobrescreva entregáveis de outros agentes. Preserve o manifesto v0.2 e os campos informados pelo orquestrador. Use caminhos de assets relativos ao episódio na entrega e inclua os hashes previstos no contrato. Status: draft, ready, needs-repair, blocked. Use ready somente com os entregáveis reais e as verificações exigidas pela etapa. Devolva bloqueios ao orquestrador.

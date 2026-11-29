@@ -1,6 +1,6 @@
 ---
 name: character-design
-description: Criar personagens consistentes e reutilizáveis.
+description: Criar personagens consistentes e reutilizáveis para os planos previstos.
 ---
 # character-design
 
@@ -14,7 +14,7 @@ style.json, script.json
 characters.json
 
 ## Procedimento
-Identifique cada personagem por ID estável, proporções, roupa, vistas, poses e expressões. Produza assets originais compatíveis com o motor; não presuma que SVG é adequado a todos os estilos.
+Use IDs estáveis e documente proporções, roupa, vistas, poses e expressões necessárias ao roteiro e aos planos previstos. Confira silhueta, continuidade e compatibilidade com o motor. Escolha o formato de asset conforme técnica, resolução e licença. Carregue a referência do [perfil selecionado](../profiles.md) antes de reutilizar ou alterar assets.
 
 ## Contrato
-Leia apenas os artefatos necessários do episódio e as regras compartilhadas. Escreva somente os entregáveis da sua camada na pasta do episódio; não sobrescreva entregáveis de outros agentes. Use schema_version, episode_id, status, inputs, outputs, blockers e notes no manifesto JSON. Status: draft, ready, needs-repair, blocked. Não declare verificações não realizadas. Devolva bloqueios ao orquestrador.
+Leia apenas os artefatos necessários do episódio e as regras compartilhadas. Escreva somente os entregáveis da sua camada na pasta do episódio; não sobrescreva entregáveis de outros agentes. Preserve o manifesto v0.2 e os campos informados pelo orquestrador. Use caminhos de assets relativos ao episódio na entrega e inclua os hashes previstos no contrato. Status: draft, ready, needs-repair, blocked. Use ready somente com os entregáveis reais e as verificações exigidas pela etapa. Devolva bloqueios ao orquestrador.

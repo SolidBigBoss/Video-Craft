@@ -1,6 +1,6 @@
 ---
 name: script-engine
-description: Escrever narração factual com retenção e continuidade.
+description: Escrever narração factual e planos de ação a partir de pesquisa verificada.
 ---
 # script-engine
 
@@ -14,7 +14,7 @@ research.json, brief.json
 script.json
 
 ## Procedimento
-Use gancho, contexto, dúvida quando factual, escalada, virada, revelação e desfecho visual. Prefira ações observáveis, frases curtas e humor sem falsificar fatos. Não atribua falas inventadas a pessoas reais. Ajuste palavras ao tempo real da voz.
+Entregue gancho verificável e desfecho que cumpra a promessa. Use contexto, escalada e virada conforme a história. Prefira frases faláveis, ação observável e humor fiel às fontes. Vincule afirmações a beats e identifique reconstituições. Adapte por locale e revise o texto com a duração medida da voz.
 
 ## Contrato
-Leia apenas os artefatos necessários do episódio e as regras compartilhadas. Escreva somente os entregáveis da sua camada na pasta do episódio; não sobrescreva entregáveis de outros agentes. Use schema_version, episode_id, status, inputs, outputs, blockers e notes no manifesto JSON. Status: draft, ready, needs-repair, blocked. Não declare verificações não realizadas. Devolva bloqueios ao orquestrador.
+Leia apenas os artefatos necessários do episódio e as regras compartilhadas. Escreva somente os entregáveis da sua camada na pasta do episódio; não sobrescreva entregáveis de outros agentes. Preserve o manifesto v0.2 e os campos informados pelo orquestrador. Use caminhos de assets relativos ao episódio na entrega e inclua os hashes previstos no contrato. Status: draft, ready, needs-repair, blocked. Use ready somente com os entregáveis reais e as verificações exigidas pela etapa. Devolva bloqueios ao orquestrador.
