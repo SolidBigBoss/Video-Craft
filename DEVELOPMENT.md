@@ -145,3 +145,9 @@ Os três testes próprios passaram. A rodada Node com FFmpeg no PATH teve 27 suc
 Na branch `feature/narrator-production-art`, a prancha oficial verificada orientou 13 sprites vetoriais rasterizados em RGBA e uma pose de três quartos em 1080 × 1920. A prova estática registrou sobreposições de 13–19 px nos encaixes e cinco expressões alinhadas. O manifesto foi entregue localmente por rename com revisão humana pendente.
 
 Os três testes do candidato passaram. A suíte Node geral passou 20/23, com dependências legadas ausentes no Monitor. As duas suítes Python encerraram com 103 antes da descoberta. A validação em movimento e a aprovação visual seguem pendentes. [Relatório, artefatos e comandos](docs/development/reports/DASHBOARD-BATCH-007-REPORT.md)
+
+## 2026-11-27 · ART-BATCH-008
+
+A branch `feature/narrator-limited-poses` recebeu quatro desenhos integrais (P01, P02, P03, P06) e cinco variantes de boca registradas para P02/P03. A referência oficial, os nove PNGs e o manifesto local foram verificados. O piso coincide na linha 1575 e a boca fechada coincide pixel a pixel nas poses de fala. A piscada opcional, a integração em movimento e a aprovação humana seguem pendentes.
+
+Os testes 008 passaram 8/8. A suíte Node registrou 35/41 com seis falhas de dependências legadas no Monitor. As duas suítes Python retornaram 103 antes da descoberta. [Artefatos, evidências e retomada](docs/development/reports/DASHBOARD-BATCH-008-REPORT.md)
