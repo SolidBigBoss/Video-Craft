@@ -145,3 +145,7 @@ Os três testes próprios passaram. A rodada Node com FFmpeg no PATH teve 27 suc
 Na branch `feature/narrator-production-art`, a prancha oficial verificada orientou 13 sprites vetoriais rasterizados em RGBA e uma pose de três quartos em 1080 × 1920. A prova estática registrou sobreposições de 13–19 px nos encaixes e cinco expressões alinhadas. O manifesto foi entregue localmente por rename com revisão humana pendente.
 
 Os três testes do candidato passaram. A suíte Node geral passou 20/23, com dependências legadas ausentes no Monitor. As duas suítes Python encerraram com 103 antes da descoberta. A validação em movimento e a aprovação visual seguem pendentes. [Relatório, artefatos e comandos](docs/development/reports/DASHBOARD-BATCH-007-REPORT.md)
+
+## 2026-11-27 · PILOT-BATCH-008
+
+O controlador Node está integrado aos pacotes reais de arte e áudio. O FFmpeg decodificou três candidatos locais de 10 s e 300 quadros, com continuidade da forma de boca no corte P02→P03. A suíte do controlador passou 6/6. A suíte Node completa passou 37/41, com quatro falhas legadas de caminhos de áudio. As suítes Python pararam com código 103 antes da descoberta. A revisão em playback, a confirmação visual dos punhos e a avaliação da duração das tomadas seguem pendentes. [Relatório, evidências e reprodução](docs/development/reports/DEVELOPMENT-BATCH-008-REPORT.md)

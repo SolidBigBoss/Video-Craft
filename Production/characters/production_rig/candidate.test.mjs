@@ -8,7 +8,8 @@ import { verify } from './candidate.mjs';
 
 const source = process.env.VC_ART_007_SOURCE;
 const ffmpeg = process.env.VC_ART_007_FFMPEG;
-const candidate = fileURLToPath(new URL('../../../tools/rig-batch-007/narrator-candidate/', import.meta.url));
+const candidate = process.env.VC_ART_007_CANDIDATE ??
+  fileURLToPath(new URL('../../../tools/rig-batch-007/narrator-candidate/', import.meta.url));
 const manifest = JSON.parse(readFileSync(join(candidate, 'manifest.json'), 'utf8'));
 
 test('verifies the published local PNGs and the static composition', () => {
