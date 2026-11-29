@@ -15,7 +15,7 @@ import threading
 
 from Dashboard.activity import project_activity
 
-PREFIX = {"backend": "codex-development", "audio": "codex-audio", "dashboard": "codex-dashboard"}
+from Production.orchestrator.development_roles import ROLES as PREFIX, TASK_ID
 BATCH = re.compile(r"(?!0+$)[0-9]{3,6}", re.ASCII)
 BRANCH = re.compile(r"(?:(?:feature|fix|release|hotfix|chore)/)?[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}")
 SECRET = re.compile(r"token|secret|password|credential|api[-_]?key|(?:gh[pousr]|sk)[_-]", re.I)
@@ -106,7 +106,7 @@ def main():
     if (not task.is_file() or task.suffix.lower() != ".md"
             or not task.is_relative_to((work / "docs/development/tasks").resolve())):
         parser.error("Task must be inside docs/development/tasks of the worktree")
-    if args.task_id and not re.fullmatch(r"VC-(?:00[1-9]|010)", args.task_id):
+    if args.task_id and not TASK_ID.fullmatch(args.task_id):
         parser.error("Invalid task ID")
     branch = subprocess.check_output(["git", "-C", str(work), "branch", "--show-current"], encoding="utf-8").strip()
     if not BRANCH.fullmatch(branch) or SECRET.search(branch):

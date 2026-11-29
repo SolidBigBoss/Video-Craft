@@ -24,7 +24,7 @@ SLUG = re.compile(r"[a-z0-9][a-z0-9-]{0,63}", re.ASCII)
 BRANCH = re.compile(r"(?:(?:feature|fix|release|hotfix|chore)/)?[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}")
 SECRET_HINT = re.compile(r"token|secret|password|credential|api[-_]?key|(?:gh[pousr]|sk)[_-]", re.I)
 LOG_LEVEL = re.compile(r"^(?:\[[^\]\r\n]{1,80}\]\s*|\d{4}-\d\d-\d\d[T ][0-9:.+Z-]+\s+)?\[?(TRACE|DEBUG|INFO|WARN(?:ING)?|ERROR|CRITICAL|FATAL)\b", re.I)
-LOG_PREFIXES = {"backend": "codex-development", "audio": "codex-audio", "dashboard": "codex-dashboard"}
+from Production.orchestrator.development_roles import ROLES as LOG_PREFIXES, REPORT_PREFIXES, TASK_ID
 BATCH = re.compile(r"(?!0+$)[0-9]{3,6}", re.ASCII)
 HISTORY_LIMIT = 12
 RUN_FIELDS = {"agent", "batch", "branch", "pid", "started_at", "log_name"}
@@ -32,7 +32,6 @@ EXIT = re.compile(r"CODEX_EXIT=(0|-?[1-9][0-9]{0,9})", re.ASCII)
 ISO_TIME = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,7})?"
                       r"(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)", re.ASCII)
 BATCH_009_TASKS = {"dashboard": "VC-009-DASH", "backend": "VC-009-ENGINE", "audio": "VC-009-SKILLS"}
-TASK_ID = re.compile(r"VC-[0-9]{3}(?:-[A-Z][A-Z0-9]{0,23})?", re.ASCII)
 WORKTREE = Path(__file__).resolve().parent.parent
 
 
@@ -270,7 +269,7 @@ def development_status(root, stale_after):
             agents[agent] = {
                 "run": run, "finished_at": finished, "process": process, "log": log,
                 "report": run_report(root, agent, number),
-                "roadmap_task": BATCH_009_TASKS[agent] if number == "009" else (run or {}).get("task_id"),
+                "roadmap_task": BATCH_009_TASKS.get(agent, (run or {}).get("task_id")) if number == "009" else (run or {}).get("task_id"),
             }
         batches.append({"number": number, "agents": agents})
     return {"registry": registry, "current_batch": numbers[0] if numbers else None, "batches": batches}
@@ -408,7 +407,7 @@ def report_status(root, *parts):
 
 
 def run_report(root, agent, batch):
-    prefix = {"audio": "AUDIO", "dashboard": "DASHBOARD"}.get(agent, "PILOT" if batch == "003" else "DEVELOPMENT")
+    prefix = "PILOT" if agent == "backend" and batch == "003" else REPORT_PREFIXES[agent]
     name = f"{prefix}-BATCH-{batch}-REPORT.md"
     result = report_status(root, "docs", "development", "reports", name)
     if result["state"] == "missing":

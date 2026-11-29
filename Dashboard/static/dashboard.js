@@ -26,6 +26,8 @@ const stageInfo = {
   publishing: ["Preparação editorial", "Reúne título, descrição e orientação para a miniatura."],
 };
 const agentInfo = {
+  art: ["Arte e assets", "", ""],
+  render: ["Composição e renderização", "", ""],
   backend: ["Backend", "VC-001 a VC-004 · Estabilização da produção", "VC-003 e VC-004 · Prévia editorial de Guerra dos Emus"],
   audio: ["Áudio", "VC-006 · Áudio multilíngue", "VC-006 · Localização do piloto"],
   dashboard: ["Painel", "VC-005 · Clareza e observabilidade", "VC-005 · Acompanhamento contínuo dos lotes"],
@@ -129,7 +131,7 @@ function renderDevelopment(data, blockers, roadmap) {
     problems.has(registry.state) ? "warning" : "muted"));
   if (problems.has(registry.state)) blockers.push("Registro de execuções · " + states[registry.state]);
   const batchCards = ({number, agents}, heading) => Object.entries(agents).map(([agent, entry]) => {
-    const [defaultName, task002, task003] = agentInfo[agent];
+    const [defaultName, task002, task003] = agentInfo[agent] ?? [agent, "", ""];
     const name = agent === "dashboard" && entry.run?.task_id === "VC-003" ? "Arte e rigging" : defaultName;
     const {run, process, log} = entry;
     const task = entry.roadmap_task ?? {"002": task002, "003": task003}[number] ?? "Descrição da tarefa indisponível";
@@ -176,7 +178,7 @@ function renderDevelopment(data, blockers, roadmap) {
     return card;
   });
   for (const [agent, {log, process}] of Object.entries(batches[0]?.agents ?? {})) {
-    const name = agentInfo[agent][0];
+    const name = agentInfo[agent]?.[0] ?? agent;
     if (problems.has(log.state)) blockers.push(name + " · log " + states[log.state].toLocaleLowerCase("pt-BR"));
     if (log.exit_code) blockers.push(name + " · saída do processo com código " + log.exit_code);
     if (process === "different process") blockers.push(name + " · PID e início divergentes do registro");

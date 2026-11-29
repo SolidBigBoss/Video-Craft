@@ -16,6 +16,17 @@ class DevelopmentLaunchTests(unittest.TestCase):
         for agent,batch in [("other","004"),("audio","../004"),("audio","000"),("audio","0004")]:
             with self.assertRaises(ValueError):
                 log_paths(root,agent,batch)
+    def test_five_roles_share_registry(self):
+        from Production.orchestrator.development_roles import ROLES, TASK_ID
+        from Dashboard.status import LOG_PREFIXES, REPORT_PREFIXES
+        self.assertIs(LOG_PREFIXES, ROLES)
+        self.assertEqual(set(ROLES), {"backend", "audio", "dashboard", "art", "render"})
+        self.assertEqual(set(ROLES), set(REPORT_PREFIXES))
+        for agent, prefix in ROLES.items():
+            log, _, _ = log_paths(Path("project"), agent, "010")
+            self.assertEqual(log.name, f"{prefix}-010.log")
+        self.assertTrue(TASK_ID.fullmatch("VC-010-ART"))
+        self.assertFalse(TASK_ID.fullmatch("../VC-010"))
     def test_stream(self):
         events=[
             {"type":"item.completed","item":{"type":"reasoning","text":"do not store"}},

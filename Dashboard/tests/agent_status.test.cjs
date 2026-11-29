@@ -83,3 +83,8 @@ test("public decisions render untrusted text as text and leave unsafe references
   assert.ok(nodes.some(candidate => candidate.textContent?.includes("Desatualizado")));
   assert.equal(nodes.some(candidate => candidate.href), false);
 });
+
+test("new agents have labels", () => {
+  assert.equal(sandbox.agentLabel("art"), "Arte e assets");
+  assert.equal(sandbox.agentLabel("render"), "Composição e renderização");
+});

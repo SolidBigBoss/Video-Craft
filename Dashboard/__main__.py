@@ -87,7 +87,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source-root", type=Path, default=Path(r"D:\Video Craft"))
+    parser.add_argument("--source-root", type=Path, default=Path(__file__).resolve().parent.parent)
     parser.add_argument("--channel", default="canal-historia")
     parser.add_argument("--episode", default="guerra-dos-emus")
     parser.add_argument("--port", type=int, default=8765)

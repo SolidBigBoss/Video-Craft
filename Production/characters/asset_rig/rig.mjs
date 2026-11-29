@@ -5,7 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repo = fileURLToPath(new URL('../../../', import.meta.url));
-const sourcePath = 'D:/Video Craft/Production/characters/references/narrator-v1.png';
+const sourcePath = process.env.VC_NARRATOR_REFERENCE || join(repo, 'Production', 'characters', 'references', 'narrator-v1.png');
 const officialHash = 'f4b51f2f7ff693362e6d900121689ec120b1d084e5ea38796f57ab6cc4143f16';
 const parts = new Set(['head', 'hair', 'eyes', 'nose', 'mouth', 'torso', 'gloves', 'boots', 'arms', 'legs', 'brows', 'composite']);
 const idPattern = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
