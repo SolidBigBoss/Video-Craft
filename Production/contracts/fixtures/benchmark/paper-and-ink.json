@@ -1,0 +1,342 @@
+{
+  "schema_version": 1,
+  "project": "video-craft",
+  "episode": "portable-benchmark",
+  "version": "1.0.0",
+  "status": "draft",
+  "dimensions": {
+    "width": 640,
+    "height": 360
+  },
+  "fps": {
+    "numerator": 30,
+    "denominator": 1
+  },
+  "locale": "pt-BR",
+  "duration_frames": 180,
+  "style_profile": {
+    "id": "paper-and-ink",
+    "version": "1.0.0"
+  },
+  "engine_profile": {
+    "id": "static-composition",
+    "version": "1.0.0"
+  },
+  "requires": [
+    "image",
+    "audio",
+    "text",
+    "cut",
+    "camera",
+    "transform",
+    "opacity",
+    "captions"
+  ],
+  "assets": [
+    {
+      "id": "paper",
+      "type": "image",
+      "format": "png",
+      "path": "assets/paper.png",
+      "origin": "Video Craft original benchmark fixture",
+      "license": "CC0-1.0",
+      "sha256": "eb30fe6eb3d96b34d2d339eaf1ab868c24c1e746bda2595f5b5ea8709c3624ac"
+    },
+    {
+      "id": "ink",
+      "type": "image",
+      "format": "png",
+      "path": "assets/ink.png",
+      "origin": "Video Craft original benchmark fixture",
+      "license": "CC0-1.0",
+      "sha256": "6c0e6947f8deebfae12d6a4ec2f81cefeaaa3c6365dedb8c572e42a80a2b4276"
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "format": "txt",
+      "path": "assets/title.txt",
+      "origin": "Video Craft original benchmark fixture",
+      "license": "CC0-1.0",
+      "sha256": "0b2c368900da9a4f9e1e0bc3140bdf6d8537dd2f318969290af38030a233e811"
+    },
+    {
+      "id": "caption",
+      "type": "text",
+      "format": "txt",
+      "path": "assets/caption.txt",
+      "origin": "Video Craft original benchmark fixture",
+      "license": "CC0-1.0",
+      "sha256": "2f62513dfe015debc7862a4f5cd1eb7c0aa489e6c14101f51551281fa42bc8d1"
+    },
+    {
+      "id": "tone",
+      "type": "audio",
+      "format": "wav",
+      "path": "assets/tone.wav",
+      "origin": "Video Craft original benchmark fixture",
+      "license": "CC0-1.0",
+      "sha256": "2d0fecdb2e8d511396fefeea1f473282d66956b17e0f54257dae0fe15137ae35"
+    }
+  ],
+  "actions": [],
+  "scenes": [
+    {
+      "id": "signal",
+      "interval": {
+        "start": 0,
+        "end": 180
+      },
+      "shots": [
+        {
+          "id": "wide",
+          "interval": {
+            "start": 0,
+            "end": 90
+          },
+          "transition": "cut",
+          "camera": {
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "zoom": 1
+          },
+          "layers": [
+            {
+              "id": "backdrop",
+              "asset": "paper",
+              "interval": {
+                "start": 0,
+                "end": 90
+              },
+              "z": 0,
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "size": {
+                "width": 640,
+                "height": 360
+              },
+              "anchor": {
+                "x": 0,
+                "y": 0
+              },
+              "scale": 1,
+              "rotation": 0,
+              "opacity": 1
+            },
+            {
+              "id": "marker",
+              "asset": "ink",
+              "interval": {
+                "start": 0,
+                "end": 90
+              },
+              "z": 1,
+              "position": {
+                "x": 192,
+                "y": 180
+              },
+              "size": {
+                "width": 84,
+                "height": 120
+              },
+              "anchor": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "scale": 1,
+              "rotation": 0,
+              "opacity": 1
+            },
+            {
+              "id": "echo",
+              "asset": "ink",
+              "interval": {
+                "start": 0,
+                "end": 90
+              },
+              "z": 2,
+              "position": {
+                "x": 416,
+                "y": 196
+              },
+              "size": {
+                "width": 124,
+                "height": 60
+              },
+              "anchor": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "scale": 1,
+              "rotation": 0,
+              "opacity": 0.75
+            },
+            {
+              "id": "title",
+              "asset": "title",
+              "interval": {
+                "start": 0,
+                "end": 90
+              },
+              "z": 3,
+              "position": {
+                "x": 60,
+                "y": 30
+              },
+              "size": {
+                "width": 520,
+                "height": 50
+              },
+              "anchor": {
+                "x": 0,
+                "y": 0
+              },
+              "scale": 1,
+              "rotation": 0,
+              "opacity": 1
+            }
+          ],
+          "actions": []
+        },
+        {
+          "id": "closer",
+          "interval": {
+            "start": 90,
+            "end": 180
+          },
+          "transition": "cut",
+          "camera": {
+            "position": {
+              "x": 48,
+              "y": 27
+            },
+            "zoom": 1.2
+          },
+          "layers": [
+            {
+              "id": "backdrop",
+              "asset": "paper",
+              "interval": {
+                "start": 90,
+                "end": 180
+              },
+              "z": 0,
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "size": {
+                "width": 640,
+                "height": 360
+              },
+              "anchor": {
+                "x": 0,
+                "y": 0
+              },
+              "scale": 1,
+              "rotation": 0,
+              "opacity": 1
+            },
+            {
+              "id": "marker",
+              "asset": "ink",
+              "interval": {
+                "start": 90,
+                "end": 180
+              },
+              "z": 1,
+              "position": {
+                "x": 192,
+                "y": 180
+              },
+              "size": {
+                "width": 84,
+                "height": 120
+              },
+              "anchor": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "scale": 1,
+              "rotation": 0,
+              "opacity": 1
+            },
+            {
+              "id": "echo",
+              "asset": "ink",
+              "interval": {
+                "start": 90,
+                "end": 180
+              },
+              "z": 2,
+              "position": {
+                "x": 416,
+                "y": 196
+              },
+              "size": {
+                "width": 124,
+                "height": 60
+              },
+              "anchor": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "scale": 1,
+              "rotation": 0,
+              "opacity": 0.75
+            },
+            {
+              "id": "title",
+              "asset": "title",
+              "interval": {
+                "start": 90,
+                "end": 180
+              },
+              "z": 3,
+              "position": {
+                "x": 60,
+                "y": 30
+              },
+              "size": {
+                "width": 520,
+                "height": 50
+              },
+              "anchor": {
+                "x": 0,
+                "y": 0
+              },
+              "scale": 1,
+              "rotation": 0,
+              "opacity": 1
+            }
+          ],
+          "actions": []
+        }
+      ]
+    }
+  ],
+  "audio": [
+    {
+      "asset": "tone",
+      "interval": {
+        "start": 90,
+        "end": 105
+      },
+      "source_start": 0,
+      "gain": 0.35
+    }
+  ],
+  "captions": [
+    {
+      "asset": "caption",
+      "interval": {
+        "start": 90,
+        "end": 160
+      }
+    }
+  ]
+}
