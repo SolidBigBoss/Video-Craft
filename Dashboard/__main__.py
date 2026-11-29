@@ -5,6 +5,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 from Dashboard.status import SLUG, snapshot
+from Dashboard.planning import planning_snapshot
 
 STATIC = Path(__file__).with_name("static")
 ASSETS = {
@@ -12,6 +13,7 @@ ASSETS = {
     "/dashboard.css": ("dashboard.css", "text/css"),
     "/dashboard.js": ("dashboard.js", "text/javascript"),
 }
+API = {"/api/status": snapshot, "/api/planning": planning_snapshot}
 
 
 class DashboardServer(HTTPServer):
@@ -64,9 +66,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
         elif self.path in self.server.assets:
             kind, body = self.server.assets[self.path]
             self.respond(200, kind, body)
-        elif self.path == "/api/status":
+        elif self.path in API:
             try:
-                body = json.dumps(snapshot(self.server.config)).encode("utf-8")
+                body = json.dumps(API[self.path](self.server.config)).encode("utf-8")
             except Exception:
                 self.respond(503, "application/json", b'{"error":"Status temporarily unavailable"}')
             else:
@@ -90,12 +92,13 @@ def parse_args(argv=None):
     parser.add_argument("--episode", default="guerra-dos-emus")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--stale-after", type=int, default=3600, metavar="SECONDS")
+    parser.add_argument("--planning-stale-days", type=int, default=7, metavar="DAYS")
     parser.add_argument("--process-pid", type=int)
     parser.add_argument("--process-exe", type=Path)
     config = parser.parse_args(argv)
     if not all(SLUG.fullmatch(value) for value in (config.channel, config.episode)):
         parser.error("channel and episode must be lowercase IDs containing letters, digits and hyphens")
-    if not 0 <= config.port <= 65535 or config.stale_after < 1:
+    if not 0 <= config.port <= 65535 or config.stale_after < 1 or config.planning_stale_days < 1:
         parser.error("invalid port or stale threshold")
     if (config.process_pid is None) != (config.process_exe is None):
         parser.error("--process-pid and --process-exe must be set together")

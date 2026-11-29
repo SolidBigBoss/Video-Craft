@@ -31,6 +31,11 @@ const agentInfo = {
   dashboard: ["Painel", "VC-005 · Clareza e observabilidade", "VC-005 · Acompanhamento contínuo dos lotes"],
 };
 const problems = new Set(["missing", "unknown", "invalid", "stale", "blocked", "needs-repair", "different process"]);
+const editorialStates = {
+  planned: "Planejado", in_progress: "Em andamento", demonstrated: "Demonstrado",
+  documented: "Documentado", blocked: "Bloqueado", approved: "Aprovado", done: "Concluído",
+};
+const editorialLabel = state => Object.hasOwn(editorialStates, state) ? editorialStates[state] : state;
 const clock = new Intl.DateTimeFormat("pt-BR", {dateStyle: "short", timeStyle: "medium"});
 const time = value => value ? clock.format(new Date(value)) : "Desconhecido";
 
@@ -90,17 +95,14 @@ function agentExecutionStatus(entry) {
   const {run, process, log = {}} = entry;
   if (run && process === "finished" && Number.isInteger(log.exit_code)) {
     return log.exit_code === 0
-      ? {kind:"success", symbol:"\u2713", label:"Execução concluída", detail:"Código 0. Não significa entrega ou QA aprovado."}
-      : {kind:"error", symbol:"\u00d7", label:"Erro", detail:"Processo encerrado com código " + log.exit_code + "."};
+      ? {kind:"finished", symbol:"\u2713", label:"Execução concluída", detail:"Código 0. Aceite técnico e humano exige evidência própria."}
+      : {kind:"failed", symbol:"\u00d7", label:"Falha de execução", detail:"Processo encerrado com código " + log.exit_code + "."};
   }
   if (run && (process === "observed" || process === "running")) {
     return {kind:"running", symbol:"", label:"Em andamento", detail:"Processo ativo observado."};
   }
-  if (run && process === "different process") {
-    return {kind:"error", symbol:"\u00d7", label:"Erro", detail:"PID ou horário de início divergente."};
-  }
-  return {kind:"stopped", symbol:"\u25a0", label:run ? (process === "not running" ? "Parado" : "Não confirmado") : "Parado",
-    detail:run ? "Sem execução ativa ou encerramento confirmado." : "Nenhuma execução registrada neste lote."};
+  return {kind:"unknown", symbol:"\u25a0", label:"Execução não confirmada",
+    detail:run ? states[process] ?? "Sem evidência de execução." : "Nenhuma execução válida registrada."};
 }
 
 function agentHeading(tag, name, entry) {
@@ -117,8 +119,10 @@ function agentHeading(tag, name, entry) {
   return title;
 }
 
-function renderDevelopment(data, blockers) {
+let agentSignature;
+function renderDevelopment(data, blockers, roadmap) {
   const {registry, current_batch: current, batches} = data.development;
+  const tasks = new Map((roadmap?.document?.tasks ?? []).map(task => [task.id, task]));
   replace("registry", element("span",
     "Registro de execuções · " + fileStatus(registry)
     + (registry.invalid_records ? " · registros rejeitados: " + registry.invalid_records : ""),
@@ -128,16 +132,14 @@ function renderDevelopment(data, blockers) {
     const [defaultName, task002, task003] = agentInfo[agent];
     const name = agent === "dashboard" && entry.run?.task_id === "VC-003" ? "Arte e rigging" : defaultName;
     const {run, process, log} = entry;
-    const task = run?.task_id ?? {"002": task002, "003": task003}[number] ?? "Descrição da tarefa indisponível";
+    const task = entry.roadmap_task ?? {"002": task002, "003": task003}[number] ?? "Descrição da tarefa indisponível";
+    const editorial = tasks.get(task);
     const {report} = entry;
-    if (number === current) {
-      if (problems.has(log.state)) blockers.push(name + " · log " + states[log.state].toLocaleLowerCase("pt-BR"));
-      if (log.exit_code !== undefined && log.exit_code !== 0) blockers.push(name + " · saída do processo com código " + log.exit_code);
-      if (process === "different process") blockers.push(name + " · PID e início divergentes do registro");
-    }
     const card = element("article");
     card.append(agentHeading(heading, name, entry), pairs([
       ["Tarefa", task],
+      ["Estado editorial", editorial ? editorialLabel(editorial.state) +
+        (roadmap.state === "stale" ? " · fonte desatualizada" : "") : "Sem registro no roadmap consultado"],
       ["Início", run ? time(run.started_at) + " · PID " + run.pid : "Registro inválido"],
       ["Fim aproximado", entry.finished_at ? time(entry.finished_at) : "Desconhecido"],
       ["Processo", states[process]],
@@ -145,7 +147,7 @@ function renderDevelopment(data, blockers) {
       ["Relatório", report.state === "available"
         ? report.name + " · arquivo verificado em leitura · " + time(report.modified) : fileStatus(report)],
       ["Resultado dos testes", report.state === "available" ? "Consulte o relatório local do lote" : "Sem evidência acessível"],
-      ["Verificação da entrega", "Sem confirmação automática neste registro"],
+      ["Aceite técnico e humano", "Sem confirmação no registro do processo"],
     ]));
     if (number === current) {
       card.classList.add("agent-window");
@@ -155,7 +157,7 @@ function renderDevelopment(data, blockers) {
       const follow = !previous || previous.scrollHeight - previous.clientHeight - scroll < 24;
       const activity = Array.isArray(log.activity) ? log.activity : [];
       const recent = activity.slice(-1)[0];
-      card.append(element("h4", "Última atividade"),
+      card.append(element("h4", "Última atividade pública registrada"),
         element("p", recent?.text ?? "Nenhuma ação reconhecida no trecho disponível.", "agent-last"),
         element("h4", "Diário de execução"));
       const feed = element("ol", undefined, "agent-feed");
@@ -173,16 +175,28 @@ function renderDevelopment(data, blockers) {
     }
     return card;
   });
-  replace("current-batch", element("h3", current ? "Lote atual · " + current : "Lote atual indisponível"));
-  replace("agents", ...(batches.length ? batchCards(batches[0], "h4") : []));
-  const history = batches.slice(1).map(batch => {
-    const section = element("section");
-    const grid = element("div", undefined, "grid");
-    grid.append(...batchCards(batch, "h5"));
-    section.append(element("h4", "Lote " + batch.number), grid);
-    return section;
-  });
-  replace("history", ...(history.length ? history : [element("p", "Sem lotes anteriores no registro consultado.")]));
+  for (const [agent, {log, process}] of Object.entries(batches[0]?.agents ?? {})) {
+    const name = agentInfo[agent][0];
+    if (problems.has(log.state)) blockers.push(name + " · log " + states[log.state].toLocaleLowerCase("pt-BR"));
+    if (log.exit_code) blockers.push(name + " · saída do processo com código " + log.exit_code);
+    if (process === "different process") blockers.push(name + " · PID e início divergentes do registro");
+  }
+  const signature = JSON.stringify([batches, roadmap?.state, [...tasks.values()].map(({id, state}) => [id, state])]);
+  if (signature !== agentSignature) {
+    agentSignature = signature;
+    const focusedAgent = document.activeElement?.closest("#agents [data-agent]")?.dataset.agent;
+    replace("current-batch", element("h3", current ? "Lote atual · " + current : "Lote atual indisponível"));
+    replace("agents", ...(batches.length ? batchCards(batches[0], "h4") : []));
+    const history = batches.slice(1).map(batch => {
+      const section = element("section");
+      const grid = element("div", undefined, "grid");
+      grid.append(...batchCards(batch, "h5"));
+      section.append(element("h4", "Lote " + batch.number), grid);
+      return section;
+    });
+    replace("history", ...(history.length ? history : [element("p", "Sem lotes anteriores no registro consultado.")]));
+    if (focusedAgent) document.querySelector('#agents [data-agent="' + focusedAgent + '"] .agent-feed')?.focus();
+  }
   renderGit("source-git", data.git);
   renderGit("dashboard-git", data.dashboard_git);
   replace("process", pairs([
@@ -242,6 +256,9 @@ function renderEpisode(data, blockers) {
     card.append(element("h3", name), element("p", description, "muted"),
       element("p", state === "available" ? "Disponível para iniciar · manifesto ausente" : states[state],
         problems.has(state) ? "warning" : ""));
+    const dependencies = episode.dependencies[stage];
+    card.append(element("p", "Depende de · " +
+      (dependencies.map(dep => stageInfo[dep][0]).join(", ") || "Briefing do episódio"), "muted"));
     if (updated) card.append(element("p", "Manifesto alterado em " + time(updated), "muted"));
     return card;
   });
@@ -257,35 +274,205 @@ function renderEpisode(data, blockers) {
   if (feed.items[0]?.event === "agent_failed") blockers.push("O evento mais recente do episódio registra falha de agente.");
 }
 
-function render(data) {
+function localPath(value) {
+  const parts = value.replace(/\/$/, "").split("/");
+  return parts.every(part => /^[\p{L}\p{N}_][\p{L}\p{N}_. -]{0,127}$/u.test(part)
+    && !/[ .]$/.test(part) && !/^(?:con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\.|$)/i.test(part))
+    && (parts.length > 1 || value === "Dashboard" || parts[0].includes("."));
+}
+
+function copyPath(path) {
+  const row = element("span", undefined, "copy-path");
+  const label = element("code", path);
+  const button = element("button", "Copiar caminho");
+  button.type = "button";
+  button.setAttribute("aria-label", "Copiar caminho " + path);
+  const notice = element("span", undefined, "muted");
+  notice.setAttribute("role", "status");
+  button.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(path);
+      notice.textContent = "Caminho copiado.";
+    } catch {
+      const selection = window.getSelection();
+      const range = document.createRange();
+      range.selectNodeContents(label);
+      selection.removeAllRanges();
+      selection.addRange(range);
+      notice.textContent = "Caminho selecionado para cópia manual.";
+    }
+  });
+  row.append(label, button, notice);
+  return row;
+}
+
+function references(label, values, paths = false) {
+  const group = element("div", undefined, "references");
+  group.append(element("strong", label));
+  if (!values?.length) {
+    group.append(element("p", "Sem registro na fonte.", "muted"));
+    return group;
+  }
+  const list = element("ul");
+  for (const value of values) {
+    const item = element("li");
+    item.append(paths && localPath(value) ? copyPath(value) : element("span", value));
+    list.append(item);
+  }
+  group.append(list);
+  return group;
+}
+
+function planningSource(file, days) {
+  const state = fileStatus(file) + (file.state === "stale" ? " · revisão há mais de " + days + " dias" : "");
+  return [element("p", "Fonte local · " + state, problems.has(file.state) ? "warning" : "muted"), copyPath(file.path)];
+}
+
+function renderDecisions(file, days) {
+  const grid = element("div", undefined, "grid records");
+  const entries = [...(file.document?.entries ?? [])].sort((a, b) => b.date.localeCompare(a.date));
+  for (const row of entries) {
+    const card = element("article");
+    card.append(element("h3", row.id + " · " + row.decision), pairs([
+      ["Data", row.date], ["Origem", row.source], ["Pedido resumido", row.request],
+      ["Justificativa pública", row.rationale], ["Estado editorial", editorialLabel(row.status)],
+      ["Próximo passo", row.next],
+    ]), references("Alternativas", row.alternatives), references("Evidências", row.evidence, true));
+    grid.append(card);
+  }
+  replace("decisions", ...planningSource(file, days),
+    entries.length ? grid : element("p", "Sem decisões disponíveis."));
+}
+
+function executionRows(development) {
+  const runs = new Map();
+  for (const batch of development?.batches ?? []) {
+    for (const [agent, entry] of Object.entries(batch.agents)) {
+      const id = entry.roadmap_task;
+      if (id && !runs.has(id + "/" + agent)) {
+        runs.set(id + "/" + agent, {id, agent, batch: batch.number, ...agentExecutionStatus(entry)});
+      }
+    }
+  }
+  return [...runs.values()];
+}
+
+function agentLabel(agent) {
+  return agentInfo[agent]?.[0] ?? "Sem responsável definido";
+}
+
+function executionLabel(run) {
+  return run ? run.label + " · lote " + run.batch : "Execução não confirmada · sem registro correspondente";
+}
+
+function renderRoadmap(file, days, runs, registry) {
+  const milestones = element("div", undefined, "grid records");
+  const tasks = element("div", undefined, "grid records");
+  const roadmap = file.document;
+  for (const row of roadmap?.milestones ?? []) {
+    const card = element("article");
+    card.append(element("h4", row.id + " · " + row.title), pairs([
+      ["Estado editorial", editorialLabel(row.status)], ["Dependências", row.depends_on.join(", ") || "Nenhuma"],
+      ["Tarefas", row.tasks.join(", ") || "Nenhuma"],
+    ]));
+    milestones.append(card);
+  }
+  for (const row of roadmap?.tasks ?? []) {
+    const card = element("article");
+    // Cycle 009 is keyed by task and launcher agent, even if the editorial owner changes.
+    const matches = runs.filter(run => run.id === row.id);
+    const live = matches.map(run => agentLabel(run.agent) + " · " + executionLabel(run));
+    card.append(element("h4", row.id + " · " + row.title), pairs([
+      ["Responsável editorial", agentLabel(row.agent)], ["Estado editorial", editorialLabel(row.state)],
+      ["Execução observada", live.join(" / ") || executionLabel()],
+      ["Dependências diretas", row.depends_on?.join(", ") || (row.depends_on ? "Nenhuma" : "Sem registro na fonte")],
+      ["Marcos", (roadmap.milestones.filter(milestone => milestone.tasks.includes(row.id))
+        .map(milestone => milestone.id).join(", ")) || "Sem registro na fonte"],
+      ["Critério de aceite", row.acceptance],
+    ]), references("Insumos", row.inputs, true), references("Entregas previstas", row.outputs, true),
+    references("Bloqueios", row.blockers));
+    tasks.append(card);
+  }
+  const legacy = runs.filter(run => ["VC-003", "VC-004", "VC-006"].includes(run.id)
+    && !roadmap?.tasks.some(task => task.id === run.id));
+  const agentLink = element("a", "Consultar registros na página Agentes");
+  agentLink.href = "#desenvolvimento";
+  replace("planning", ...planningSource(file, days),
+    ...(roadmap ? [element("p", "Revisão editorial · " + roadmap.as_of)] : []),
+    element("p", "Registro de execuções · " + (registry ? fileStatus(registry) : "Indisponível")),
+    agentLink, element("h3", "Marcos"),
+    milestones.childElementCount ? milestones : element("p", "Sem marcos disponíveis."),
+    element("h3", "Tarefas"), tasks.childElementCount ? tasks : element("p", "Sem tarefas disponíveis."),
+    ...(legacy.length ? [element("h3", "Execuções de tarefas legadas"), bullets(legacy.map(run =>
+      run.id + " · " + agentLabel(run.agent) + " · " + executionLabel(run)))] : []));
+}
+
+function showView(focus = false) {
+  const target = document.getElementById(location.hash.slice(1));
+  if (target?.id === "conteudo") return; // Keep the skip link's destination and focus.
+  const view = target?.dataset.view ?? "producao";
+  for (const panel of document.querySelectorAll("[data-view]")) panel.hidden = panel.dataset.view !== view;
+  for (const link of document.querySelectorAll("nav a")) {
+    if (link.hash === "#" + view) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  if (focus && target?.dataset.view) target.focus();
+}
+
+let decisionSignature, roadmapSignature;
+function renderPlanning(planning, development) {
+  const {decisions, roadmap, stale_days: days} = planning;
+  const runs = executionRows(development);
+  const decisionsKey = JSON.stringify([decisions, days]);
+  const roadmapKey = JSON.stringify([roadmap, days, runs, development?.registry]);
+  if (decisionsKey !== decisionSignature) {
+    renderDecisions(decisions, days);
+    decisionSignature = decisionsKey;
+  }
+  if (roadmapKey !== roadmapSignature) {
+    renderRoadmap(roadmap, days, runs, development?.registry);
+    roadmapSignature = roadmapKey;
+  }
+}
+
+function render(data, planning) {
   const blockers = [];
-  renderDevelopment(data, blockers);
+  renderDevelopment(data, blockers, planning?.roadmap);
   renderEpisode(data, blockers);
-  replace("roadmap-status", element("span", "Arquivo do roadmap · " + fileStatus(data.roadmap)
-    + (data.roadmap.revision ? " · revisão " + data.roadmap.revision : "")));
   replace("blockers", blockers.length ? bullets(blockers) : element("p", "Sem impedimentos detectados nas fontes consultadas."));
 }
 
 const refresh = document.getElementById("refresh");
-let lastUpdated;
-
+let statusData, planningData;
+async function readAPI(path) {
+  const response = await fetch(path, {cache: "no-store", signal: AbortSignal.timeout(20000)});
+  if (!response.ok) throw new Error("Falha na consulta");
+  return response.json();
+}
 async function poll() {
   try {
-    const response = await fetch("/api/status", {cache: "no-store", signal: AbortSignal.timeout(20000)});
-    if (!response.ok) throw new Error("Falha na consulta");
-    const data = await response.json();
-    render(data);
-    lastUpdated = time(data.updated);
-    refresh.textContent = "Última consulta em " + lastUpdated;
-    refresh.className = "";
+    const [status, planning] = await Promise.allSettled([readAPI("/api/status"), readAPI("/api/planning")]);
+    if (status.status === "fulfilled") statusData = status.value;
+    if (planning.status === "fulfilled") planningData = planning.value;
+    if (statusData) render(statusData, planningData);
+    if (planningData) renderPlanning(planningData, statusData?.development);
+    const failures = [];
+    if (status.status === "rejected") failures.push("monitoramento");
+    if (planning.status === "rejected") failures.push("planejamento");
+    refresh.textContent = failures.length ? "Falha na atualização de " + failures.join(" e ")
+      + ". Dados anteriores permanecem visíveis quando disponíveis."
+      : "Última consulta em " + time(statusData.updated);
+    refresh.className = failures.length ? "warning" : "";
   } catch {
-    refresh.textContent = lastUpdated
-      ? "Falha na atualização. Exibindo a consulta de " + lastUpdated + ". Nova tentativa em breve."
-      : "Dados indisponíveis. Nova tentativa em breve.";
+    refresh.textContent = "Falha na atualização. Nova tentativa em breve.";
     refresh.className = "warning";
   } finally {
     setTimeout(poll, 5000);
   }
 }
 
+if (typeof window !== "undefined") {
+  showView();
+  window.addEventListener("hashchange", () => showView(true));
+}
 poll();

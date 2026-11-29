@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Painel Video Craft</title>
+  <title>Agent Deck · Video Craft</title>
   <link rel="stylesheet" href="/dashboard.css">
   <script src="/dashboard.js" defer></script>
 </head>
@@ -12,21 +12,20 @@
   <header class="masthead">
     <div class="shell">
       <p class="brand">Video Craft</p>
-      <h1>Painel de acompanhamento</h1>
+      <h1>Agent Deck</h1>
       <p id="refresh" role="status">Carregando dados locais…</p>
       <nav aria-label="Áreas do painel">
-        <a href="#desenvolvimento">Desenvolvimento</a>
-        <a href="#producao">Produção audiovisual</a>
-        <a href="#planejamento">Planejamento</a>
-        <a href="#impedimentos">Impedimentos</a>
-        <a href="#ajuda">Ajuda</a>
+        <a href="#producao">Visão geral</a>
+        <a href="#desenvolvimento">Agentes</a>
+        <a href="#decisoes">Conversas e decisões</a>
+        <a href="#planejamento">Backlog e roadmap</a>
       </nav>
     </div>
   </header>
   <main class="shell" id="conteudo" tabindex="-1">
     <noscript>Ative o JavaScript para consultar os estados do painel.</noscript>
-    <section id="desenvolvimento" aria-labelledby="dev-titulo">
-      <h2 id="dev-titulo">Desenvolvimento</h2>
+    <section id="desenvolvimento" data-view="desenvolvimento" tabindex="-1" aria-labelledby="dev-titulo">
+      <h2 id="dev-titulo">Agentes</h2>
       <p id="registry"></p>
       <div id="current-batch"></div>
       <p class="muted">Cada janela acompanha a atividade registrada do agente, com saída e feedback públicos quando disponíveis. A atualização ocorre a cada 5 segundos após cada consulta; logs antigos exibem ações reconhecidas, não raciocínio privado.</p>
@@ -39,49 +38,34 @@
         <article><h3>Processo configurado</h3><div id="process"></div></article>
       </div>
     </section>
-    <section id="producao" aria-labelledby="prod-titulo">
-      <h2 id="prod-titulo">Produção audiovisual</h2>
+    <section id="producao" data-view="producao" tabindex="-1" aria-labelledby="prod-titulo">
+      <h2 id="prod-titulo">Visão geral</h2>
+      <h3>Arquitetura local</h3>
+      <ol class="grid architecture">
+        <li><strong>Coordenação</strong><p>Registra decisões, marcos, tarefas e critérios de aceite na fonte local.</p></li>
+        <li><strong>Orquestrador e agentes</strong><p>Executam etapas, passam entregas por manifestos e registram eventos de execução.</p></li>
+        <li><strong>Agent Deck</strong><p>Lê os registros e verifica manifestos, dependências e evidências disponíveis.</p></li>
+      </ol>
+      <h3>Pipeline de produção</h3>
       <div id="episode"></div>
       <h3>Eventos recentes do episódio</h3>
       <div id="events"></div>
     </section>
-    <section id="planejamento" aria-labelledby="plan-titulo">
-      <h2 id="plan-titulo">Planejamento</h2>
-      <p id="roadmap-status"></p>
-      <p>Resumo da revisão de 26/11/2026. Para consultar alterações no conteúdo, abra o roadmap na fonte local.</p>
-      <div class="grid">
-        <article>
-          <h3>P0 · Piloto de qualidade</h3>
-          <ul>
-            <li><strong>VC-001</strong> Revisar o lote 001 e integrar com testes e commits separados.</li>
-            <li><strong>VC-002</strong> Migrar a pesquisa do piloto para 0.2, validar o worker e preparar o ambiente Stickman B6.</li>
-            <li><strong>VC-003</strong> Criar uma amostra com identidade editorial, roteiro, personagens, storyboard e mixagem.</li>
-            <li><strong>VC-004</strong> Renderizar o piloto vertical e revisar a reprodução técnica e editorial.</li>
-            <li><strong>VC-005</strong> Acompanhar tarefas, entregas, logs e estados da produção neste painel.</li>
-          </ul>
-        </article>
-        <article>
-          <h3>P1 · Internacionalização</h3>
-          <ul>
-            <li><strong>VC-006</strong> Produzir e revisar mixes, legendas e metadados em en-US, pt-BR e es-419. Validar licenças, acesso a faixas adicionais e upload não listado quando autorizado.</li>
-          </ul>
-        </article>
-        <article>
-          <h3>P2 · Operação e crescimento</h3>
-          <ul>
-            <li><strong>VC-007</strong> Serializar estado e eventos, controlar concorrência e recuperar execuções.</li>
-            <li><strong>VC-008</strong> Organizar catálogo editorial, pesquisa, direitos e proveniência.</li>
-            <li><strong>VC-009</strong> Medir desempenho e custo de um piloto de 10 a 20 Shorts.</li>
-            <li><strong>VC-010</strong> Preparar exportação, publicação assistida e análise por canais oficiais.</li>
-          </ul>
-        </article>
-      </div>
+    <section id="decisoes" data-view="decisoes" tabindex="-1" aria-labelledby="dec-titulo">
+      <h2 id="dec-titulo">Conversas e decisões</h2>
+      <p>Resumos públicos registrados manualmente pelo coordenador.</p>
+      <div id="decisions"></div>
     </section>
-    <section id="impedimentos" aria-labelledby="imp-titulo">
+    <section id="planejamento" data-view="planejamento" tabindex="-1" aria-labelledby="plan-titulo">
+      <h2 id="plan-titulo">Backlog e roadmap</h2>
+      <p>O coordenador registra o estado editorial. Os registros de execução mostram o que ocorreu com cada processo.</p>
+      <div id="planning"></div>
+    </section>
+    <section id="impedimentos" data-view="producao" aria-labelledby="imp-titulo">
       <h2 id="imp-titulo">Impedimentos</h2>
       <div id="blockers"></div>
     </section>
-    <details id="ajuda">
+    <details id="ajuda" data-view="producao">
       <summary>Glossário e ajuda</summary>
       <dl>
         <dt>Processo observado</dt><dd>O Windows encontrou o PID do registro com horário de início compatível. A identidade do executável é verificada separadamente quando configurada.</dd>
