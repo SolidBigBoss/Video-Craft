@@ -31,7 +31,8 @@ RUN_FIELDS = {"agent", "batch", "branch", "pid", "started_at", "log_name"}
 EXIT = re.compile(r"CODEX_EXIT=(0|-?[1-9][0-9]{0,9})", re.ASCII)
 ISO_TIME = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,7})?"
                       r"(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)", re.ASCII)
-TASK_ID = re.compile(r"VC-(?:00[1-9]|010)", re.ASCII)
+BATCH_009_TASKS = {"dashboard": "VC-009-DASH", "backend": "VC-009-ENGINE", "audio": "VC-009-SKILLS"}
+TASK_ID = re.compile(r"VC-[0-9]{3}(?:-[A-Z][A-Z0-9]{0,23})?", re.ASCII)
 WORKTREE = Path(__file__).resolve().parent.parent
 
 
@@ -269,6 +270,7 @@ def development_status(root, stale_after):
             agents[agent] = {
                 "run": run, "finished_at": finished, "process": process, "log": log,
                 "report": run_report(root, agent, number),
+                "roadmap_task": BATCH_009_TASKS[agent] if number == "009" else (run or {}).get("task_id"),
             }
         batches.append({"number": number, "agents": agents})
     return {"registry": registry, "current_batch": numbers[0] if numbers else None, "batches": batches}
@@ -412,6 +414,8 @@ def run_report(root, agent, batch):
     if result["state"] == "missing":
         result = report_status(root, name)
     if result["state"] == "missing" and agent == "dashboard":
+        result = report_status(WORKTREE, "docs", "development", "reports", name)
+    if result["state"] == "missing" and agent == "dashboard":
         result = report_status(WORKTREE, name)
     if result["state"] == "missing" and agent == "audio":
         return {"state": "unavailable"}
@@ -524,6 +528,7 @@ def snapshot(config):
         episode["sample"] = sample_status(config.source_root, parts)
         episode["pilot_review"] = pilot_review_status(config.source_root)
     episode["qa"] = "ready" if episode["stages"].get("quality-assurance") == "ready" else "pending"
+    episode["dependencies"] = {stage: dependencies for stage, (_, dependencies) in STAGES.items()}
     return {
         "updated": datetime.now(timezone.utc).isoformat(),
         "git": git_status(config.source_root),
