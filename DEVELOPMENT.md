@@ -155,3 +155,9 @@ O controlador Node está integrado aos pacotes reais de arte e áudio. O FFmpeg 
 Na branch `feature/limited-animation-audio`, o candidato local de 10 s preserva o PCM das tomadas Faber e John do 006 e inclui mixes, stems, timeline de quatro poses, cues RMS com histerese e manifesto atômico. O FFprobe confirmou 480.000 amostras por canal nos nove WAVs. Os mixes mediram −2,97 e −2,85 dBTP.
 
 Build, verificação separada e os três testes do 008 passaram. A suíte Node registrou 33 de 36 com três falhas legadas por dependências visuais ausentes no worktree de áudio. As suítes Python retornaram 103 antes da descoberta. Escuta e conferência com a arte seguem pendentes. [Relatório, comandos e evidências](docs/development/reports/AUDIO-BATCH-008-REPORT.md)
+
+## 2026-11-27 · ART-BATCH-008
+
+A branch `feature/narrator-limited-poses` recebeu quatro desenhos integrais (P01, P02, P03, P06) e cinco variantes de boca registradas para P02/P03. A referência oficial, os nove PNGs e o manifesto local foram verificados. O piso coincide na linha 1575 e a boca fechada coincide pixel a pixel nas poses de fala. A piscada opcional, a integração em movimento e a aprovação humana seguem pendentes.
+
+Os testes 008 passaram 8/8. A suíte Node registrou 35/41 com seis falhas de dependências legadas no Monitor. As duas suítes Python retornaram 103 antes da descoberta. [Artefatos, evidências e retomada](docs/development/reports/DASHBOARD-BATCH-008-REPORT.md)
