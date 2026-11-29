@@ -145,3 +145,9 @@ Os três testes próprios passaram. A rodada Node com FFmpeg no PATH teve 27 suc
 Na branch `feature/narrator-production-art`, a prancha oficial verificada orientou 13 sprites vetoriais rasterizados em RGBA e uma pose de três quartos em 1080 × 1920. A prova estática registrou sobreposições de 13–19 px nos encaixes e cinco expressões alinhadas. O manifesto foi entregue localmente por rename com revisão humana pendente.
 
 Os três testes do candidato passaram. A suíte Node geral passou 20/23, com dependências legadas ausentes no Monitor. As duas suítes Python encerraram com 103 antes da descoberta. A validação em movimento e a aprovação visual seguem pendentes. [Relatório, artefatos e comandos](docs/development/reports/DASHBOARD-BATCH-007-REPORT.md)
+
+## 2026-11-27 · AUDIO-BATCH-008
+
+Na branch `feature/limited-animation-audio`, o candidato local de 10 s preserva o PCM das tomadas Faber e John do 006 e inclui mixes, stems, timeline de quatro poses, cues RMS com histerese e manifesto atômico. O FFprobe confirmou 480.000 amostras por canal nos nove WAVs. Os mixes mediram −2,97 e −2,85 dBTP.
+
+Build, verificação separada e os três testes do 008 passaram. A suíte Node registrou 33 de 36 com três falhas legadas por dependências visuais ausentes no worktree de áudio. As suítes Python retornaram 103 antes da descoberta. Escuta e conferência com a arte seguem pendentes. [Relatório, comandos e evidências](docs/development/reports/AUDIO-BATCH-008-REPORT.md)
