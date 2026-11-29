@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-11-29",
+  "milestones": [
+    {
+      "id": "M01",
+      "title": "Visibilidade",
+      "status": "in_progress",
+      "tasks": [
+        "VC-009-DASH"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "M02",
+      "title": "Reuso e contratos portáveis",
+      "status": "in_progress",
+      "tasks": [
+        "VC-009-ENGINE",
+        "VC-009-SKILLS"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "M03",
+      "title": "Arte e cenas históricas",
+      "status": "planned",
+      "tasks": [
+        "VC-010-ART",
+        "VC-010-SCENE"
+      ],
+      "depends_on": [
+        "M02"
+      ]
+    },
+    {
+      "id": "M04",
+      "title": "Piloto comercial",
+      "status": "planned",
+      "tasks": [
+        "VC-011-PILOT"
+      ],
+      "depends_on": [
+        "M03"
+      ]
+    },
+    {
+      "id": "M05",
+      "title": "Automação de ponta a ponta",
+      "status": "planned",
+      "tasks": [
+        "VC-012-PIPELINE"
+      ],
+      "depends_on": [
+        "M04"
+      ]
+    },
+    {
+      "id": "M06",
+      "title": "Validação de audiência",
+      "status": "planned",
+      "tasks": [
+        "VC-013-QA"
+      ],
+      "depends_on": [
+        "M05"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "VC-009-DASH",
+      "agent": "dashboard",
+      "title": "Página Conversas e decisões e backlog",
+      "state": "planned",
+      "inputs": [
+        "docs/development/decisions.json",
+        "docs/development/roadmap.json"
+      ],
+      "outputs": [
+        "Dashboard"
+      ],
+      "acceptance": "Leitura local segura; decisões, agentes, estados, testes e caminhos visíveis; smoke real."
+    },
+    {
+      "id": "VC-009-ENGINE",
+      "agent": "backend",
+      "title": "Contrato de cenas e benchmark de motores",
+      "state": "planned",
+      "inputs": [
+        "docs/development/tool-reuse-009.md",
+        "Production/engines/limited-animation"
+      ],
+      "outputs": [
+        "Production/contracts/",
+        "docs/development/reports/DEVELOPMENT-BATCH-009-REPORT.md"
+      ],
+      "acceptance": "Schema genérico validado e prova real comparável ou bloqueio explícito; não trocar motor sem evidência."
+    },
+    {
+      "id": "VC-009-SKILLS",
+      "agent": "audio",
+      "title": "Skills genéricas e reaproveitamento de alinhamento",
+      "state": "planned",
+      "inputs": [
+        "Production/skills",
+        "docs/development/tool-reuse-009.md"
+      ],
+      "outputs": [
+        "Production/skills",
+        "docs/development/reports/AUDIO-BATCH-009-REPORT.md"
+      ],
+      "acceptance": "Revisão das nove skills e teste real de alinhamento ou bloqueio; separar adapter de requisitos."
+    },
+    {
+      "id": "VC-010-ART",
+      "agent": "unassigned",
+      "title": "Luvas, perna e expansão do narrador",
+      "state": "planned",
+      "acceptance": "Prancha corrigida e aprovada pelo usuário."
+    },
+    {
+      "id": "VC-010-SCENE",
+      "agent": "unassigned",
+      "title": "Personagens secundários e cenário",
+      "state": "planned",
+      "acceptance": "Cena histórica completa, fontes e assets reutilizáveis."
+    },
+    {
+      "id": "VC-011-PILOT",
+      "agent": "unassigned",
+      "title": "Guerra dos Emus padrão comercial",
+      "state": "planned",
+      "acceptance": "Episódio com QA e aprovação humana."
+    },
+    {
+      "id": "VC-012-PIPELINE",
+      "agent": "unassigned",
+      "title": "Tema a episódio",
+      "state": "planned",
+      "acceptance": "Pipeline executável sem adaptação manual por tema."
+    },
+    {
+      "id": "VC-013-QA",
+      "agent": "unassigned",
+      "title": "Validação e escala",
+      "state": "planned",
+      "acceptance": "Teste de audiência autorizado e evidência de qualidade."
+    }
+  ]
+}
