@@ -149,3 +149,9 @@ Os três testes do candidato passaram. A suíte Node geral passou 20/23, com dep
 ## 2026-11-27 · PILOT-BATCH-008
 
 O controlador Node está integrado aos pacotes reais de arte e áudio. O FFmpeg decodificou três candidatos locais de 10 s e 300 quadros, com continuidade da forma de boca no corte P02→P03. A suíte do controlador passou 6/6. A suíte Node completa passou 37/41, com quatro falhas legadas de caminhos de áudio. As suítes Python pararam com código 103 antes da descoberta. A revisão em playback, a confirmação visual dos punhos e a avaliação da duração das tomadas seguem pendentes. [Relatório, evidências e reprodução](docs/development/reports/DEVELOPMENT-BATCH-008-REPORT.md)
+
+## 2026-11-27 · AUDIO-BATCH-008
+
+Na branch `feature/limited-animation-audio`, o candidato local de 10 s preserva o PCM das tomadas Faber e John do 006 e inclui mixes, stems, timeline de quatro poses, cues RMS com histerese e manifesto atômico. O FFprobe confirmou 480.000 amostras por canal nos nove WAVs. Os mixes mediram −2,97 e −2,85 dBTP.
+
+Build, verificação separada e os três testes do 008 passaram. A suíte Node registrou 33 de 36 com três falhas legadas por dependências visuais ausentes no worktree de áudio. As suítes Python retornaram 103 antes da descoberta. Escuta e conferência com a arte seguem pendentes. [Relatório, comandos e evidências](docs/development/reports/AUDIO-BATCH-008-REPORT.md)
