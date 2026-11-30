@@ -1,0 +1,3 @@
+# The scene manifests hash the exact UTF-8 bytes of these assets.
+/caption.txt text eol=lf
+/title.txt text eol=lf
