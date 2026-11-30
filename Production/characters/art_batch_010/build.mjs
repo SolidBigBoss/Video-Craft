@@ -124,12 +124,12 @@ function assertMouth(base, variant, [,, width, height], id) {
   }
 }
 
-export function verifyNarrator(directory, manifest, ffmpeg, baseline) {
+export function verifyNarrator(directory, manifest, ffmpeg, baseline,
+  specifications = manifest.poses.length === initial.length ? initial : poses) {
   const root = realpathSync(directory);
   assert.equal(manifest.source_sha256, sourceHash);
   assert.deepEqual([manifest.schema_version, manifest.character, manifest.status, manifest.review, manifest.canvas],
     [1, 'narrator-v1', 'candidate', 'pending', canvas]);
-  const specifications = manifest.poses.length === initial.length ? initial : poses;
   assert.deepEqual(manifest.poses.map(pose => pose.id), specifications.map(pose => pose.id));
   assert.equal(manifest.mouth_sets.length, 1);
   const [set] = manifest.mouth_sets;
@@ -199,12 +199,14 @@ export function beginPackage(target) {
   return realpathSync(mkdtempSync(join(parent, '.proof-')));
 }
 
-function buildNarrator(directory, ffmpeg, baseline, selected) {
-  const vectors = Object.fromEntries(selected.map(pose => [pose.id, svg(stageBox, draw(pose))]));
+export function buildNarrator(directory, ffmpeg, baseline, selected, {
+  drawPose = draw, proofs = narratorProofs(), origin = 'Video Craft narrator vector artwork, cycles 008 and 010',
+} = {}) {
+  const vectors = Object.fromEntries(selected.map(pose => [pose.id, svg(stageBox, drawPose(pose))]));
   for (const pose of selected.filter(pose => pose.blink)) {
-    vectors['blink-' + pose.id] = svg(stageBox, draw(pose, 'closed', true));
+    vectors['blink-' + pose.id] = svg(stageBox, drawPose(pose, 'closed', true));
   }
-  renderVectors(directory, vectors, narratorProofs());
+  renderVectors(directory, vectors, proofs);
   for (const folder of ['poses', 'blinks', 'mouths/talk-front']) mkdirSync(join(directory, folder), { recursive: true });
   const artwork = selected.map(pose => {
     const path = `poses/${pose.id}.png`;
@@ -237,11 +239,11 @@ function buildNarrator(directory, ffmpeg, baseline, selected) {
   const manifest = {
     schema_version: 1, character: 'narrator-v1', source_sha256: sourceHash,
     status: 'candidate', review: 'pending', canvas, poses: artwork,
-    provenance: { origin: 'Video Craft narrator vector artwork, cycles 008 and 010',
+    provenance: { origin,
       license: 'Internal project artwork. External release pending rights review.' },
     mouth_sets: [{ id: 'talk-front', compatible_poses: ['P02', 'P03'], rect: mouthRect, variants }],
   };
-  const stats = verifyNarrator(directory, manifest, ffmpeg, baseline);
+  const stats = verifyNarrator(directory, manifest, ffmpeg, baseline, selected);
   writeFileSync(join(directory, 'manifest.json'), json(manifest), { flag: 'wx' });
   return stats;
 }

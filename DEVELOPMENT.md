@@ -161,3 +161,9 @@ Build, verificação separada e os três testes do 008 passaram. A suíte Node r
 A branch `feature/narrator-limited-poses` recebeu quatro desenhos integrais (P01, P02, P03, P06) e cinco variantes de boca registradas para P02/P03. A referência oficial, os nove PNGs e o manifesto local foram verificados. O piso coincide na linha 1575 e a boca fechada coincide pixel a pixel nas poses de fala. A piscada opcional, a integração em movimento e a aprovação humana seguem pendentes.
 
 Os testes 008 passaram 8/8. A suíte Node registrou 35/41 com seis falhas de dependências legadas no Monitor. As duas suítes Python retornaram 103 antes da descoberta. [Artefatos, evidências e retomada](docs/development/reports/DASHBOARD-BATCH-008-REPORT.md)
+
+## 2026-11-29 · ART-BATCH-011
+
+A branch `feature/narrator-junction-refinement-011` recebeu o candidato local com 11 poses RGBA, encaixes redesenhados nas duas botas, novo braço para P05 e sete gestos de luva. As comparações P05 e P01 usam os PNGs originais do 010. As cinco bocas preservam os bytes anteriores e as quatro piscadas preservam registro e hashes.
+
+A verificação do pacote, os testes focados 2/2 e a suíte Node isolada 75/75 passaram. As duas tentativas de descoberta Python encerraram com código 103 por ausência do interpretador 3.12. Revisão artística pendente. [Relatório, pranchas e comandos](docs/development/reports/ART-BATCH-011-REPORT.md)
