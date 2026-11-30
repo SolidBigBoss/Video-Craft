@@ -11,6 +11,7 @@ from pathlib import Path
 from threading import Thread
 
 from Production.orchestrator.agent_registry import STAGES
+from Production.quality_assurance import commercial
 from Production.quality_assurance import package as pilot_review
 from Dashboard.manifests import MEDIA_LIMIT, validate, validate_asset
 from Dashboard.activity import project_activity
@@ -130,7 +131,11 @@ def episode_status(root, parts, channel, episode):
             stages[stage] = "unknown"
         except (ValueError, TypeError, RecursionError):
             stages[stage] = "invalid"
-    return {"state": "available", "stages": stages, "stage_times": times, "modified": brief_time}
+    current_hashes = {"brief.json": brief_hash}
+    current_hashes.update({STAGES[stage][0]: checksum for stage, checksum in hashes.items()})
+    gate = commercial.evaluate(root.joinpath(*parts), episode, stages, current_hashes)
+    return {"state": "available", "stages": stages, "stage_times": times, "modified": brief_time,
+            "commercial_gate": gate}
 
 
 def event_row(line):

@@ -53,3 +53,25 @@ Os stems de entrada não fazem parte deste inventário. O SHA-256 de entrada de 
 | Áudio adicional | Preparar arquivo somente de áudio com o mix completo do segundo idioma, incluindo música, efeitos e ambiente, no mesmo corte de 42 s. Definir a voz EN-US antes de preparar essa versão |
 | Legendas e créditos | Associar SRT/VTT ao idioma e à versão aprovados. Preparar título, descrição, créditos e atribuições nos dois idiomas |
 | MLA manual | Em uma etapa futura autorizada, confirmar a disponibilidade do recurso no YouTube Studio, em **Idiomas**, e associar a faixa de dublagem separada ao idioma alternativo. O pacote atual contém MP4 de revisão e legendas externas. A exportação final de áudio isolado permanece pendente. [Ajuda oficial do YouTube](https://support.google.com/youtube/answer/13338784?hl=en) |
+# Gate comercial v1
+
+O painel avalia o gate em `GET /api/status`, junto aos estados atuais do orquestrador. O gate é de leitura e se aplica aos episódios com manifesto comercial. A etapa de preparação editorial deve estar pronta para vincular título, descrição e capa à revisão. O veredito comercial pode ser pendente, bloqueado ou aprovado por registro humano.
+
+## Arquivos relativos ao episódio
+
+| Arquivo | Conteúdo |
+|---|---|
+| `commercial-qa/manifest.json` | `schema_version` inteiro 1, `episode_id`, `revision` de até 64 caracteres ASCII alfanuméricos com ponto, hífen e sublinhado (primeiro caractere alfanumérico), `inputs` com SHA-256 de `brief.json` e de cada manifesto definido em `STAGES`, `evidence` com SHA-256 dos relatórios por domínio. |
+| `commercial-qa/evidence/{technical,factual,rights,editorial}.json` | Mesmos `schema_version`, `episode_id`, `revision` e `inputs`, mais `reviewer` e `checks`. Cada check exige `status` (`pass`, `fail` ou `pending`) e `finding` de até 1000 caracteres com evidência ou justificativa. O domínio editorial exige `scores` quando todos os checks passam. |
+| `commercial-qa/authorization.json` | Mesmo `schema_version`, `episode_id` e `revision`, mais `manifest_sha256`, `human_reviewer`, `finding` e `decision` (`approve` ou `reject`). A pessoa responsável registra a decisão após revisar os arquivos vinculados. |
+
+Os hashes são calculados sobre os bytes integrais de cada JSON. Edite os relatórios antes do manifesto e registre a autorização depois que o manifesto estiver finalizado. Arquivos de até 1 MiB devem usar UTF-8, com ou sem BOM. O painel expõe apenas vereditos, nota e códigos de impedimento. As chaves exatas dos checks estão em [commercial.py](commercial.py).
+
+## Critérios bloqueantes
+
+- Pipeline integralmente pronto com versões atuais e revisão de reprodução já registrada pelo fluxo de QA. Mudanças em manifestos ou nos assets validados invalidam a revisão associada.
+- Técnica, fatos, direitos e editorial exigem todos os checks em `pass`, com relatórios da mesma revisão. Inclua nas evidências os resultados de decodificação integral, perfil de exportação, legendas, fontes, direitos, reprodução móvel de duas versões e escuta humana, conforme o [padrão comercial](../styles/commercial-quality-gate-v1.md).
+- Rubric de 0 a 10 por dimensão. `story` 25%, `art` 25%, `editing` 20%, `sound` 15%, `clarity` 10%, `originality` 5%. A média ponderada precisa atingir 8,5 e cada dimensão precisa atingir 7.
+- A decisão humana explícita deve corresponder ao hash exato do manifesto. O registro local identifica o revisor por declaração textual e depende da custódia dos arquivos por pessoas autorizadas. O painel verifica a integridade e consistência dos registros. A interpretação de fontes, licenças, resultados técnicos e a inspeção audiovisual continuam a cargo dos revisores.
+
+O gate não executa renderização, não modifica estados de produção e não publica.
