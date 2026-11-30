@@ -52,7 +52,7 @@ const handDrawings = {
   ],
 };
 
-function arm({ start, bend, wrist, angle, mirror = false, gesture }) {
+function arm({ start, bend, wrist, angle, mirror = false, gesture }, style) {
   const radians = angle * Math.PI / 180;
   const dx = Math.cos(radians);
   const dy = Math.sin(radians);
@@ -60,12 +60,15 @@ function arm({ start, bend, wrist, angle, mirror = false, gesture }) {
   const point = (a, b) => `${a.toFixed(3)} ${b.toFixed(3)}`;
   const place = drawing => drawing.replace(/(-?\d+) (-?\d+)/g, (_, a, b) => {
     const side = mirror ? -Number(b) : Number(b);
-    return point(x + a * dx - side * dy, y + a * dy + side * dx);
+    const length = style ? Number(a) * (a > 0 ? 1.1 : 1) : Number(a);
+    const breadth = style ? side * 1.09 : side;
+    return point(x + length * dx - breadth * dy, y + length * dy + breadth * dx);
   });
-  const [outline, detail, shadow] = handDrawings[gesture].map(place);
+  const [outline, detail, shadow, glint] = (style?.[gesture] ?? handDrawings[gesture]).map(place);
   return {
     limb: line(`M${start.join(' ')} C${bend.join(' ')} ${point(x - 36 * dx, y - 36 * dy)} ${point(x + 3 * dx, y + 3 * dy)}`, 29),
-    glove: path(outline, 'url(#white)') + path(shadow, '#e2cfaf', 'none') + line(detail),
+    glove: path(outline, 'url(#white)') + path(shadow, '#e2cfaf', 'none') + line(detail)
+      + (glint ? line(glint, 2.2, '#fffef8') : ''),
   };
 }
 
@@ -109,18 +112,19 @@ export const poses = [
 ];
 
 export function face(mouth, eyes = 'eyes') {
-  return art.head + art[eyes] + mouths[mouth];
+  return art.head + (art[eyes] ?? eyes) + (mouths[mouth] ?? mouth);
 }
 
-export function drawing(pose, mouth = 'closed') {
-  const hands = pose.hands.map(arm);
+export function drawing(pose, mouth = 'closed', eyes = 'eyes', style) {
+  const hands = pose.hands.map(hand => arm(hand, style));
   return pose.legs.map(d => line(d, 31)).join('')
     + group(pose.boots[0], 0, 1, art['boot-left'])
     + group(pose.boots[1], 0, 1, art['boot-right'])
     + hands.map(({ limb }) => limb).join('')
     + group(...(pose.torso ?? [0, 0]), 1, art.torso)
     + group(...(pose.head ?? [0, 0]), 1,
-      pose.id === 'P06' ? face('round-o', 'eyes-surprise') : face(mouth))
+      face(pose.faceMouth ?? (pose.id === 'P06' ? 'round-o' : mouth),
+        eyes === 'eyes' ? (pose.faceEyes ?? (pose.id === 'P06' ? 'eyes-surprise' : eyes)) : eyes))
     + hands.map(({ glove }) => glove).join('');
 }
 

@@ -29,7 +29,14 @@ internal static class Rasterize
         return new SolidColorBrush(ColorValue(value));
     }
 
-    private static void Draw(IEnumerable<XElement> elements, DrawingContext context, IDictionary<string, Brush> gradients)
+    private static Rect Rectangle(XElement element)
+    {
+        return new Rect(PointAt(element, "x", "y"),
+            new Size(Number(element, "width"), Number(element, "height")));
+    }
+
+    private static void Draw(IEnumerable<XElement> elements, DrawingContext context,
+        IDictionary<string, Brush> gradients, IDictionary<string, Rect> clips)
     {
         foreach (XElement element in elements)
         {
@@ -38,16 +45,20 @@ internal static class Rasterize
                 case "defs":
                     break;
                 case "g":
+                    XAttribute clip = element.Attribute("clip-path");
+                    if (clip != null)
+                        context.PushClip(new RectangleGeometry(clips[clip.Value.Substring(5, clip.Value.Length - 6)]));
                     Matrix transform = Matrix.Identity;
-                    foreach (Match instruction in Regex.Matches(Attr(element, "transform"), @"(translate|scale)\(([^)]+)\)"))
+                    foreach (Match instruction in Regex.Matches((string)element.Attribute("transform") ?? "", @"(translate|scale)\(([^)]+)\)"))
                     {
                         double[] values = instruction.Groups[2].Value.Split(' ').Select(Number).ToArray();
                         if (instruction.Groups[1].Value == "translate") transform.TranslatePrepend(values[0], values[1]);
                         else transform.ScalePrepend(values[0], values[0]);
                     }
                     context.PushTransform(new MatrixTransform(transform));
-                    Draw(element.Elements(), context, gradients);
+                    Draw(element.Elements(), context, gradients, clips);
                     context.Pop();
+                    if (clip != null) context.Pop();
                     break;
                 case "path":
                     Brush stroke = Paint(Attr(element, "stroke"), gradients);
@@ -60,9 +71,7 @@ internal static class Rasterize
                     context.DrawGeometry(Paint(Attr(element, "fill"), gradients), pen, Geometry.Parse("F1 " + Attr(element, "d")));
                     break;
                 case "rect":
-                    Rect rectangle = new Rect(PointAt(element, "x", "y"),
-                        new Size(Number(element, "width"), Number(element, "height")));
-                    context.DrawRectangle(Paint(Attr(element, "fill"), gradients), null, rectangle);
+                    context.DrawRectangle(Paint(Attr(element, "fill"), gradients), null, Rectangle(element));
                     break;
                 case "text":
                     FormattedText label = new FormattedText(element.Value, Invariant, FlowDirection.LeftToRight,
@@ -88,8 +97,14 @@ internal static class Rasterize
         XElement root = XDocument.Load(input).Root;
         XNamespace svg = root.Name.Namespace;
         Dictionary<string, Brush> gradients = new Dictionary<string, Brush>();
-        foreach (XElement element in root.Element(svg + "defs").Elements())
+        Dictionary<string, Rect> clips = new Dictionary<string, Rect>();
+        foreach (XElement element in root.Elements(svg + "defs").Elements())
         {
+            if (element.Name == svg + "clipPath")
+            {
+                clips.Add(Attr(element, "id"), Rectangle(element.Elements(svg + "rect").Single()));
+                continue;
+            }
             LinearGradientBrush brush = new LinearGradientBrush
             {
                 StartPoint = PointAt(element, "x1", "y1"),
@@ -110,7 +125,7 @@ internal static class Rasterize
         using (DrawingContext context = vector.RenderOpen())
         {
             context.PushTransform(new MatrixTransform(scale, 0, 0, scale, -view[0] * scale, -view[1] * scale));
-            Draw(root.Elements(), context, gradients);
+            Draw(root.Elements(), context, gradients, clips);
             context.Pop();
         }
 
