@@ -1,167 +1,254 @@
 {
-    "schema_version":  1,
-    "as_of":  "2026-11-29",
-    "milestones":  [
-                       {
-                           "id":  "M01",
-                           "title":  "Visibilidade",
-                           "status":  "completed",
-                           "tasks":  [
-                                         "VC-009-DASH"
-                                     ],
-                           "depends_on":  [
-
-                                          ]
-                       },
-                       {
-                           "id":  "M02",
-                           "title":  "Reuso e contratos portáveis",
-                           "status":  "in_progress",
-                           "tasks":  [
-                                         "VC-009-ENGINE",
-                                         "VC-009-SKILLS"
-                                     ],
-                           "depends_on":  [
-
-                                          ]
-                       },
-                       {
-                           "id":  "M03",
-                           "title":  "Arte e cenas históricas",
-                           "status":  "planned",
-                           "tasks":  [
-                                         "VC-010-ART",
-                                         "VC-010-SCENE"
-                                     ],
-                           "depends_on":  [
-                                              "M02"
-                                          ]
-                       },
-                       {
-                           "id":  "M04",
-                           "title":  "Piloto comercial",
-                           "status":  "planned",
-                           "tasks":  [
-                                         "VC-011-PILOT"
-                                     ],
-                           "depends_on":  [
-                                              "M03"
-                                          ]
-                       },
-                       {
-                           "id":  "M05",
-                           "title":  "Automação de ponta a ponta",
-                           "status":  "planned",
-                           "tasks":  [
-                                         "VC-012-PIPELINE"
-                                     ],
-                           "depends_on":  [
-                                              "M04"
-                                          ]
-                       },
-                       {
-                           "id":  "M06",
-                           "title":  "Validação de audiência",
-                           "status":  "planned",
-                           "tasks":  [
-                                         "VC-013-QA"
-                                     ],
-                           "depends_on":  [
-                                              "M05"
-                                          ]
-                       }
-                   ],
-    "tasks":  [
-                  {
-                      "id":  "VC-009-DASH",
-                      "agent":  "dashboard",
-                      "title":  "Página Conversas e decisões e backlog",
-                      "state":  "verified",
-                      "inputs":  [
-                                     "docs/development/decisions.json",
-                                     "docs/development/roadmap.json"
-                                 ],
-                      "outputs":  [
-                                      "Dashboard",
-                                      "docs/development/reports/DASHBOARD-BATCH-009-REPORT.md",
-                                      "Production/logs/tests/coordinator-009-browser.log"
-                                  ],
-                      "acceptance":  "Leitura local segura; decisões, agentes, estados, testes e caminhos visíveis; smoke real.",
-                      "blockers":  [
-
-                                   ]
-                  },
-                  {
-                      "id":  "VC-009-ENGINE",
-                      "agent":  "backend",
-                      "title":  "Contrato de cenas e benchmark de motores",
-                      "state":  "partial",
-                      "inputs":  [
-                                     "docs/development/tool-reuse-009.md",
-                                     "Production/engines/limited-animation"
-                                 ],
-                      "outputs":  [
-                                      "Production/contracts/",
-                                      "docs/development/reports/DEVELOPMENT-BATCH-009-REPORT.md"
-                                  ],
-                      "acceptance":  "Schema genérico validado e prova real comparável ou bloqueio explícito; não trocar motor sem evidência.",
-                      "blockers":  [
-                                       "HyperFrames runtime not installed; comparative render pending",
-                                       "Legacy Python and isolated environment dependencies"
-                                   ]
-                  },
-                  {
-                      "id":  "VC-009-SKILLS",
-                      "agent":  "audio",
-                      "title":  "Skills genéricas e reaproveitamento de alinhamento",
-                      "state":  "partial",
-                      "inputs":  [
-                                     "Production/skills",
-                                     "docs/development/tool-reuse-009.md"
-                                 ],
-                      "outputs":  [
-                                      "Production/skills",
-                                      "docs/development/reports/AUDIO-BATCH-009-REPORT.md"
-                                  ],
-                      "acceptance":  "Revisão das nove skills e teste real de alinhamento ou bloqueio; separar adapter de requisitos.",
-                      "blockers":  [
-                                       "Rhubarb runtime not installed; real lip-sync comparison pending"
-                                   ]
-                  },
-                  {
-                      "id":  "VC-010-ART",
-                      "agent":  "unassigned",
-                      "title":  "Luvas, perna e expansão do narrador",
-                      "state":  "planned",
-                      "acceptance":  "Prancha corrigida e aprovada pelo usuário."
-                  },
-                  {
-                      "id":  "VC-010-SCENE",
-                      "agent":  "unassigned",
-                      "title":  "Personagens secundários e cenário",
-                      "state":  "planned",
-                      "acceptance":  "Cena histórica completa, fontes e assets reutilizáveis."
-                  },
-                  {
-                      "id":  "VC-011-PILOT",
-                      "agent":  "unassigned",
-                      "title":  "Guerra dos Emus padrão comercial",
-                      "state":  "planned",
-                      "acceptance":  "Episódio com QA e aprovação humana."
-                  },
-                  {
-                      "id":  "VC-012-PIPELINE",
-                      "agent":  "unassigned",
-                      "title":  "Tema a episódio",
-                      "state":  "planned",
-                      "acceptance":  "Pipeline executável sem adaptação manual por tema."
-                  },
-                  {
-                      "id":  "VC-013-QA",
-                      "agent":  "unassigned",
-                      "title":  "Validação e escala",
-                      "state":  "planned",
-                      "acceptance":  "Teste de audiência autorizado e evidência de qualidade."
-                  }
-              ]
+  "schema_version": 1,
+  "as_of": "2026-11-29",
+  "milestones": [
+    {
+      "id": "M01",
+      "title": "Visibilidade",
+      "status": "completed",
+      "tasks": [
+        "VC-009-DASH"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "M02",
+      "title": "Reuso e contratos portáveis",
+      "status": "in_progress",
+      "tasks": [
+        "VC-009-ENGINE",
+        "VC-009-SKILLS",
+        "VC-010-AUDIO",
+        "VC-010-PIPE"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "M03",
+      "title": "Arte e cenas históricas",
+      "status": "in_progress",
+      "tasks": [
+        "VC-010-ART",
+        "VC-010-SCENE",
+        "VC-010-QA",
+        "VC-011-ART"
+      ],
+      "depends_on": [
+        "M02"
+      ]
+    },
+    {
+      "id": "M04",
+      "title": "Piloto comercial",
+      "status": "planned",
+      "tasks": [
+        "VC-011-PILOT"
+      ],
+      "depends_on": [
+        "M03"
+      ]
+    },
+    {
+      "id": "M05",
+      "title": "Automação de ponta a ponta",
+      "status": "planned",
+      "tasks": [
+        "VC-012-PIPELINE"
+      ],
+      "depends_on": [
+        "M04"
+      ]
+    },
+    {
+      "id": "M06",
+      "title": "Validação de audiência",
+      "status": "planned",
+      "tasks": [
+        "VC-013-QA"
+      ],
+      "depends_on": [
+        "M05"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "VC-009-DASH",
+      "agent": "dashboard",
+      "title": "Página Conversas e decisões e backlog",
+      "state": "verified",
+      "inputs": [
+        "docs/development/decisions.json",
+        "docs/development/roadmap.json"
+      ],
+      "outputs": [
+        "Dashboard",
+        "docs/development/reports/DASHBOARD-BATCH-009-REPORT.md",
+        "Production/logs/tests/coordinator-009-browser.log"
+      ],
+      "acceptance": "Leitura local segura; decisões, agentes, estados, testes e caminhos visíveis; smoke real.",
+      "blockers": []
+    },
+    {
+      "id": "VC-009-ENGINE",
+      "agent": "backend",
+      "title": "Contrato de cenas e benchmark de motores",
+      "state": "partial",
+      "inputs": [
+        "docs/development/tool-reuse-009.md",
+        "Production/engines/limited-animation"
+      ],
+      "outputs": [
+        "Production/contracts/",
+        "docs/development/reports/DEVELOPMENT-BATCH-009-REPORT.md"
+      ],
+      "acceptance": "Schema genérico validado e prova real comparável ou bloqueio explícito; não trocar motor sem evidência.",
+      "blockers": [
+        "HyperFrames runtime not installed; comparative render pending",
+        "Legacy Python and isolated environment dependencies"
+      ]
+    },
+    {
+      "id": "VC-009-SKILLS",
+      "agent": "audio",
+      "title": "Skills genéricas e reaproveitamento de alinhamento",
+      "state": "partial",
+      "inputs": [
+        "Production/skills",
+        "docs/development/tool-reuse-009.md"
+      ],
+      "outputs": [
+        "Production/skills",
+        "docs/development/reports/AUDIO-BATCH-009-REPORT.md"
+      ],
+      "acceptance": "Revisão das nove skills e teste real de alinhamento ou bloqueio; separar adapter de requisitos.",
+      "blockers": [
+        "Rhubarb runtime not installed; real lip-sync comparison pending"
+      ]
+    },
+    {
+      "id": "VC-010-ART",
+      "agent": "art",
+      "title": "Refino do narrador e assets históricos",
+      "state": "needs-repair",
+      "acceptance": "Luvas maiores e arredondadas, perna alinhada, pranchas para revisão; assets originais.",
+      "inputs": [
+        "docs/development/tasks/ART-BATCH-010.md"
+      ],
+      "outputs": [
+        "Production/characters",
+        "docs/development/reports/ART-BATCH-010-REPORT.md"
+      ],
+      "blockers": [
+        "Revisão artística do usuário: encaixe perna/bota, braço P05, estilo de luvas."
+      ]
+    },
+    {
+      "id": "VC-010-SCENE",
+      "agent": "render",
+      "title": "Benchmark real de engine e composição",
+      "state": "partial",
+      "acceptance": "Validar HyperFrames local com mesma fixture, inspeção audiovisual e evidência ou bloqueio explícito.",
+      "inputs": [
+        "docs/development/tasks/RENDER-BATCH-010.md"
+      ],
+      "outputs": [
+        "Production/engines/adapters",
+        "docs/development/reports/RENDER-BATCH-010-REPORT.md"
+      ],
+      "blockers": [
+        "Processo concluído; revisão, integração e testes do coordenador pendentes."
+      ]
+    },
+    {
+      "id": "VC-011-PILOT",
+      "agent": "unassigned",
+      "title": "Guerra dos Emus padrão comercial",
+      "state": "planned",
+      "acceptance": "Episódio com QA e aprovação humana."
+    },
+    {
+      "id": "VC-012-PIPELINE",
+      "agent": "unassigned",
+      "title": "Tema a episódio",
+      "state": "planned",
+      "acceptance": "Pipeline executável sem adaptação manual por tema."
+    },
+    {
+      "id": "VC-013-QA",
+      "agent": "unassigned",
+      "title": "Validação e escala",
+      "state": "planned",
+      "acceptance": "Teste de audiência autorizado e evidência de qualidade."
+    },
+    {
+      "id": "VC-010-PIPE",
+      "agent": "backend",
+      "title": "Ponte de storyboard para cenas executáveis",
+      "state": "partial",
+      "acceptance": "Converter planos editoriais em timeline v1 validada, sem motor obrigatório.",
+      "inputs": [
+        "docs/development/tasks/ENGINE-BATCH-010.md"
+      ],
+      "outputs": [
+        "Production/orchestrator",
+        "docs/development/reports/ENGINE-BATCH-010-REPORT.md"
+      ],
+      "blockers": [
+        "Processo concluído; revisão, integração e testes do coordenador pendentes."
+      ]
+    },
+    {
+      "id": "VC-010-AUDIO",
+      "agent": "audio",
+      "title": "Validação do Rhubarb com voz real",
+      "state": "partial",
+      "acceptance": "Comparar cues reais PT-BR e EN-US, validar tempos, limites e licenças.",
+      "inputs": [
+        "docs/development/tasks/AUDIO-BATCH-010.md"
+      ],
+      "outputs": [
+        "Production/localization",
+        "docs/development/reports/AUDIO-BATCH-010-REPORT.md"
+      ],
+      "blockers": [
+        "Processo concluído; revisão, integração e testes do coordenador pendentes."
+      ]
+    },
+    {
+      "id": "VC-010-QA",
+      "agent": "dashboard",
+      "title": "Gates comerciais e painel de cinco agentes",
+      "state": "partial",
+      "acceptance": "Testar bloqueios factuais, técnicos, direitos e aprovação humana; exibir os cinco agentes.",
+      "inputs": [
+        "docs/development/tasks/DASHBOARD-BATCH-010.md"
+      ],
+      "outputs": [
+        "Production/quality_assurance",
+        "docs/development/reports/DASHBOARD-BATCH-010-REPORT.md"
+      ],
+      "blockers": [
+        "Processo concluído; revisão, integração e testes do coordenador pendentes."
+      ]
+    },
+    {
+      "id": "VC-011-ART",
+      "agent": "art",
+      "title": "Redesenho das luvas e correção de junções do narrador",
+      "state": "in_progress",
+      "depends_on": [
+        "VC-010-ART"
+      ],
+      "inputs": [
+        "docs/development/tasks/ART-BATCH-011.md"
+      ],
+      "outputs": [
+        "Production/characters",
+        "docs/development/reports/ART-BATCH-011-REPORT.md"
+      ],
+      "acceptance": "Revisar 11 poses; luvas clássicas arredondadas, continuidade do braço P05 e alinhamento visual de ambos os pés; pranchas comparativas e aprovação humana.",
+      "blockers": []
+    }
+  ]
 }

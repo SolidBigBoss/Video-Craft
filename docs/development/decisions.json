@@ -1,93 +1,124 @@
 {
-    "schema_version":  1,
-    "entries":  [
-                    {
-                        "id":  "DEC-001",
-                        "date":  "2026-11-27",
-                        "source":  "feedback do usuário",
-                        "request":  "Reduzir movimento contínuo; usar poses completas e poucas formas de boca.",
-                        "decision":  "Limited Animation como estratégia de um perfil de personagem, não requisito do núcleo.",
-                        "rationale":  "Evitar deformação e reduzir custo mantendo expressividade.",
-                        "status":  "demonstrated",
-                        "evidence":  [
-                                         "outputs/pilot-batch-008/local-integration-002"
-                                     ],
-                        "alternatives":  [
-                                             "rig contínuo",
-                                             "recortes de prancha"
-                                         ],
-                        "next":  "Revisar luvas e perna; expandir poses após avaliação."
-                    },
-                    {
-                        "id":  "DEC-002",
-                        "date":  "2026-11-28",
-                        "source":  "feedback do usuário",
-                        "request":  "Luvas maiores e arredondadas; corrigir perna direita.",
-                        "decision":  "Refinar assets do perfil Rubber Hose sem alterar o controlador genérico.",
-                        "rationale":  "Preservar silhueta e continuidade das junções.",
-                        "status":  "planned",
-                        "evidence":  [
-
-                                     ],
-                        "alternatives":  [
-
-                                         ],
-                        "next":  "Corrigir e validar prancha."
-                    },
-                    {
-                        "id":  "DEC-003",
-                        "date":  "2026-11-28",
-                        "source":  "objetivo comercial",
-                        "request":  "Garantir padrão competitivo e pesquisar requisitos das plataformas.",
-                        "decision":  "Gates editoriais e técnicos antes da publicação; perfis compacto e estendido.",
-                        "rationale":  "Sucesso de encode não demonstra qualidade comercial nem elegibilidade.",
-                        "status":  "documented",
-                        "evidence":  [
-                                         "Production/styles/commercial-quality-gate-v1.md"
-                                     ],
-                        "alternatives":  [
-                                             "produção em massa sem gate"
-                                         ],
-                        "next":  "Implementar gates, piloto e análise de audiência."
-                    },
-                    {
-                        "id":  "DEC-004",
-                        "date":  "2026-11-29",
-                        "source":  "feedback do usuário",
-                        "request":  "Transparência das trocas, decisões e trabalho dos agentes.",
-                        "decision":  "Criar página Conversas e decisões, backlog, mapa de arquitetura e estados verificáveis no Agent Deck.",
-                        "rationale":  "Permitir acompanhar requisitos, razões, dependências, testes e entregas.",
-                        "status":  "verified",
-                        "evidence":  [
-                                         "Dashboard/planning.py",
-                                         "Dashboard/static/index.html",
-                                         "Production/logs/tests/coordinator-009-browser.log"
-                                     ],
-                        "alternatives":  [
-                                             "apenas logs de execução"
-                                         ],
-                        "next":  "Manter o diario e backlog atualizados a cada ciclo; sincronizacao manual nesta versao."
-                    },
-                    {
-                        "id":  "DEC-005",
-                        "date":  "2026-11-29",
-                        "source":  "feedback do usuário",
-                        "request":  "Reaproveitar ferramentas e skills; manter escritas genéricas.",
-                        "decision":  "Reuse before build; contratos de storyboard e adapters independentes de estilo/engine; benchmark antes de selecionar motor.",
-                        "rationale":  "Evitar lock-in e reimplementação de renderização e lip-sync.",
-                        "status":  "partial",
-                        "evidence":  [
-                                         "Production/contracts/scene-timeline-v1.schema.json",
-                                         "Production/engines/adapters/hyperframes.mjs",
-                                         "Production/skills/profiles.md",
-                                         "docs/development/reports/DEVELOPMENT-BATCH-009-REPORT.md",
-                                         "docs/development/reports/AUDIO-BATCH-009-REPORT.md"
-                                     ],
-                        "alternatives":  [
-                                             "engine próprio como única opção",
-                                             "migração imediata sem benchmark"
-                                         ],
-                        "next":  "Testar runtimes locais auditados; nenhum motor externo aprovado ainda."
-                    }
-                ]
+  "schema_version": 1,
+  "entries": [
+    {
+      "id": "DEC-001",
+      "date": "2026-11-27",
+      "source": "feedback do usuário",
+      "request": "Reduzir movimento contínuo; usar poses completas e poucas formas de boca.",
+      "decision": "Limited Animation como estratégia de um perfil de personagem, não requisito do núcleo.",
+      "rationale": "Evitar deformação e reduzir custo mantendo expressividade.",
+      "status": "demonstrated",
+      "evidence": [
+        "outputs/pilot-batch-008/local-integration-002"
+      ],
+      "alternatives": [
+        "rig contínuo",
+        "recortes de prancha"
+      ],
+      "next": "Revisar luvas e perna; expandir poses após avaliação."
+    },
+    {
+      "id": "DEC-002",
+      "date": "2026-11-28",
+      "source": "feedback do usuário",
+      "request": "Luvas maiores e arredondadas; corrigir perna direita.",
+      "decision": "Refinar assets do perfil Rubber Hose sem alterar o controlador genérico.",
+      "rationale": "Preservar silhueta e continuidade das junções.",
+      "status": "planned",
+      "evidence": [],
+      "alternatives": [],
+      "next": "Corrigir e validar prancha."
+    },
+    {
+      "id": "DEC-003",
+      "date": "2026-11-28",
+      "source": "objetivo comercial",
+      "request": "Garantir padrão competitivo e pesquisar requisitos das plataformas.",
+      "decision": "Gates editoriais e técnicos antes da publicação; perfis compacto e estendido.",
+      "rationale": "Sucesso de encode não demonstra qualidade comercial nem elegibilidade.",
+      "status": "documented",
+      "evidence": [
+        "Production/styles/commercial-quality-gate-v1.md"
+      ],
+      "alternatives": [
+        "produção em massa sem gate"
+      ],
+      "next": "Implementar gates, piloto e análise de audiência."
+    },
+    {
+      "id": "DEC-004",
+      "date": "2026-11-29",
+      "source": "feedback do usuário",
+      "request": "Transparência das trocas, decisões e trabalho dos agentes.",
+      "decision": "Criar página Conversas e decisões, backlog, mapa de arquitetura e estados verificáveis no Agent Deck.",
+      "rationale": "Permitir acompanhar requisitos, razões, dependências, testes e entregas.",
+      "status": "verified",
+      "evidence": [
+        "Dashboard/planning.py",
+        "Dashboard/static/index.html",
+        "Production/logs/tests/coordinator-009-browser.log"
+      ],
+      "alternatives": [
+        "apenas logs de execução"
+      ],
+      "next": "Manter o diario e backlog atualizados a cada ciclo; sincronizacao manual nesta versao."
+    },
+    {
+      "id": "DEC-005",
+      "date": "2026-11-29",
+      "source": "feedback do usuário",
+      "request": "Reaproveitar ferramentas e skills; manter escritas genéricas.",
+      "decision": "Reuse before build; contratos de storyboard e adapters independentes de estilo/engine; benchmark antes de selecionar motor.",
+      "rationale": "Evitar lock-in e reimplementação de renderização e lip-sync.",
+      "status": "partial",
+      "evidence": [
+        "Production/contracts/scene-timeline-v1.schema.json",
+        "Production/engines/adapters/hyperframes.mjs",
+        "Production/skills/profiles.md",
+        "docs/development/reports/DEVELOPMENT-BATCH-009-REPORT.md",
+        "docs/development/reports/AUDIO-BATCH-009-REPORT.md"
+      ],
+      "alternatives": [
+        "engine próprio como única opção",
+        "migração imediata sem benchmark"
+      ],
+      "next": "Testar runtimes locais auditados; nenhum motor externo aprovado ainda."
+    },
+    {
+      "id": "DEC-006",
+      "date": "2026-11-29",
+      "source": "Solicitação do usuário",
+      "request": "Centralizar pastas em Video Craft Studio e aumentar paralelismo.",
+      "decision": "Migrar worktrees e expandir para cinco papéis com branches isoladas.",
+      "rationale": "Reduzir desorganização e permitir tarefas independentes sem conflito.",
+      "status": "verified",
+      "alternatives": [
+        "Três agentes",
+        "Diretórios espalhados"
+      ],
+      "evidence": [
+        "Production/orchestrator/development_roles.py",
+        "Dashboard/tests/test_development_launch.py"
+      ],
+      "next": "Validar primeiro lote de cinco processos; monitorar recursos e integrar somente após testes."
+    },
+    {
+      "id": "DEC-007",
+      "date": "2026-11-29",
+      "source": "Revisão artística do usuário",
+      "request": "Perna direita segue desalinhada; braço da pose pensativa parece desaparecer antes da luva; mãos devem se aproximar mais dos cartoons clássicos.",
+      "decision": "Revisar junções, oclusão e silhueta em todas as 11 poses; redesenhar família de luvas vintage original; entregar antes/depois P05 e detalhes dos pés.",
+      "rationale": "A validação geométrica não substitui a leitura visual do gesto e da anatomia.",
+      "status": "in_progress",
+      "alternatives": [
+        "Ajustar apenas o tamanho das luvas",
+        "Aceitar a pose pelo teste geométrico"
+      ],
+      "evidence": [
+        "docs/development/tasks/ART-BATCH-011.md"
+      ],
+      "next": "Inspecionar pranchas 011, solicitar aprovação artística, preservar 010."
+    }
+  ]
 }

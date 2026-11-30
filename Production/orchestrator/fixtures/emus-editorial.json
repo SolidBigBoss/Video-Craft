@@ -1,0 +1,202 @@
+{
+  "schema_version": "editorial-1",
+  "project": "video-craft",
+  "episode": "guerra-dos-emus",
+  "version": "1.0.0",
+  "status": "draft",
+  "dimensions": {
+    "width": 1080,
+    "height": 1920
+  },
+  "fps": {
+    "numerator": 30,
+    "denominator": 1
+  },
+  "locale": "pt-BR",
+  "style_profile": {
+    "id": "neutral-placeholder",
+    "version": "1.0.0"
+  },
+  "engine_profile": {
+    "id": "static-composition",
+    "version": "1.0.0"
+  },
+  "requires": [],
+  "timing_audio": "narration",
+  "placeholder_assets": [
+    "wheat-field",
+    "emu",
+    "damaged-wheat",
+    "narration"
+  ],
+  "assets": [
+    {
+      "id": "wheat-field",
+      "type": "image",
+      "format": "png",
+      "path": "assets/paper.png",
+      "origin": "Video Craft benchmark 009 — placeholder técnico",
+      "license": "CC0-1.0",
+      "sha256": "eb30fe6eb3d96b34d2d339eaf1ab868c24c1e746bda2595f5b5ea8709c3624ac"
+    },
+    {
+      "id": "emu",
+      "type": "image",
+      "format": "png",
+      "path": "assets/ink.png",
+      "origin": "Video Craft benchmark 009 — placeholder técnico",
+      "license": "CC0-1.0",
+      "sha256": "6c0e6947f8deebfae12d6a4ec2f81cefeaaa3c6365dedb8c572e42a80a2b4276"
+    },
+    {
+      "id": "damaged-wheat",
+      "type": "image",
+      "format": "png",
+      "path": "assets/signal.png",
+      "origin": "Video Craft benchmark 009 — placeholder técnico",
+      "license": "CC0-1.0",
+      "sha256": "464e94dd95e5b440b4aab4cf1205fd5404bd06af2ec2e453a17a052456963158"
+    },
+    {
+      "id": "narration",
+      "type": "audio",
+      "format": "wav",
+      "path": "assets/timing-placeholder.wav",
+      "origin": "Video Craft — silêncio PCM original, placeholder técnico",
+      "license": "CC0-1.0",
+      "sha256": "22b84b9585910a2297f3e9608f34aee4ef8143c83c5e12f6704359bfe165d9ec"
+    },
+    {
+      "id": "wheatbelt-caption",
+      "type": "text",
+      "format": "txt",
+      "path": "assets/wheatbelt.txt",
+      "origin": "Redação original baseada em Production/engines/huashu/emu-pilot-003.md (wheat e control)",
+      "license": "CC0-1.0",
+      "sha256": "6fdf244afede7315121161324d48ee72287e2fe6437a01a783fe1361800e0ddd"
+    }
+  ],
+  "actions": [],
+  "scenes": [
+    {
+      "id": "wheatbelt",
+      "shots": [
+        {
+          "id": "emu-no-trigal",
+          "end_sample": 28000,
+          "camera": {
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "zoom": 1
+          },
+          "layers": [
+            {
+              "id": "campo",
+              "asset": "wheat-field",
+              "z": 0,
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "size": {
+                "width": 1080,
+                "height": 1920
+              },
+              "anchor": {
+                "x": 0,
+                "y": 0
+              },
+              "scale": 1,
+              "rotation": 0,
+              "opacity": 1
+            },
+            {
+              "id": "ave",
+              "asset": "emu",
+              "z": 1,
+              "position": {
+                "x": 420,
+                "y": 790
+              },
+              "size": {
+                "width": 360,
+                "height": 240
+              },
+              "anchor": {
+                "x": 0,
+                "y": 0
+              },
+              "scale": 1,
+              "rotation": 0,
+              "opacity": 1
+            }
+          ],
+          "actions": []
+        },
+        {
+          "id": "detalhe-do-trigo",
+          "camera": {
+            "position": {
+              "x": 40,
+              "y": 60
+            },
+            "zoom": 1.1
+          },
+          "layers": [
+            {
+              "id": "campo",
+              "asset": "wheat-field",
+              "z": 0,
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "size": {
+                "width": 1080,
+                "height": 1920
+              },
+              "anchor": {
+                "x": 0,
+                "y": 0
+              },
+              "scale": 1,
+              "rotation": 0,
+              "opacity": 1
+            },
+            {
+              "id": "trigo",
+              "asset": "damaged-wheat",
+              "z": 1,
+              "position": {
+                "x": 340,
+                "y": 700
+              },
+              "size": {
+                "width": 390,
+                "height": 300
+              },
+              "anchor": {
+                "x": 0,
+                "y": 0
+              },
+              "scale": 1,
+              "rotation": 0,
+              "opacity": 1
+            }
+          ],
+          "actions": []
+        }
+      ]
+    }
+  ],
+  "audio": [],
+  "captions": [
+    {
+      "asset": "wheatbelt-caption",
+      "start_sample": 4000,
+      "end_sample": 52000
+    }
+  ]
+}
