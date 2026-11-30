@@ -107,6 +107,20 @@ function agentExecutionStatus(entry) {
     detail:run ? states[process] ?? "Sem evidência de execução." : "Nenhuma execução válida registrada."};
 }
 
+function agentCardName(agent, batch, entry) {
+  return agent === "dashboard" && batch === "003" && entry.run?.task_id === "VC-003"
+    ? "Arte e rigging" : agentLabel(agent);
+}
+
+function executionCounts(agents) {
+  const counts = {active: 0, finished: 0, unknown: 0};
+  for (const entry of Object.values(agents)) {
+    const {kind} = agentExecutionStatus(entry);
+    counts[kind === "running" ? "active" : kind === "unknown" ? "unknown" : "finished"]++;
+  }
+  return counts;
+}
+
 function agentHeading(tag, name, entry) {
   const status = agentExecutionStatus(entry);
   const title = element(tag, undefined, "agent-title");
@@ -131,8 +145,8 @@ function renderDevelopment(data, blockers, roadmap) {
     problems.has(registry.state) ? "warning" : "muted"));
   if (problems.has(registry.state)) blockers.push("Registro de execuções · " + states[registry.state]);
   const batchCards = ({number, agents}, heading) => Object.entries(agents).map(([agent, entry]) => {
-    const [defaultName, task002, task003] = agentInfo[agent] ?? [agent, "", ""];
-    const name = agent === "dashboard" && entry.run?.task_id === "VC-003" ? "Arte e rigging" : defaultName;
+    const [, task002, task003] = agentInfo[agent] ?? [];
+    const name = agentCardName(agent, number, entry);
     const {run, process, log} = entry;
     const task = entry.roadmap_task ?? {"002": task002, "003": task003}[number] ?? "Descrição da tarefa indisponível";
     const editorial = tasks.get(task);
@@ -187,7 +201,10 @@ function renderDevelopment(data, blockers, roadmap) {
   if (signature !== agentSignature) {
     agentSignature = signature;
     const focusedAgent = document.activeElement?.closest("#agents [data-agent]")?.dataset.agent;
-    replace("current-batch", element("h3", current ? "Lote atual · " + current : "Lote atual indisponível"));
+    const counts = executionCounts(batches[0]?.agents ?? {});
+    replace("current-batch", element("h3", current ? "Lote atual · " + current : "Lote atual indisponível"),
+      ...(current ? [element("p", "Ativos observados: " + counts.active + " · Finalizados: " + counts.finished
+        + " · Sem confirmação: " + counts.unknown)] : []));
     replace("agents", ...(batches.length ? batchCards(batches[0], "h4") : []));
     const history = batches.slice(1).map(batch => {
       const section = element("section");
@@ -205,6 +222,66 @@ function renderDevelopment(data, blockers, roadmap) {
     ["Identidade", states[data.process.state]],
     ...(data.process.started ? [["Início", time(data.process.started)]] : []),
   ]));
+}
+
+const gateDomains = {
+  technical: "Técnica", factual: "Fatos", rights: "Direitos e políticas",
+  editorial: "Editorial", authorization: "Autorização humana",
+};
+const gateStates = {
+  approved: "Aprovação humana registrada", blocked: "Bloqueado", pending: "Pendente",
+  pass: "Conferido", fail: "Reprovado", invalid: "Evidência inválida",
+};
+const gateBlockers = {
+  "manifest-missing": "Manifesto comercial ausente.",
+  "manifest-invalid": "Manifesto comercial inválido.",
+  "pipeline-not-ready": "Há etapas de produção sem entrega pronta e atual.",
+  "pipeline-revision-mismatch": "O manifesto comercial pertence a outra revisão da produção.",
+  "editorial-rubric": "A nota ponderada ou uma dimensão ficou abaixo do mínimo.",
+  "authorization-pending": "Aguardando autorização humana para esta revisão.",
+  "authorization-rejected": "O revisor humano rejeitou esta revisão.",
+  "authorization-invalid": "A autorização humana é inválida ou pertence a outra revisão.",
+};
+const gateChecks = {
+  full_decode: "decodificação integral", export_profile: "perfil de exportação",
+  audio_and_silence: "áudio e silêncio", assets_and_bounds: "assets e limites de quadro",
+  captions_and_timing: "legendas e sincronização", critical_tests: "testes críticos",
+  source_per_claim: "fontes por afirmação", source_per_beat: "fontes por trecho narrativo",
+  certainty_and_reconstructions: "nível de certeza e reconstituições",
+  asset_and_voice_inventory: "inventário de assets e vozes",
+  commercial_licenses_and_attribution: "licenças comerciais e atribuição",
+  audience_and_platform_disclosures: "público e declarações exigidas pelas plataformas",
+  hook_and_payoff: "abertura e desfecho", locale_adaptation: "adaptação por idioma",
+  storyboard_and_safe_zones: "storyboard e áreas seguras",
+  independent_mobile_playback: "revisão independente em celular",
+  two_complete_versions: "duas versões completas", human_listening: "escuta humana",
+};
+
+function renderCommercialGate(gate, blockers) {
+  const card = element("section");
+  const messages = gate.blockers.map(code => {
+    if (Object.hasOwn(gateBlockers, code)) return gateBlockers[code];
+    const [domain, ...reason] = code.split("-");
+    const label = Object.hasOwn(gateDomains, domain) ? gateDomains[domain] : "Evidência";
+    const key = reason.join("-");
+    const issue = {
+      "hash-mismatch": "hash divergente", "evidence-missing": "arquivo ausente",
+      "evidence-invalid": "arquivo inválido",
+    }[key] ?? "verificação pendente ou reprovada"
+      + (Object.hasOwn(gateChecks, key) ? " (" + gateChecks[key] + ")" : "");
+    return label + " · " + issue;
+  });
+  card.append(element("h3", "Gate comercial v" + gate.schema_version),
+    element("p", gateStates[gate.state]),
+    pairs(Object.entries(gateDomains).map(([key, title]) => [title, gateStates[gate.domains[key]]])));
+  if (gate.score !== null) {
+    card.append(element("p", "Nota editorial ponderada · " + gate.score.toLocaleString("pt-BR", {
+      maximumFractionDigits: 4,
+    }) + " / 10"));
+  }
+  if (messages.length) card.append(bullets(messages));
+  blockers.push(...messages.map(message => "Gate comercial · " + message));
+  return card;
 }
 
 function renderEpisode(data, blockers) {
@@ -245,6 +322,7 @@ function renderEpisode(data, blockers) {
   }
   summary.push(element("p", episode.qa === "ready" ? "QA · revisão de reprodução registrada"
     : "QA pendente · revisão de reprodução sem confirmação"));
+  if (episode.commercial_gate) summary.push(renderCommercialGate(episode.commercial_gate, blockers));
   if (stages.length) summary.push(element("p", ready + " de " + stages.length + " etapas com entrega pronta verificada."));
   else blockers.push("Briefing do episódio · " + states[episode.state]);
   if (waiting) blockers.push(waiting + " de " + stages.length + " etapas aguardam dependências prontas.");

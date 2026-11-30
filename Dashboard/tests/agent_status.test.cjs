@@ -88,3 +88,37 @@ test("new agents have labels", () => {
   assert.equal(sandbox.agentLabel("art"), "Arte e assets");
   assert.equal(sandbox.agentLabel("render"), "Composição e renderização");
 });
+
+test("batch 010 cards and counts distinguish the five agents and their outcomes", () => {
+  const agents = {
+    backend: {run, process: "observed", roadmap_task: "VC-010-SCENE"},
+    audio: {run, process: "finished", log: {exit_code: 1}, roadmap_task: "VC-010-AUDIO"},
+    dashboard: {run: {...run, task_id: "VC-003"}, process: "finished", log: {exit_code: 0},
+      roadmap_task: "VC-010-QA"},
+    art: {run, process: "unknown", roadmap_task: "VC-010-ART"},
+    render: {run, process: "observed", roadmap_task: "VC-010-RENDER"},
+  };
+  assert.equal(sandbox.agentCardName("dashboard", "010", agents.dashboard), "Painel");
+  assert.equal(sandbox.agentCardName("dashboard", "003", agents.dashboard), "Arte e rigging");
+  assert.equal(JSON.stringify(sandbox.executionCounts(agents)),
+    JSON.stringify({active: 2, finished: 2, unknown: 1}));
+  const tasks = sandbox.executionRows({batches: [{number: "010", agents}]});
+  assert.equal(JSON.stringify(tasks.map(row => [row.agent, row.id])),
+    JSON.stringify(Object.entries(agents).map(([agent, entry]) => [agent, entry.roadmap_task])));
+});
+
+test("commercial gate renders high score and pending authorization separately", () => {
+  const makeNode = tag => ({
+    tag, children: [], append(...children) { this.children.push(...children); },
+    set innerHTML(_) { throw new Error("Gate results must never enter an HTML sink"); },
+  });
+  sandbox.document = {createElement: makeNode};
+  const blockers = [];
+  const card = sandbox.renderCommercialGate({schema_version: 1, state: "blocked", score: 9.5,
+    domains: {technical: "pass", factual: "pass", rights: "pass", editorial: "pass", authorization: "pending"},
+    blockers: ["authorization-pending"]}, blockers);
+  const walk = node => [node.textContent, ...node.children.flatMap(walk)];
+  assert.ok(walk(card).includes("Bloqueado"));
+  assert.ok(walk(card).includes("Nota editorial ponderada · 9,5 / 10"));
+  assert.match(blockers[0], /Aguardando autorização humana/);
+});

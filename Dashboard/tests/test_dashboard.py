@@ -18,6 +18,8 @@ from unittest.mock import patch
 from Dashboard.__main__ import DashboardServer, parse_args
 from Dashboard.status import (MANIFEST_LIMIT, STAGES, development_status, git_status, parse_git,
                               process_status, recent, roadmap_status, sample_status, snapshot)
+from Production.orchestrator.development_roles import ROLES, REPORT_PREFIXES
+from Production.quality_assurance import commercial
 
 FIXTURE_PARENT = Path(__file__).resolve().parents[1]
 
@@ -143,6 +145,32 @@ class SourceTests(unittest.TestCase):
         self.manifest(qa, hashes, **review, reviewed_sha256=media["rendering-engine"][0]["sha256"])
         self.assertEqual(stages()[qa], "ready")
         self.assertEqual(snapshot(self.config)["episode"]["qa"], "ready")
+        self.assertEqual(snapshot(self.config)["episode"]["commercial_gate"]["blockers"], ["manifest-missing"])
+        self.manifest("publishing", hashes, deliverable={
+            "title": "Título", "description": "Descrição", "thumbnail_brief": "Capa",
+        })
+        (self.episode / commercial.DIRECTORY / "evidence").mkdir(parents=True)
+        identity = {"episode_id": "episode", "revision": "fixture-1", "schema_version": 1}
+        evidence = {}
+        for domain, checks in commercial.CHECKS.items():
+            proof = identity | {"reviewer": "Fixture", "inputs": hashes, "checks": {
+                check: {"status": "pass", "finding": "secret-finding"} for check in checks
+            }}
+            if domain == "editorial":
+                proof["scores"] = dict.fromkeys(commercial.WEIGHTS, 9)
+            evidence[domain] = self.write_json(commercial.FILES[domain], proof)
+        gate_hash = self.write_json("commercial-qa/manifest.json", identity | {"inputs": hashes, "evidence": evidence})
+        self.write_json("commercial-qa/authorization.json", identity | {
+            "human_reviewer": "Fixture", "decision": "approve", "finding": "secret-approval",
+            "manifest_sha256": gate_hash,
+        })
+        gate = snapshot(self.config)["episode"]["commercial_gate"]
+        self.assertEqual(gate["state"], "approved")
+        self.assertNotIn("secret", json.dumps(gate))
+        (assets / "test.mp4").write_bytes(b"changed render fixture")
+        gate = snapshot(self.config)["episode"]["commercial_gate"]
+        self.assertEqual(gate["blockers"], ["pipeline-not-ready"])
+        (assets / "test.mp4").write_bytes(b"render fixture")
         narration = media["audio-engine"][0]
         for fields in ({"path": "assets/../brief.json"}, {"duration_seconds": 1}, {"sha256": "a" * 64}):
             self.manifest("audio-engine", hashes, assets=[narration | fields])
@@ -156,6 +184,37 @@ class SourceTests(unittest.TestCase):
         wav.unlink()
         self.assertEqual(stages()["audio-engine"], "invalid")
         self.assertEqual(stages()[qa], "waiting")
+
+    def test_batch_010_correlates_five_roles_with_tasks_logs_and_reports(self):
+        registry = self.production / "logs/development/development-runs.jsonl"
+        registry.parent.mkdir(parents=True)
+        reports = self.root / "docs/development/reports"
+        reports.mkdir(parents=True)
+        start = datetime.now(timezone.utc).isoformat()
+        rows = []
+        for index, (agent, prefix) in enumerate(ROLES.items(), 1):
+            log_name = f"{prefix}-010.log"
+            rows.append({"agent": agent, "batch": "010", "branch": f"feature/{agent}",
+                         "pid": index, "started_at": start, "log_name": log_name,
+                         "task_id": f"VC-010-{agent.upper()}"})
+            log_directory = registry.parent / agent
+            log_directory.mkdir()
+            (log_directory / log_name).write_text("CODEX_EXIT=0\n" if index == 1 else "INFO progresso\n",
+                                                  encoding="utf-8")
+            (reports / f"{REPORT_PREFIXES[agent]}-BATCH-010-REPORT.md").write_text("# Evidência\n",
+                                                                               encoding="utf-8")
+        registry.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+        with patch("Dashboard.status.inspect_process", return_value={"state": "running", "started": start}):
+            data = development_status(self.root, 60)
+        self.assertEqual(data["registry"]["invalid_records"], 0)
+        self.assertEqual(data["current_batch"], "010")
+        agents = data["batches"][0]["agents"]
+        self.assertEqual(set(agents), set(ROLES))
+        for row in rows:
+            agent = row["agent"]
+            self.assertEqual(agents[agent]["roadmap_task"], row["task_id"])
+            self.assertEqual(agents[agent]["report"]["name"], f"{REPORT_PREFIXES[agent]}-BATCH-010-REPORT.md")
+            self.assertEqual(agents[agent]["process"], "finished" if row["pid"] == 1 else "observed")
 
     def test_run_metadata_and_exit_projection(self):
         registry = self.production / "development-runs.jsonl"
