@@ -1,0 +1,60 @@
+[
+  {
+    "locale": "pt-BR",
+    "audioSha256": "ae99457393da2a7e4321182e24c50ad226c351d8fadde9d3d20cca9b665607a0",
+    "timebase": {
+      "unit": "sample",
+      "sampleRate": 48000,
+      "durationSamples": 119770
+    },
+    "method": "pcm16-nonzero-take-envelope",
+    "limitations": [
+      "Single cue for the complete take."
+    ],
+    "alignment": {
+      "words": [],
+      "phonemes": []
+    },
+    "cues": {
+      "visemes": []
+    },
+    "captions": [
+      {
+        "start": 2,
+        "end": 119769,
+        "label": "Pronto? Vamos descobrir!",
+        "confidence": null
+      }
+    ],
+    "offset": 120000
+  },
+  {
+    "locale": "en-US",
+    "audioSha256": "d48f749e088b0a583337d996cdf0a771531dca6129d3e314d5ee9c13f213adac",
+    "timebase": {
+      "unit": "sample",
+      "sampleRate": 48000,
+      "durationSamples": 95249
+    },
+    "method": "pcm16-nonzero-take-envelope",
+    "limitations": [
+      "Single cue for the complete take."
+    ],
+    "alignment": {
+      "words": [],
+      "phonemes": []
+    },
+    "cues": {
+      "visemes": []
+    },
+    "captions": [
+      {
+        "start": 0,
+        "end": 95249,
+        "label": "Ready? Let's find out!",
+        "confidence": null
+      }
+    ],
+    "offset": 120000
+  }
+]
