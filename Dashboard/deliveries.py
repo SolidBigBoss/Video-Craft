@@ -10,9 +10,26 @@ DELIVERIES = (
     ("012", "ÁUDIO", "Voz EN-US", " Audio", "outputs/audio-batch-012-narration/voice-en-US.wav"),
     ("013", "CENA", "Timeline PT-BR", "", "tools/scene-batch-013/pt-BR/timeline.json"),
     ("013", "CENA", "Handoff PT-BR", "", "tools/scene-batch-013/pt-BR/handoff.json"),
-    ("013", "CENA", "Handoff PT-BR", "", "tools/scene-batch-013/pt-BR/handoff.json"),
     ("013", "RENDER", "Prévia PT-BR", " Render", "tools/render-batch-013/preview-pt-BR.mp4"),
+    ("013", "CENA", "Timeline mix-review-v2", "", "tools/scene-batch-013/pt-BR-mix-review-v2/timeline.json"),
+    ("013", "CENA", "Handoff mix-review-v2", "", "tools/scene-batch-013/pt-BR-mix-review-v2/handoff.json"),
+    ("013", "RENDER", "Prévia mix-review-v2", " Render", "tools/render-batch-013/preview-pt-BR-mix-review-v2.mp4"),
     ("013", "QA", "Relatório e checklists", None, "docs/development/reports/DASHBOARD-BATCH-013-REPORT.md"),
+    ("014", "ÁUDIO", "Manifesto dos 12 takes", " Audio", "outputs/episode-batch-014-voices/manifest.json"),
+    ("014", "ARTE", "Manifesto de arte histórica", " Art", "tools/art-batch-014/history-candidate/manifest.json"),
+    *(
+        ("014", task, f"{label} {locale}", sibling, path.format(locale=locale))
+        for locale in ("pt-BR", "en-US")
+        for task, label, sibling, path in (
+            ("CENA", "Timeline", "", "tools/episode-batch-014/{locale}/timeline.json"),
+            ("ÁUDIO", "Manifesto do áudio", " Audio", "outputs/episode-batch-014-audio/{locale}/manifest.json"),
+            ("ÁUDIO", "Mix", " Audio", "outputs/episode-batch-014-audio/{locale}/mix.wav"),
+            ("ÁUDIO", "Legendas SRT", " Audio", "outputs/episode-batch-014-audio/{locale}/captions.srt"),
+            ("RENDER", "Episódio", " Render", "tools/render-batch-014/episode-{locale}.mp4"),
+            ("RENDER", "Episódio com mix candidato", " Render", "tools/render-batch-014/mix/episode-{locale}.mp4"),
+        )
+    ),
+    ("014", "QA", "Relatório e checklists", None, "docs/development/reports/DASHBOARD-BATCH-014-REPORT.md"),
 )
 
 
