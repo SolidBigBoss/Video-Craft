@@ -7,6 +7,7 @@ import {pcmEnvelope} from '../localization/audio-batch-012.mjs';
 import {buildTimeline} from '../orchestrator/editorial-timeline.mjs';
 import {renderStatic, validateStatic} from './adapters/static-ffmpeg.mjs';
 import {beats, captions, edit} from './episode-batch-014-edit.mjs';
+import {edition015} from './episode-batch-015-edit.mjs';
 import {containedFile} from './limited-animation/contract.mjs';
 
 const artHash = '11945e5904075563a47269ca8c24faf396cb60b7e96c883dd17cfc37aa3fe8b5';
@@ -95,11 +96,15 @@ function optionsForMix(root, locale, timing, narration) {
   return {bytes, manifest, credits: sound_design.credits};
 }
 
-export function prepareEpisode({art, voice, setup, output, locale, mix}) {
+export function prepareEpisode({art, voice, setup, output, locale, mix, edition = '014'}) {
   assert(Object.hasOwn(captions, locale), 'Unsupported episode locale');
-  const artManifest = verified(art, 'manifest.json', artHash);
+  assert(edition === '014' || edition === '015', 'Unsupported episode edition');
+  const polish = edition === '015';
+  assert(!polish || mix, 'Edition 015 requires the batch 014 mix');
+  const profile = polish ? edition015 : {artHash, imageCount: 16, edit};
+  const artManifest = verified(art, 'manifest.json', profile.artHash);
   const catalog = JSON.parse(artManifest);
-  assert(catalog.assets.length === 16, 'Expected the 16 frozen historical PNGs');
+  assert(catalog.assets.length === profile.imageCount, 'Unexpected historical PNG inventory');
   const artwork = catalog.assets.map(row => ({
     ...row, bytes: verified(art, row.png.path, row.png.sha256),
   }));
@@ -163,14 +168,14 @@ export function prepareEpisode({art, voice, setup, output, locale, mix}) {
     asset('mix', 'audio', 'wav', mixed.bytes, mixed.credits,
       'Uso interno. Termos e créditos da voz no asset narration e no manifesto de voz.') : 'narration';
   const text = (id, content) => asset(id, 'text', 'txt', content,
-    'Montagem editorial Video Craft 014', 'Uso interno, revisão pendente');
+    'Montagem editorial Video Craft ' + edition, 'Uso interno, revisão pendente');
   const disclosure = locale === 'pt-BR' ? 'Reconstituição ilustrada' : 'Illustrated reenactment';
   text('disclosure', disclosure);
   const byId = new Map(artwork.map(row => [row.id, row]));
   const purposes = {};
   const scenes = timing.map((beat, i) => ({
     id: beat.id,
-    shots: edit[i].map(([id, pt, en, [x, y, zoom], layers, purpose], index) => {
+    shots: profile.edit[i].map(([id, pt, en, [x, y, zoom], layers, purpose], index) => {
       purposes[id] = purpose;
       const fraction = locale === 'pt-BR' ? pt : en;
       const end_sample = fraction === 1 ? beat.end_sample_exclusive :
@@ -207,7 +212,7 @@ export function prepareEpisode({art, voice, setup, output, locale, mix}) {
   });
   const storyboard = {
     schema_version: 'editorial-1', project: 'video-craft', episode: 'guerra-dos-emus',
-    version: mixed ? '1.1.1' : '1.0.1', status: 'draft',
+    version: profile.version ?? (mixed ? '1.1.1' : '1.0.1'), status: 'draft',
     dimensions: {width: 1080, height: 1920}, fps: {numerator: 30, denominator: 1}, locale,
     style_profile: {id: 'historical-illustration', version: '1.0.0'},
     engine_profile: {id: 'static-composition', version: '1.0.0'},
@@ -222,7 +227,9 @@ export function prepareEpisode({art, voice, setup, output, locale, mix}) {
   json('storyboard.json', storyboard);
   json('handoff.json', {
     locale, status: 'candidate', independent_qa: 'pending', factual_review: 'pending', rights_review: 'pending',
-    art_manifest_sha256: artHash, voice_manifest_sha256: voiceHash, setup_manifest_sha256: setupHash,
+    art_manifest_sha256: profile.artHash, voice_manifest_sha256: voiceHash, setup_manifest_sha256: setupHash,
+    ...(polish && {editorial_batch: edition, timing_and_mix_batch: '014',
+      renderer: 'static-ffmpeg', animation: 'none'}),
     audio: {asset: timingAudio, source_narration: 'narration', sample_rate: rate, samples_per_frame: grid,
       samples: offset, ...(mixed && {mix_manifest_sha256: hash(mixed.manifest)})},
     beats: timing, interval_end: 'exclusive',
@@ -241,9 +248,11 @@ export function prepareEpisode({art, voice, setup, output, locale, mix}) {
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
   try {
     const [command, ...args] = process.argv.slice(2);
-    if (command === 'prepare' && [5, 6].includes(args.length)) {
+    if ((command === 'prepare' && [5, 6].includes(args.length)) ||
+        (command === 'prepare-015' && args.length === 6)) {
       const [art, voice, setup, output, locale, mix] = args;
-      const timeline = prepareEpisode({art, voice, setup, output, locale, mix});
+      const edition = command === 'prepare-015' ? '015' : '014';
+      const timeline = prepareEpisode({art, voice, setup, output, locale, mix, edition});
       console.log(JSON.stringify({locale, frames: timeline.duration_frames, status: timeline.status}));
     } else if (command === 'render' && args.length === 5) {
       const [timeline, output, ffmpeg, ffprobe, font] = args;
@@ -251,7 +260,7 @@ if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.m
         ffmpeg, ffprobe, font, output, captionBottom: 0.80,
       })));
     } else {
-      throw new Error('Usage: prepare ART VOICES SETUP NEW_ROOT LOCALE [MIX_LOCALE_ROOT] | render TIMELINE NEW_MP4 FFMPEG FFPROBE FONT');
+      throw new Error('Usage: prepare ART VOICES SETUP NEW_ROOT LOCALE [MIX_LOCALE_ROOT] | prepare-015 ART VOICES SETUP NEW_ROOT LOCALE MIX_LOCALE_ROOT | render TIMELINE NEW_MP4 FFMPEG FFPROBE FONT');
     }
   } catch (error) {
     console.error(error.code ? 'Local operation failed (' + error.code + ')' : error.message.slice(0, 400));

@@ -57,7 +57,12 @@
         "VC-014-AUDIO",
         "VC-014-PIPE",
         "VC-014-RENDER",
-        "VC-014-QA"
+        "VC-014-QA",
+        "VC-015-PIPE",
+        "VC-015-AUDIO",
+        "VC-015-ART",
+        "VC-015-RENDER",
+        "VC-015-QA"
       ],
       "depends_on": [
         "M03"
@@ -182,7 +187,7 @@
       "state": "in_progress",
       "acceptance": "Episódio com QA e aprovação humana.",
       "blockers": [
-        "12 takes de voz produzidos; montagem completa em curso."
+        "Primeiros episódios completos produzidos; revisão de qualidade, movimento, ritmo e direitos pendentes."
       ]
     },
     {
@@ -444,7 +449,7 @@
       "id": "VC-014-ART",
       "agent": "art",
       "title": "Completar biblioteca histórica para o episódio",
-      "state": "in_progress",
+      "state": "verified",
       "inputs": [
         "docs/development/tasks/ART-BATCH-014.md"
       ],
@@ -453,13 +458,15 @@
         "docs/development/reports/ART-BATCH-014-REPORT.md"
       ],
       "acceptance": "Pacote candidato estendido com arte histórica, silhuetas e prova de escala.",
-      "blockers": []
+      "blockers": [
+        "19 assets, 38 PNG/SVG verificados no caminho tools/outputs/art-batch-014/history-candidate; revisão artística e direitos pendentes."
+      ]
     },
     {
       "id": "VC-014-AUDIO",
       "agent": "audio",
       "title": "Mix completo bilíngue do episódio",
-      "state": "in_progress",
+      "state": "verified",
       "inputs": [
         "docs/development/tasks/AUDIO-BATCH-014.md"
       ],
@@ -468,13 +475,15 @@
         "docs/development/reports/AUDIO-BATCH-014-REPORT.md"
       ],
       "acceptance": "Mix, stems, captions e manifesto por idioma com duração exata.",
-      "blockers": []
+      "blockers": [
+        "Mix completo PT-BR e EN-US; scripts reprodutíveis integrados; escuta e direitos pendentes."
+      ]
     },
     {
       "id": "VC-014-PIPE",
       "agent": "backend",
       "title": "Montar episódio completo com takes reais",
-      "state": "in_progress",
+      "state": "verified",
       "inputs": [
         "docs/development/tasks/ENGINE-BATCH-014.md"
       ],
@@ -483,13 +492,15 @@
         "docs/development/reports/DEVELOPMENT-BATCH-014-REPORT.md"
       ],
       "acceptance": "Timeline v1 PT-BR e EN-US, seis beats, grade medida, sem placeholders.",
-      "blockers": []
+      "blockers": [
+        "Episódios 36,4 s e 38,6 s, sem placeholders, 15 planos, arte 013."
+      ]
     },
     {
       "id": "VC-014-RENDER",
       "agent": "render",
       "title": "Renderizar episódio completo",
-      "state": "in_progress",
+      "state": "verified",
       "inputs": [
         "docs/development/tasks/RENDER-BATCH-014.md"
       ],
@@ -498,13 +509,15 @@
         "docs/development/reports/RENDER-BATCH-014-REPORT.md"
       ],
       "acceptance": "MP4 vertical 35–55s, voz, imagens, legendas, decode e evidências.",
-      "blockers": []
+      "blockers": [
+        "Quatro MP4 produzidos; masters mix revalidados pelo coordenador."
+      ]
     },
     {
       "id": "VC-014-QA",
       "agent": "dashboard",
       "title": "Verificar episódio e prontidão",
-      "state": "in_progress",
+      "state": "partial",
       "inputs": [
         "docs/development/tasks/DASHBOARD-BATCH-014.md"
       ],
@@ -513,6 +526,83 @@
         "docs/development/reports/DASHBOARD-BATCH-014-REPORT.md"
       ],
       "acceptance": "Inventário, testes, evidência factual/técnica/direitos e revisão humana.",
+      "blockers": [
+        "Auditoria técnica e factual inicial; arte 014 verificada em caminho corrigido pelo coordenador; revisão humana e direitos pendentes."
+      ]
+    },
+    {
+      "id": "VC-015-PIPE",
+      "agent": "backend",
+      "title": "Refinar edição visual do episódio",
+      "state": "in_progress",
+      "inputs": [
+        "docs/development/tasks/ENGINE-BATCH-015.md"
+      ],
+      "outputs": [
+        "Production/engines",
+        "docs/development/reports/DEVELOPMENT-BATCH-015-REPORT.md"
+      ],
+      "acceptance": "Timelines com arte 014, hierarquia visual, mix e grade preservados.",
+      "blockers": []
+    },
+    {
+      "id": "VC-015-AUDIO",
+      "agent": "audio",
+      "title": "Revisão sonora e reprodutibilidade",
+      "state": "in_progress",
+      "inputs": [
+        "docs/development/tasks/AUDIO-BATCH-015.md"
+      ],
+      "outputs": [
+        "Production/localization",
+        "docs/development/reports/AUDIO-BATCH-015-REPORT.md"
+      ],
+      "acceptance": "Métricas, testes focados e variante se justificada.",
+      "blockers": []
+    },
+    {
+      "id": "VC-015-ART",
+      "agent": "art",
+      "title": "Direção artística aplicada aos planos",
+      "state": "in_progress",
+      "inputs": [
+        "docs/development/tasks/ART-BATCH-015.md"
+      ],
+      "outputs": [
+        "Production/characters",
+        "docs/development/reports/ART-BATCH-015-REPORT.md"
+      ],
+      "acceptance": "Conceitos de composição vertical e riqueza visual.",
+      "blockers": []
+    },
+    {
+      "id": "VC-015-RENDER",
+      "agent": "render",
+      "title": "Render aprimorado e movimento limitado",
+      "state": "in_progress",
+      "inputs": [
+        "docs/development/tasks/RENDER-BATCH-015.md"
+      ],
+      "outputs": [
+        "Production/engines/adapters",
+        "docs/development/reports/RENDER-BATCH-015-REPORT.md"
+      ],
+      "acceptance": "Masters 015 e prova de movimento com ferramentas permitidas.",
+      "blockers": []
+    },
+    {
+      "id": "VC-015-QA",
+      "agent": "dashboard",
+      "title": "Qualidade, inventário e alertas de segurança",
+      "state": "in_progress",
+      "inputs": [
+        "docs/development/tasks/DASHBOARD-BATCH-015.md"
+      ],
+      "outputs": [
+        "Production/quality_assurance",
+        "docs/development/reports/DASHBOARD-BATCH-015-REPORT.md"
+      ],
+      "acceptance": "Caminhos corretos, evidências de qualidade, bloqueios registrados.",
       "blockers": []
     }
   ]

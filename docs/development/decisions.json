@@ -162,7 +162,7 @@
       "request": "Continuar sem intervenção salvo necessidade real.",
       "decision": "Integrar 013 em 4062144, manter binários e assets fora do Git, montar episódio candidato a partir de 12 takes reais e grade de 48 kHz/30 fps. Usar FFmpeg estático como caminho imediato.",
       "rationale": "Entregar conteúdo completo e evitar regressão de dependências; ajustar a duração pela fala real, não forçar 42 segundos.",
-      "status": "in_progress",
+      "status": "verified",
       "alternatives": [
         "Aguardar motor HyperFrames antes de produzir",
         "Continuar apenas cenas de teste"
@@ -171,7 +171,25 @@
         "docs/development/reports/EPISODE-BATCH-013-STORYBOARD.md",
         "docs/development/reports/RENDER-BATCH-013-REPORT.md"
       ],
-      "next": "Validar primeira montagem completa, revisar narrativa, movimento, mix, legendas, fontes, direitos e qualidade."
+      "next": "Masters completos 014 produzidos; revisão de qualidade e direitos antes da publicação."
+    },
+    {
+      "id": "DEC-011",
+      "date": "2026-12-01",
+      "source": "Alerta Windows e solicitação de acompanhamento do usuário",
+      "request": "Avisar sobre impedimentos do Windows e preservar fluxo de trabalho.",
+      "decision": "Retirar backend Windows legado que gera Rasterizer.exe; manter segurança ativa; duas provas de integração antigas explicitamente desativadas, guardas testadas. Continuar produção com ferramentas permitidas, base 1cbc2e9.",
+      "rationale": "Evitar repetir bloqueio de assinatura e não confundir execução bloqueada com regressão do episódio atual.",
+      "status": "verified",
+      "alternatives": [
+        "Reexecutar o binário rejeitado",
+        "Alterar política de segurança (não adotado)"
+      ],
+      "evidence": [
+        "docs/development/reports/WINDOWS-INTEGRITY-2026-12-01.md",
+        "docs/development/reports/RENDER-BATCH-014-REPORT.md"
+      ],
+      "next": "Revisar edição 015 e acompanhar registros de integridade; não publicar sem autorização."
     }
   ]
 }
