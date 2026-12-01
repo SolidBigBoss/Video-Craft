@@ -10,7 +10,7 @@ const locales = ['pt-BR', 'en-US'];
 const beats = ['hook', 'setup', 'escalada', 'virada', 'revelacao', 'button'];
 const samplesPerFrame = 1600;
 
-function media(exe, args, binary = false) {
+export function media(exe, args, binary = false) {
   const result = spawnSync(exe, args, {
     encoding: binary ? null : 'utf8', windowsHide: true, maxBuffer: 16 * 1024 * 1024,
   });
@@ -53,7 +53,7 @@ function nonzero(buffer) {
   return [first, end];
 }
 
-function loadVoices(manifest, options) {
+export function loadVoices(manifest, options) {
   const source = readJson(manifest);
   assert(source.schema_version === 1 && source.status === 'candidate' &&
     source.sample_rate === 48000 && source.interval_end === 'exclusive', 'Invalid voice manifest');
@@ -94,7 +94,7 @@ function checkedRecord(root, record, name) {
   return file;
 }
 
-function validateMix(root, locale, grid, voiceManifest, options) {
+export function validateMix(root, locale, grid, voiceManifest, options) {
   const path = containedFile(root, 'manifest.json');
   const doc = readJson(path);
   const frames = grid.at(-1).end;
@@ -126,7 +126,7 @@ function validateMix(root, locale, grid, voiceManifest, options) {
       ({id, measured_leading_samples, measured_trailing_samples}))};
 }
 
-function validateEpisode(doc, root, locale, grid, options, mix) {
+export function validateEpisode(doc, root, locale, grid, options, mix) {
   const {files} = validateStatic(doc, root);
   const frames = grid.at(-1).end;
   assert(doc.status === 'draft' && doc.locale === locale && doc.duration_frames === frames &&
@@ -219,14 +219,16 @@ function audit(output, doc, {ffmpeg, ffprobe}) {
     sheet_frames: selected, sha256: sha256(output)};
 }
 
-function render(timeline, output, options, verify = () => {}) {
+export function render(timeline, output, options, verify = () => {}) {
   assert(!existsSync(output) && !existsSync(output + '.qa.json') &&
     !existsSync(output + '.sheet-1.png'), 'Choose a new output path: ' + output);
+  const timeline_sha256 = sha256(timeline);
   const doc = readJson(timeline);
   verify(doc, dirname(timeline));
   const result = renderStatic(doc, dirname(timeline), {...options, output});
-  const evidence = {...result, ...audit(output, doc, options), timeline_sha256: sha256(timeline),
+  const evidence = {...result, ...audit(output, doc, options), timeline_sha256,
     font_sha256: sha256(options.font)};
+  assert(sha256(timeline) === timeline_sha256, 'Timeline changed during render: ' + timeline);
   return evidence;
 }
 
