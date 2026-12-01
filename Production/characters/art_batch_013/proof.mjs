@@ -6,8 +6,8 @@ import { hyperframes } from '../../engines/adapters/hyperframes.mjs';
 import { containedFile, hash } from '../../engines/limited-animation/contract.mjs';
 import { buildTimeline } from '../../orchestrator/editorial-timeline.mjs';
 
-const [packagePath, output, sharpPath] = process.argv.slice(2);
-assert.ok(packagePath && output && sharpPath, 'Usage: node proof.mjs ART_ROOT NEW_PROOF_ROOT ABSOLUTE_SHARP_MODULE');
+const [packagePath, output, sharpPath, episode = 'art-batch-013'] = process.argv.slice(2);
+assert.ok(packagePath && output && sharpPath, 'Usage: node proof.mjs ART_ROOT NEW_PROOF_ROOT ABSOLUTE_SHARP_MODULE [EPISODE_ID]');
 const art = realpathSync(packagePath);
 const root = resolve(output);
 assert.equal(realpathSync(dirname(root)), dirname(root), 'Proof parent redirects');
@@ -62,7 +62,7 @@ const shots = concepts.map(({ id, layers }, index) => ({
   }),
 }));
 const storyboard = {
-  schema_version: 'editorial-1', project: 'video-craft', episode: 'art-batch-013', version: '1.0.0',
+  schema_version: 'editorial-1', project: 'video-craft', episode, version: '1.0.0',
   status: 'draft', dimensions: { width: 1080, height: 1920 }, fps: { numerator: 30, denominator: 1 },
   locale: 'pt-BR', style_profile: { id: 'historical-illustration', version: '1.0.0' },
   engine_profile: { id: 'static-composition', version: '1.0.0' },
@@ -70,7 +70,7 @@ const storyboard = {
   placeholder_assets: [timingId], assets, actions: [], scenes: [{ id: 'wheatbelt', shots }], audio: [], captions: [],
 };
 const timeline = buildTimeline(storyboard, root);
-assert.equal(timeline.duration_frames, 90);
+assert.equal(timeline.duration_frames, concepts.length * storyboard.fps.numerator);
 const altered = structuredClone(storyboard);
 altered.assets[0].sha256 = '0'.repeat(64);
 assert.throws(() => buildTimeline(altered, root), /Empty or changed asset/);
