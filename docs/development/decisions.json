@@ -144,7 +144,7 @@
       "request": "Narrador aceitável por enquanto; continuar produção, revisitar melhorias no futuro; maior autonomia de estruturação.",
       "decision": "Congelar candidato 012 (manifesto 64dca78054c6dc16be7286b1714e4d573f3db0549d7dee75cd9807d60a108f02). Priorizar cena real e episódio; FFmpeg estático como fallback imediato, HyperFrames em avaliação.",
       "rationale": "Evitar retrabalho em arte aceita e desbloquear a produção sem depender de runtime indisponível.",
-      "status": "in_progress",
+      "status": "verified",
       "alternatives": [
         "Continuar refinamento do narrador",
         "Aguardar HyperFrames antes de renderizar"
@@ -153,7 +153,25 @@
         "docs/development/reports/ART-BATCH-012-REPORT.md",
         "docs/development/reports/RENDER-BATCH-012-REPORT.md"
       ],
-      "next": "Produzir cena vertical com voz real e ampliar storyboard; revisões factuais, direitos e aprovação humana mantidas."
+      "next": "Narrador 012 congelado; primeira cena real renderizada por FFmpeg; continuar episódio."
+    },
+    {
+      "id": "DEC-010",
+      "date": "2026-12-01",
+      "source": "Delegação do usuário e coordenação técnica",
+      "request": "Continuar sem intervenção salvo necessidade real.",
+      "decision": "Integrar 013 em 4062144, manter binários e assets fora do Git, montar episódio candidato a partir de 12 takes reais e grade de 48 kHz/30 fps. Usar FFmpeg estático como caminho imediato.",
+      "rationale": "Entregar conteúdo completo e evitar regressão de dependências; ajustar a duração pela fala real, não forçar 42 segundos.",
+      "status": "in_progress",
+      "alternatives": [
+        "Aguardar motor HyperFrames antes de produzir",
+        "Continuar apenas cenas de teste"
+      ],
+      "evidence": [
+        "docs/development/reports/EPISODE-BATCH-013-STORYBOARD.md",
+        "docs/development/reports/RENDER-BATCH-013-REPORT.md"
+      ],
+      "next": "Validar primeira montagem completa, revisar narrativa, movimento, mix, legendas, fontes, direitos e qualidade."
     }
   ]
 }

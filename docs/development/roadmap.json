@@ -47,12 +47,17 @@
     {
       "id": "M04",
       "title": "Piloto comercial",
-      "status": "planned",
+      "status": "in_progress",
       "tasks": [
         "VC-011-PILOT",
         "VC-013-AUDIO",
         "VC-013-RENDER",
-        "VC-013-QA"
+        "VC-013-QA",
+        "VC-014-ART",
+        "VC-014-AUDIO",
+        "VC-014-PIPE",
+        "VC-014-RENDER",
+        "VC-014-QA"
       ],
       "depends_on": [
         "M03"
@@ -174,8 +179,11 @@
       "id": "VC-011-PILOT",
       "agent": "unassigned",
       "title": "Guerra dos Emus padrão comercial",
-      "state": "planned",
-      "acceptance": "Episódio com QA e aprovação humana."
+      "state": "in_progress",
+      "acceptance": "Episódio com QA e aprovação humana.",
+      "blockers": [
+        "12 takes de voz produzidos; montagem completa em curso."
+      ]
     },
     {
       "id": "VC-012-PIPELINE",
@@ -351,7 +359,7 @@
       "id": "VC-013-ART",
       "agent": "art",
       "title": "Expandir a biblioteca de cenários e personagens históricos",
-      "state": "in_progress",
+      "state": "verified",
       "inputs": [
         "docs/development/tasks/ART-BATCH-013.md"
       ],
@@ -360,13 +368,15 @@
         "docs/development/reports/ART-BATCH-013-REPORT.md"
       ],
       "acceptance": "Pacote versionado com poses de emus, figura rural, lavoura e conceitos verticais.",
-      "blockers": []
+      "blockers": [
+        "16 assets tecnicamente verificados; direitos externos e avaliação artística pendentes."
+      ]
     },
     {
       "id": "VC-013-AUDIO",
       "agent": "audio",
       "title": "Handoff de voz real e sound design histórico",
-      "state": "in_progress",
+      "state": "verified",
       "inputs": [
         "docs/development/tasks/AUDIO-BATCH-013.md"
       ],
@@ -375,13 +385,15 @@
         "docs/development/reports/AUDIO-BATCH-013-REPORT.md"
       ],
       "acceptance": "WAVs reais, descritor de legendas e cortes, mix local original verificável.",
-      "blockers": []
+      "blockers": [
+        "Mix PT-BR e voz real integrados; escuta e licenças pendentes."
+      ]
     },
     {
       "id": "VC-013-PIPE",
       "agent": "backend",
       "title": "Integrar cena histórica narrada e planejar episódio",
-      "state": "in_progress",
+      "state": "verified",
       "inputs": [
         "docs/development/tasks/ENGINE-BATCH-013.md"
       ],
@@ -390,13 +402,15 @@
         "docs/development/reports/DEVELOPMENT-BATCH-013-REPORT.md"
       ],
       "acceptance": "Timeline real validada, storyboard PT/EN 35–55s com fontes e dependências.",
-      "blockers": []
+      "blockers": [
+        "Timelines PT-BR/EN-US e revisão PT-BR; roteiro de episódio candidato."
+      ]
     },
     {
       "id": "VC-013-RENDER",
       "agent": "render",
       "title": "Renderizar primeira cena narrada",
-      "state": "in_progress",
+      "state": "verified",
       "inputs": [
         "docs/development/tasks/RENDER-BATCH-013.md"
       ],
@@ -405,13 +419,15 @@
         "docs/development/reports/RENDER-BATCH-013-REPORT.md"
       ],
       "acceptance": "MP4 vertical com voz real, cortes, legendas, prova de decode e hashes.",
-      "blockers": []
+      "blockers": [
+        "Prévias narradas e mix-review-v2 decodificados; HyperFrames instalado mas render não validado."
+      ]
     },
     {
       "id": "VC-013-QA",
       "agent": "dashboard",
       "title": "Verificar prontidão e evidências de produção",
-      "state": "in_progress",
+      "state": "partial",
       "inputs": [
         "docs/development/tasks/DASHBOARD-BATCH-013.md"
       ],
@@ -420,6 +436,83 @@
         "docs/development/reports/DASHBOARD-BATCH-013-REPORT.md"
       ],
       "acceptance": "Regressão, evidências por ciclo e gates técnicos, factuais, direitos e humanos.",
+      "blockers": [
+        "Integrado em 4062144; regressão nativa e revisão humana pendentes."
+      ]
+    },
+    {
+      "id": "VC-014-ART",
+      "agent": "art",
+      "title": "Completar biblioteca histórica para o episódio",
+      "state": "in_progress",
+      "inputs": [
+        "docs/development/tasks/ART-BATCH-014.md"
+      ],
+      "outputs": [
+        "Production/characters",
+        "docs/development/reports/ART-BATCH-014-REPORT.md"
+      ],
+      "acceptance": "Pacote candidato estendido com arte histórica, silhuetas e prova de escala.",
+      "blockers": []
+    },
+    {
+      "id": "VC-014-AUDIO",
+      "agent": "audio",
+      "title": "Mix completo bilíngue do episódio",
+      "state": "in_progress",
+      "inputs": [
+        "docs/development/tasks/AUDIO-BATCH-014.md"
+      ],
+      "outputs": [
+        "Production/localization",
+        "docs/development/reports/AUDIO-BATCH-014-REPORT.md"
+      ],
+      "acceptance": "Mix, stems, captions e manifesto por idioma com duração exata.",
+      "blockers": []
+    },
+    {
+      "id": "VC-014-PIPE",
+      "agent": "backend",
+      "title": "Montar episódio completo com takes reais",
+      "state": "in_progress",
+      "inputs": [
+        "docs/development/tasks/ENGINE-BATCH-014.md"
+      ],
+      "outputs": [
+        "Production/engines",
+        "docs/development/reports/DEVELOPMENT-BATCH-014-REPORT.md"
+      ],
+      "acceptance": "Timeline v1 PT-BR e EN-US, seis beats, grade medida, sem placeholders.",
+      "blockers": []
+    },
+    {
+      "id": "VC-014-RENDER",
+      "agent": "render",
+      "title": "Renderizar episódio completo",
+      "state": "in_progress",
+      "inputs": [
+        "docs/development/tasks/RENDER-BATCH-014.md"
+      ],
+      "outputs": [
+        "Production/engines/adapters",
+        "docs/development/reports/RENDER-BATCH-014-REPORT.md"
+      ],
+      "acceptance": "MP4 vertical 35–55s, voz, imagens, legendas, decode e evidências.",
+      "blockers": []
+    },
+    {
+      "id": "VC-014-QA",
+      "agent": "dashboard",
+      "title": "Verificar episódio e prontidão",
+      "state": "in_progress",
+      "inputs": [
+        "docs/development/tasks/DASHBOARD-BATCH-014.md"
+      ],
+      "outputs": [
+        "Production/quality_assurance",
+        "docs/development/reports/DASHBOARD-BATCH-014-REPORT.md"
+      ],
+      "acceptance": "Inventário, testes, evidência factual/técnica/direitos e revisão humana.",
       "blockers": []
     }
   ]

@@ -1,4 +1,4 @@
-﻿import {spawnSync} from 'node:child_process';
+import {spawnSync} from 'node:child_process';
 import {copyFileSync, linkSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -110,8 +110,10 @@ function frameGate(start, end) {
   return `enable='between(n,${start},${end - 1})'`;
 }
 
-export function renderStatic(document, root, {ffmpeg, ffprobe, font, output}) {
+export function renderStatic(document, root, {ffmpeg, ffprobe, font, output, captionBottom = 0.92}) {
   const {assets, files} = validateStatic(document, root);
+  assert(Number.isFinite(captionBottom) && captionBottom >= 0.36 && captionBottom <= 1,
+    'Invalid caption bottom');
   const executable = realpathSync(ffmpeg);
   const probe = realpathSync(ffprobe);
   const destination = resolve(output);
@@ -174,7 +176,7 @@ export function renderStatic(document, root, {ffmpeg, ffprobe, font, output}) {
       const file = `text-${textIndex++}.txt`;
       const spacing = fitCaption(executable, work, file, readText(files.get(cue.asset)), size, width, height);
       const caption = `caption${index}`;
-      graph.push(`[${video}]` + drawtext(file, size, spacing + ':x=(w-tw)/2:y=h*0.92-th-4:' +
+      graph.push(`[${video}]` + drawtext(file, size, spacing + `:x=(w-tw)/2:y=h*${captionBottom}-th-4:` +
         `box=1:boxcolor=0x171717:boxborderw=4:${frameGate(cue.interval.start, cue.interval.end)}`) +
         `[${caption}]`);
       video = caption;
