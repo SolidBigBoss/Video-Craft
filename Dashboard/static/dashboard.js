@@ -530,10 +530,28 @@ function renderPlanning(planning, development) {
   }
 }
 
+let deliveriesSignature;
+function renderDeliveries(rows) {
+  const signature = JSON.stringify(rows);
+  if (signature === deliveriesSignature) return;
+  const cycles = new Map();
+  for (const row of rows) {
+    if (!cycles.has(row.cycle)) cycles.set(row.cycle, element("ul"));
+    const item = element("li", row.task + " · " + row.label + " · " + (states[row.state] ?? states.unknown));
+    item.append(element("br"), localPath(row.path) ? copyPath(row.path) : element("code", row.path));
+    cycles.get(row.cycle).append(item);
+  }
+  replace("deliveries", ...(cycles.size
+    ? [...cycles].flatMap(([cycle, list]) => [element("h3", "Ciclo " + cycle), list])
+    : [element("p", "Sem entregas registradas.")]));
+  deliveriesSignature = signature;
+}
+
 function render(data, planning) {
   const blockers = [];
   renderDevelopment(data, blockers, planning?.roadmap);
   renderEpisode(data, blockers);
+  renderDeliveries(data.deliveries ?? []);
   replace("blockers", blockers.length ? bullets(blockers) : element("p", "Sem impedimentos detectados nas fontes consultadas."));
 }
 

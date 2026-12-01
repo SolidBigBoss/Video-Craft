@@ -8,6 +8,8 @@ py -3.12 -B -m Dashboard --source-root 'D:\Video Craft' --port 8765
 
 Abra `http://127.0.0.1:8765/`. A Visão geral mostra as etapas e as dependências do episódio. Agentes mostra o lote atual, o histórico consultado e os eventos públicos disponíveis. Conversas e decisões e Backlog e roadmap exibem os registros mantidos manualmente pelo coordenador.
 
+A aba Entregas apresenta caminhos copiáveis e disponibilidade por ciclo e tarefa. Use `--include-studio-deliveries` com `--source-root 'D:\Video Craft Studio\Video Craft'` para consultar os artefatos previstos nos worktrees do Studio. A consulta usa metadados dos caminhos fixos e o relatório de QA local. A presença do arquivo indica apenas disponibilidade.
+
 - `GET /api/status` consulta os estados operacionais, os manifestos e o registro de execuções.
 - `GET /api/planning` lê exclusivamente `docs/development/decisions.json` e `docs/development/roadmap.json` em `--source-root`. O envelope por fonte informa `available`, `stale`, `missing`, `invalid` ou `unknown`. As duas rotas aceitam também `HEAD`.
 

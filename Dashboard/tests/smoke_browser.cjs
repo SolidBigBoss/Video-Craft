@@ -82,6 +82,8 @@ async function fixtureServer() {
       report: {state: "missing"}},
   }}]};
   const status = {
+    deliveries: [{cycle: "013", task: "RENDER", label: "Prévia PT-BR", state: "missing",
+      path: "Video Craft Render/tools/render-batch-013/preview-pt-BR.mp4"}],
     updated: now, development, git: {state: "missing"}, dashboard_git: {state: "missing"},
     process: {state: "not configured"}, events: {...file, items: []},
     episode: {channel: "canal-historia", id: "guerra-dos-emus", ...file, stages,
@@ -188,7 +190,9 @@ async function smoke(python, chromium, sourceRoot) {
     await waitFor(() => evaluate('document.querySelector("#refresh")?.textContent.startsWith("Última consulta em")'));
     console.log("Interface carregada e APIs consultadas.");
     assert.deepEqual(await evaluate('[...document.querySelectorAll("nav a")].map(node => node.textContent)'),
-      ["Visão geral", "Agentes", "Conversas e decisões", "Backlog e roadmap"]);
+      ["Visão geral", "Agentes", "Conversas e decisões", "Backlog e roadmap", "Entregas"]);
+    assert.equal(await evaluate('document.querySelectorAll("#deliveries a").length'), 0);
+    if (fixture) assert.match(await evaluate('document.querySelector("#deliveries").textContent'), /Ciclo 013.*RENDER.*Ausente.*preview-pt-BR\.mp4/s);
     assert.equal(await evaluate("document.documentElement.lang"), "pt-BR");
     const agents = Object.values(batches[0]?.agents ?? {});
     assert.equal(await evaluate('document.querySelector("#current-batch").textContent'),
@@ -237,7 +241,7 @@ async function smoke(python, chromium, sourceRoot) {
       assert.equal(await evaluate('document.querySelector("#decisions").textContent.includes("Desatualizado")'), true);
       assert.match(await evaluate('document.querySelector("#planning").textContent'), /Planejado.*Execução concluída · lote 009/s);
     }
-    for (const view of ["desenvolvimento", "decisoes", "planejamento", "producao"]) {
+    for (const view of ["entregas", "desenvolvimento", "decisoes", "planejamento", "producao"]) {
       await evaluate('document.querySelector(\'nav a[href="#' + view + '"]\').click()');
       await waitFor(() => evaluate('document.activeElement.id === ' + JSON.stringify(view)));
       assert.equal(await evaluate('document.querySelector("nav [aria-current=page]").hash'), "#" + view);
