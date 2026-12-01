@@ -119,6 +119,23 @@
         "docs/development/tasks/ART-BATCH-011.md"
       ],
       "next": "Inspecionar pranchas 011, solicitar aprovação artística, preservar 010."
+    },
+    {
+      "id": "DEC-008",
+      "date": "2026-11-30",
+      "source": "Revisão artística do usuário",
+      "request": "Preservar pernas e botas aprovadas; melhorar mãos clássicas, tamanho e posição do polegar P05.",
+      "decision": "Congelar região inferior 011 e redesenhar gestos com referências clássicas originais; avançar cena e áudio em paralelo.",
+      "rationale": "Evitar regressão da arte aprovada e reduzir dependência de um único componente.",
+      "status": "in_progress",
+      "alternatives": [
+        "Redesenho completo do narrador",
+        "Aprovar luvas 011"
+      ],
+      "evidence": [
+        "docs/development/reports/ART-BATCH-011-REPORT.md"
+      ],
+      "next": "Comparar pranchas 012 e produzir cena histórica com timeline real."
     }
   ]
 }

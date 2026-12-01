@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of": "2026-11-29",
+  "as_of": "2026-11-30",
   "milestones": [
     {
       "id": "M01",
@@ -19,7 +19,9 @@
         "VC-009-ENGINE",
         "VC-009-SKILLS",
         "VC-010-AUDIO",
-        "VC-010-PIPE"
+        "VC-010-PIPE",
+        "VC-012-AUDIO",
+        "VC-012-RENDER"
       ],
       "depends_on": []
     },
@@ -31,7 +33,10 @@
         "VC-010-ART",
         "VC-010-SCENE",
         "VC-010-QA",
-        "VC-011-ART"
+        "VC-011-ART",
+        "VC-012-ART",
+        "VC-012-PIPE",
+        "VC-012-QA"
       ],
       "depends_on": [
         "M02"
@@ -157,7 +162,7 @@
         "docs/development/reports/RENDER-BATCH-010-REPORT.md"
       ],
       "blockers": [
-        "Processo concluído; revisão, integração e testes do coordenador pendentes."
+        "Integrado no Git; validação nativa ou render real ainda pendente."
       ]
     },
     {
@@ -185,7 +190,7 @@
       "id": "VC-010-PIPE",
       "agent": "backend",
       "title": "Ponte de storyboard para cenas executáveis",
-      "state": "partial",
+      "state": "verified",
       "acceptance": "Converter planos editoriais em timeline v1 validada, sem motor obrigatório.",
       "inputs": [
         "docs/development/tasks/ENGINE-BATCH-010.md"
@@ -195,14 +200,14 @@
         "docs/development/reports/ENGINE-BATCH-010-REPORT.md"
       ],
       "blockers": [
-        "Processo concluído; revisão, integração e testes do coordenador pendentes."
+        "Integração local 42b3634; uso de assets reais ainda pendente."
       ]
     },
     {
       "id": "VC-010-AUDIO",
       "agent": "audio",
       "title": "Validação do Rhubarb com voz real",
-      "state": "partial",
+      "state": "verified",
       "acceptance": "Comparar cues reais PT-BR e EN-US, validar tempos, limites e licenças.",
       "inputs": [
         "docs/development/tasks/AUDIO-BATCH-010.md"
@@ -212,7 +217,7 @@
         "docs/development/reports/AUDIO-BATCH-010-REPORT.md"
       ],
       "blockers": [
-        "Processo concluído; revisão, integração e testes do coordenador pendentes."
+        "Execução Rhubarb real confirmada; avaliação audiovisual ainda pendente."
       ]
     },
     {
@@ -229,14 +234,14 @@
         "docs/development/reports/DASHBOARD-BATCH-010-REPORT.md"
       ],
       "blockers": [
-        "Processo concluído; revisão, integração e testes do coordenador pendentes."
+        "Integrado no Git; validação nativa ou render real ainda pendente."
       ]
     },
     {
       "id": "VC-011-ART",
       "agent": "art",
       "title": "Redesenho das luvas e correção de junções do narrador",
-      "state": "in_progress",
+      "state": "partial",
       "depends_on": [
         "VC-010-ART"
       ],
@@ -248,6 +253,83 @@
         "docs/development/reports/ART-BATCH-011-REPORT.md"
       ],
       "acceptance": "Revisar 11 poses; luvas clássicas arredondadas, continuidade do braço P05 e alinhamento visual de ambos os pés; pranchas comparativas e aprovação humana.",
+      "blockers": [
+        "Pernas e botas aprovadas; luvas não aprovadas, polegar da P05 precisa de revisão."
+      ]
+    },
+    {
+      "id": "VC-012-ART",
+      "agent": "art",
+      "title": "Refinar luvas clássicas sem alterar pernas aprovadas",
+      "state": "in_progress",
+      "inputs": [
+        "docs/development/tasks/ART-BATCH-012.md"
+      ],
+      "outputs": [
+        "Production/characters",
+        "docs/development/reports/ART-BATCH-012-REPORT.md"
+      ],
+      "acceptance": "11 poses e pranchas; pé preservado, polegar P05 e leitura dos gestos revisados; aprovação humana.",
+      "blockers": []
+    },
+    {
+      "id": "VC-012-AUDIO",
+      "agent": "audio",
+      "title": "Integrar Rhubarb e preparar voz histórica",
+      "state": "in_progress",
+      "inputs": [
+        "docs/development/tasks/AUDIO-BATCH-012.md"
+      ],
+      "outputs": [
+        "Production/localization",
+        "docs/development/reports/AUDIO-BATCH-012-REPORT.md"
+      ],
+      "acceptance": "Cues RMS/Rhubarb comparáveis, takes reais e legendas medidas.",
+      "blockers": []
+    },
+    {
+      "id": "VC-012-PIPE",
+      "agent": "backend",
+      "title": "Timeline de cena histórica com assets reais",
+      "state": "in_progress",
+      "inputs": [
+        "docs/development/tasks/ENGINE-BATCH-012.md"
+      ],
+      "outputs": [
+        "Production/orchestrator",
+        "docs/development/reports/ENGINE-BATCH-012-REPORT.md"
+      ],
+      "acceptance": "Cena vertical com camadas, cortes, direitos, hashes e handoff para render.",
+      "blockers": []
+    },
+    {
+      "id": "VC-012-RENDER",
+      "agent": "render",
+      "title": "Benchmark real de motor",
+      "state": "in_progress",
+      "inputs": [
+        "docs/development/tasks/RENDER-BATCH-012.md"
+      ],
+      "outputs": [
+        "Production/engines/adapters",
+        "docs/development/reports/RENDER-BATCH-012-REPORT.md"
+      ],
+      "acceptance": "Render verificável com áudio e imagens; bloqueio explícito se indisponível.",
+      "blockers": []
+    },
+    {
+      "id": "VC-012-QA",
+      "agent": "dashboard",
+      "title": "Regressão integrada e observabilidade comercial",
+      "state": "in_progress",
+      "inputs": [
+        "docs/development/tasks/DASHBOARD-BATCH-012.md"
+      ],
+      "outputs": [
+        "Production/quality_assurance",
+        "docs/development/reports/DASHBOARD-BATCH-012-REPORT.md"
+      ],
+      "acceptance": "Testes nativos e checklist de qualidade sem aceite automático.",
       "blockers": []
     }
   ]
