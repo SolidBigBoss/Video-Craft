@@ -15,7 +15,7 @@ from Production.quality_assurance import commercial
 from Production.quality_assurance import package as pilot_review
 from Dashboard.manifests import MEDIA_LIMIT, validate, validate_asset
 from Dashboard.activity import project_activity
-from Dashboard.deliveries import delivery_snapshot
+from Dashboard.deliveries import LEGACY_RENDER_BLOCKER, delivery_snapshot
 
 MANIFEST_LIMIT = 1024 * 1024
 TAIL_LIMIT = 64 * 1024
@@ -563,6 +563,7 @@ def snapshot(config):
         "development": development,
         "dashboard_git": git_status(WORKTREE),
         "deliveries": delivery_snapshot(config, WORKTREE),
+        "delivery_blockers": [LEGACY_RENDER_BLOCKER],
         "roadmap": roadmap_status(config.source_root),
         "process": process_status(config.process_pid, config.process_exe),
     }

@@ -1,20 +1,26 @@
 // Read-only audit of the coordinator's fixed local delivery paths.
 import {spawnSync} from 'node:child_process';
 import {existsSync, readFileSync, realpathSync} from 'node:fs';
-import {join} from 'node:path';
+import {join, resolve} from 'node:path';
 import {assert, readJson, sha256, validateScene} from '../../Production/contracts/scene-timeline.mjs';
 import {containedFile} from '../../Production/engines/limited-animation/contract.mjs';
+import {deliveryFile, optionalDelivery} from './audit_delivery_files.mjs';
 
 const rate = 48000;
 const samplesPerFrame = 1600;
 const beats = ['hook', 'setup', 'escalada', 'virada', 'revelacao', 'button'];
 const locales = ['pt-BR', 'en-US'];
-const [studio] = process.argv.slice(2);
-assert(studio, 'Usage: node Dashboard/tests/audit_episode_014.mjs <Studio root>');
+const [studioArgument] = process.argv.slice(2);
+assert(studioArgument, 'Usage: node Dashboard/tests/audit_episode_014.mjs <Studio root>');
+const studio = resolve(studioArgument);
 const source = join(studio, 'Video Craft');
 const audio = join(studio, 'Video Craft Audio/outputs');
 const render = join(studio, 'Video Craft Render/tools');
 const bin = join(source, 'tools/ffmpeg-9.1-essentials_build/bin');
+const mixHashes014 = {
+  'pt-BR': '817f351d23924eff3ac0c9188d8fdc81ce8b930ac0dbb894b3698d232b419e1c',
+  'en-US': '66595637d7d3e0dc2e7090796c95ba5f9cbe0049ee7cd84fd0272a00daf0e232',
+};
 
 function run(tool, args, encoding = 'utf8') {
   const result = spawnSync(join(bin, tool + '.exe'), args, {
@@ -97,7 +103,7 @@ function verifyAudioPackage(root, locale, timing, takes, frames) {
       [beat.measured_leading_samples, beat.measured_trailing_samples])}));
 }
 
-function verifyRender(path, frames) {
+function verifyRender(path, frames, stereo = false) {
   const {streams} = JSON.parse(run('ffprobe', [
     '-v', 'error', '-count_frames', '-show_streams', '-of', 'json', path,
   ]));
@@ -107,12 +113,76 @@ function verifyRender(path, frames) {
     video.r_frame_rate === '30/1' && video.avg_frame_rate === '30/1' &&
     Number(video.nb_read_frames) === frames, 'Unexpected video stream');
   assert(track?.codec_name === 'aac' && Number(track.sample_rate) === rate &&
-    track.time_base === '1/48000' && Number(track.duration_ts) === frames * samplesPerFrame,
+    track.time_base === '1/48000' && Number(track.duration_ts) === frames * samplesPerFrame &&
+    (!stereo || track.channels === 2),
   'Unexpected audio stream');
   run('ffmpeg', ['-nostdin', '-v', 'error', '-xerror', '-i', path, '-map', '0:v:0',
     '-map', '0:a:0', '-f', 'null', '-']);
   return {sha256: sha256(path), video: 'H.264 1080x1920 30 fps', audio: 'AAC 48 kHz',
     frames, seconds: frames / 30, decoded: true};
+}
+
+function verifyEdition015(locale, timing, takes, frames, mix) {
+  const episode = join(source, 'tools/episode-batch-015', locale);
+  const timeline = optionalDelivery(episode, 'timeline.json');
+  const output = join(render, 'render-batch-015');
+  const name = 'episode-' + locale + '.mp4';
+  const video = optionalDelivery(output, name);
+  const missing = [];
+  let timelineHash;
+  if (timeline) {
+    const doc = readJson(timeline);
+    validateScene(doc, episode);
+    assert(doc.locale === locale && doc.duration_frames === frames &&
+      doc.fps.numerator === 30 && doc.fps.denominator === 1 &&
+      doc.scenes.length === timing.length && doc.scenes.every((scene, i) =>
+        scene.id === timing[i].id && scene.interval.start === timing[i].start &&
+        scene.interval.end === timing[i].end), '015 timeline differs from frozen grid');
+    const [track] = doc.audio;
+    const entry = track && doc.assets.find(item => item.id === track.asset);
+    assert(doc.audio.length === 1 && track.interval.start === 0 && track.interval.end === frames &&
+      track.source_start === 0 && track.gain === 1 && entry, 'Expected one integral 015 mix cue');
+    deliveryFile(episode, entry.path, entry.sha256);
+    if (mix) assert(entry.sha256 === sha256(mix), '015 timeline differs from the retained 014 mix');
+    else missing.push('014 reference mix');
+    verifyCaptionText(doc, episode, timing, takes);
+    timelineHash = sha256(timeline);
+    console.log(JSON.stringify({edition: '015', locale, timelineSha256: timelineHash,
+      audioSha256: entry.sha256, captions: doc.captions.length,
+      shots: doc.scenes.reduce((count, beat) => count + beat.shots.length, 0)}));
+  } else missing.push('015 timeline');
+
+  if (video) {
+    const result = verifyRender(video, frames, true);
+    const qa = optionalDelivery(output, name + '.qa.json');
+    if (qa) {
+      const evidence = readJson(qa);
+      assert(evidence.locale === locale && evidence.sha256 === result.sha256 &&
+        evidence.frames === frames && evidence.decoded_audio_samples === frames * samplesPerFrame &&
+        evidence.review === 'pending', '015 sidecar differs from MP4 or review contract');
+      if (timelineHash && evidence.timeline_sha256 !== timelineHash) {
+        missing.push('015 exact render timeline');
+        console.log(JSON.stringify({edition: '015', locale, auditedTimelineSha256: timelineHash,
+          renderTimelineSha256: evidence.timeline_sha256, provenance: 'timeline mismatch'}));
+      }
+    } else missing.push('015 render provenance');
+    console.log(JSON.stringify({edition: '015', locale, episode: result}));
+  } else missing.push('015 episode MP4');
+  console.log(JSON.stringify({edition: '015', locale, missing, editorialReview: 'pending'}));
+}
+
+function verifyCaptionText(doc, root, timing, takes) {
+  const normalize = text => text.trim().replace(/\s+/gu, ' ');
+  let count = 0;
+  for (const [index, beat] of timing.entries()) {
+    const cues = doc.captions.filter(cue => cue.interval.start >= beat.start && cue.interval.end <= beat.end);
+    assert(cues.length > 0 && normalize(cues.map(cue => {
+      const entry = doc.assets.find(item => item.id === cue.asset);
+      return readFileSync(deliveryFile(root, entry.path, entry.sha256), 'utf8');
+    }).join(' ')) === normalize(takes[index].text), 'Timeline captions differ: ' + beat.id);
+    count += cues.length;
+  }
+  assert(count === doc.captions.length, 'A caption crosses a beat boundary');
 }
 
 const voiceRoot = join(audio, 'episode-batch-014-voices');
@@ -124,25 +194,23 @@ assert(voice.schema_version === 1 && voice.status === 'candidate' && voice.revie
   voice.sample_rate === rate && voice.interval_end === 'exclusive', 'Unexpected frozen package contract');
 console.log(JSON.stringify({voiceManifest: sha256(voicePath), review: voice.review}));
 
-const artRoot = join(studio, 'Video Craft Art/tools/art-batch-014/history-candidate');
-const artPath = join(artRoot, 'manifest.json');
-if (existsSync(artPath)) {
+const artRoot = join(studio, 'Video Craft Art/tools/outputs/art-batch-014/history-candidate');
+const artPath = optionalDelivery(artRoot, 'manifest.json',
+  'c322a2d90fa0b768f543bd4fc5d4153422e68192819b7fd636088e3013fb75a0');
+if (artPath) {
   const art = readJson(artPath);
-  const prior = readJson(asset(join(artRoot, '../../art-batch-013/history-candidate'),
+  const prior = readJson(deliveryFile(join(studio, 'Video Craft Art/tools/art-batch-013/history-candidate'),
     'manifest.json', art.baseline.manifest_sha256));
   assert(art.status === 'candidate' && art.review === 'pending', 'Unexpected art review status');
   const images = new Map(art.assets.map(entry => [entry.id, entry]));
   assert(images.size === art.assets.length, 'Duplicate art ID');
   const missing = [];
+  let verifiedFiles = 0;
   for (const entry of art.assets) {
     assert(art.asset_provenance[entry.id]?.license, 'Missing art provenance');
     for (const record of [entry.png, entry.svg]) {
-      try {
-        asset(artRoot, record.path, record.sha256);
-      } catch (error) {
-        if (error.code !== 'ENOENT') throw error;
-        missing.push(record.path);
-      }
+      if (optionalDelivery(artRoot, record.path, record.sha256)) verifiedFiles++;
+      else missing.push(record.path);
     }
   }
   for (const entry of prior.assets) {
@@ -151,7 +219,7 @@ if (existsSync(artPath)) {
       'Baseline art changed: ' + entry.id);
   }
   console.log(JSON.stringify({artManifest: sha256(artPath), assets: images.size,
-    matchingBaselineRecords: prior.assets.length, missingFiles: missing, review: art.review}));
+    matchingBaselineRecords: prior.assets.length, verifiedFiles, missingFiles: missing, review: art.review}));
 } else console.log(JSON.stringify({missing: ['014 art manifest']}));
 
 for (const locale of locales) {
@@ -206,14 +274,16 @@ for (const locale of locales) {
     assert(stream?.time_base === '1/48000' && Number(stream.duration_ts) === frame * samplesPerFrame &&
       wav(mix).length > 0, 'Mix does not match episode sample grid');
   } else missing.push('mix.wav');
+  verifyEdition015(locale, timing, takes, frame, optionalDelivery(audioRoot, 'mix.wav'));
   for (const [variant, episode, output] of [
     ['voice-only', join(source, 'tools/episode-batch-014', locale), join(render, 'render-batch-014')],
     ['candidate-mix', join(render, 'render-batch-014/mix/timeline-' + locale), join(render, 'render-batch-014/mix')],
   ]) {
-    const timeline = join(episode, 'timeline.json');
-    const video = join(output, 'episode-' + locale + '.mp4');
+    const timeline = optionalDelivery(episode, 'timeline.json');
+    const video = optionalDelivery(output, 'episode-' + locale + '.mp4',
+      variant === 'candidate-mix' ? mixHashes014[locale] : undefined);
     let timelineHash;
-    if (existsSync(timeline)) {
+    if (timeline) {
       const doc = readJson(timeline);
       validateScene(doc, episode);
       assert(doc.locale === locale && doc.duration_frames === frame &&
@@ -232,30 +302,25 @@ for (const locale of locales) {
       assert(variant === 'candidate-mix' ? existsSync(mix) && sha256(mix) === entry.sha256 :
         wav(stagedAudio, true).equals(Buffer.concat(originals)),
         'Episode track differs from frozen narration and available mix');
-      const normalize = text => text.trim().replace(/\s+/gu, ' ');
-      let captionCount = 0;
-      for (const [index, beat] of timing.entries()) {
-        const cues = doc.captions.filter(cue => cue.interval.start >= beat.start && cue.interval.end <= beat.end);
-        assert(cues.length > 0 && normalize(cues.map(cue => {
-          const entry = doc.assets.find(item => item.id === cue.asset);
-          return readFileSync(asset(episode, entry.path, entry.sha256), 'utf8');
-        }).join(' ')) === normalize(takes[index].text), 'Timeline captions differ: ' + beat.id);
-        captionCount += cues.length;
-      }
-      assert(captionCount === doc.captions.length, 'A caption crosses a beat boundary');
+      verifyCaptionText(doc, episode, timing, takes);
       timelineHash = sha256(timeline);
       console.log(JSON.stringify({locale, variant, timelineSha256: timelineHash, captions: doc.captions.length,
         shots: doc.scenes.reduce((count, beat) => count + beat.shots.length, 0), audioSha256: entry.sha256}));
     } else missing.push(variant + ' timeline');
-    if (existsSync(video)) {
-      const result = verifyRender(video, frame);
-      const qa = video + '.qa.json';
-      if (existsSync(qa) && timelineHash) {
+    if (video) {
+      const result = verifyRender(video, frame, variant === 'candidate-mix');
+      const qa = optionalDelivery(output, 'episode-' + locale + '.mp4.qa.json');
+      if (qa && timelineHash) {
         const evidence = readJson(qa);
         assert(evidence.locale === locale && evidence.sha256 === result.sha256 &&
-          evidence.timeline_sha256 === timelineHash && evidence.voice_manifest_sha256 === sha256(voicePath) &&
+          evidence.voice_manifest_sha256 === sha256(voicePath) &&
           evidence.decoded_audio_samples === frame * samplesPerFrame && evidence.review === 'pending' &&
           evidence.audio_kind === variant, 'Render provenance differs from timeline or frozen voice');
+        if (evidence.timeline_sha256 !== timelineHash) {
+          missing.push(variant + ' exact render timeline');
+          console.log(JSON.stringify({locale, variant, auditedTimelineSha256: timelineHash,
+            renderTimelineSha256: evidence.timeline_sha256, provenance: 'timeline mismatch'}));
+        }
       } else missing.push(variant + ' render provenance');
       console.log(JSON.stringify({locale, variant, episode: result}));
     } else missing.push(variant + ' episode MP4');

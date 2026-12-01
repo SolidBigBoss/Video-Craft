@@ -548,7 +548,7 @@ function renderDeliveries(rows) {
 }
 
 function render(data, planning) {
-  const blockers = [];
+  const blockers = [...(data.delivery_blockers ?? [])];
   renderDevelopment(data, blockers, planning?.roadmap);
   renderEpisode(data, blockers);
   renderDeliveries(data.deliveries ?? []);

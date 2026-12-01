@@ -21,12 +21,16 @@ class DeliveryTests(unittest.TestCase):
                 self.assertTrue(all(row["state"] == "not configured" for row in rows if row["task"] != "QA"))
                 self.assertEqual(check.call_args_list, [
                     call(dashboard / f"docs/development/reports/DASHBOARD-BATCH-{cycle}-REPORT.md")
-                    for cycle in ("013", "014")
+                    for cycle in ("013", "014", "015")
                 ])
                 self.assertEqual(len(rows), len({row["path"] for row in rows}))
+                self.assertIn("Video Craft Art/tools/outputs/art-batch-014/history-candidate/manifest.json",
+                              {row["path"] for row in rows if row["cycle"] == "014"})
                 for locale in ("pt-BR", "en-US"):
                     self.assertIn(f"Video Craft Render/tools/render-batch-014/episode-{locale}.mp4",
                                   {row["path"] for row in rows if row["cycle"] == "014"})
+                    self.assertIn(f"Video Craft Render/tools/render-batch-015/episode-{locale}.mp4",
+                                  {row["path"] for row in rows if row["cycle"] == "015"})
             config.include_studio_deliveries = True
             for content, state in ((None, "missing"), (b"", "invalid"), (b"fixture", "available")):
                 if content is not None:

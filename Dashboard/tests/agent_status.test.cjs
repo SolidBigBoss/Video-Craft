@@ -162,3 +162,25 @@ test("deliveries group cycles and display filenames without creating file links"
   assert.ok(nodes.some(node => node.tag === "code" && node.textContent === "Video Craft Audio/voz.wav"));
   assert.ok(nodes.every(node => node.tag !== "a"));
 });
+
+test("delivery blockers appear in the panel as plain text", () => {
+  const nodes = new Map();
+  const makeNode = () => ({
+    children: [], append(...children) { this.children.push(...children); },
+    replaceChildren(...children) { this.children = children; },
+  });
+  sandbox.document = {createElement: makeNode, getElementById: id => {
+    if (!nodes.has(id)) nodes.set(id, makeNode());
+    return nodes.get(id);
+  }};
+  const {renderDevelopment, renderEpisode} = sandbox;
+  sandbox.renderDevelopment = () => {};
+  sandbox.renderEpisode = () => {};
+  try {
+    sandbox.render({delivery_blockers: ["Rasterizador Windows legado bloqueado por Code Integrity."]});
+    assert.equal(nodes.get("blockers").children[0].children[0].textContent,
+      "Rasterizador Windows legado bloqueado por Code Integrity.");
+  } finally {
+    Object.assign(sandbox, {renderDevelopment, renderEpisode});
+  }
+});
