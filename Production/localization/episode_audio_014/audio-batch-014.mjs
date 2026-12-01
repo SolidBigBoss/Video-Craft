@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { atomicCandidate, json, outputRoot, pcmEnvelope } from '../audio-batch-012.mjs';
 import { decode, measure, safeRead, samples, wav } from '../retro-audio.mjs';
 import { ambience, foley, fps, frame, note, rate } from '../retro-score.mjs';
@@ -232,11 +231,15 @@ function renderMix(directory, executable, voice, metadata) {
   };
 }
 
-const [mode, executable] = process.argv.slice(2);
-assert(['handoff', 'mix'].includes(mode) && executable && process.argv.length === 4,
-  'Usage: node outputs/audio-batch-014.mjs handoff|mix FFMPEG');
+const [mode, executable, candidate = mode === 'mix'
+  ? 'episode-batch-014-audio' : 'episode-batch-014-audio-handoff'] = process.argv.slice(2);
+assert(['handoff', 'mix'].includes(mode) && executable && process.argv.length <= 5 &&
+  /^episode-batch-014-audio(?:-[a-z0-9]+)*$/.test(candidate) &&
+  (mode === 'mix' || candidate !== 'episode-batch-014-audio') &&
+  (mode === 'handoff' || candidate !== 'episode-batch-014-audio-handoff'),
+  'Usage: node audio-batch-014.mjs handoff|mix FFMPEG [episode-batch-014-audio-SUFFIX]');
+const destination = resolve(outputRoot, candidate);
 const inputs = prepare(executable);
-const destination = resolve(outputRoot, mode === 'mix' ? 'episode-batch-014-audio' : 'episode-batch-014-audio-handoff');
 atomicCandidate(destination, root => {
   for (const input of inputs) deliver(root, input, executable, mode === 'mix');
 });
