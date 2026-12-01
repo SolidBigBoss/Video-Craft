@@ -1,0 +1,520 @@
+{
+  "schema_version": 1,
+  "status": "candidate",
+  "review": "pending",
+  "provenance": {
+    "origin": "Original Video Craft artwork, batches 010, 013 and 014",
+    "license": "Internal Video Craft project artwork. External release pending rights review.",
+    "media": "Stylized illustration for historical reconstruction"
+  },
+  "coordinates": "PNG pixels, origin at top left. Anchors are placement points relative to each asset.",
+  "baseline": {
+    "batch": "013",
+    "manifest_sha256": "11945e5904075563a47269ca8c24faf396cb60b7e96c883dd17cfc37aa3fe8b5"
+  },
+  "references": {
+    "wheatbelt": {
+      "url": "https://www.naa.gov.au/blog/environmental-issues-not-so-distant-past",
+      "consulted": "2026-12-01",
+      "use": "Western Australian wheat farming and crop damage context"
+    },
+    "attire": {
+      "url": "https://www.awm.gov.au/articles/encyclopedia/slouch/army",
+      "consulted": "2026-12-01",
+      "use": "General Australian Army hat profile across periods"
+    }
+  },
+  "asset_provenance": {
+    "sky": {
+      "origin": "Original vector illustrations authored in Production/characters/art_batch_010/history.mjs",
+      "license": "Internal Video Craft project artwork. External release pending rights review.",
+      "media": "Stylized illustration for historical reconstruction"
+    },
+    "distant-paddock": {
+      "origin": "Original vector illustrations authored in Production/characters/art_batch_010/history.mjs",
+      "license": "Internal Video Craft project artwork. External release pending rights review.",
+      "media": "Stylized illustration for historical reconstruction"
+    },
+    "dry-field": {
+      "origin": "Original vector illustrations authored in Production/characters/art_batch_010/history.mjs",
+      "license": "Internal Video Craft project artwork. External release pending rights review.",
+      "media": "Stylized illustration for historical reconstruction"
+    },
+    "emu-alert": {
+      "origin": "Original vector illustrations authored in Production/characters/art_batch_010/history.mjs",
+      "license": "Internal Video Craft project artwork. External release pending rights review.",
+      "media": "Stylized illustration for historical reconstruction"
+    },
+    "emu-low": {
+      "origin": "Original vector illustrations authored in Production/characters/art_batch_010/history.mjs",
+      "license": "Internal Video Craft project artwork. External release pending rights review.",
+      "media": "Stylized illustration for historical reconstruction"
+    },
+    "farm-worker": {
+      "origin": "Original vector illustrations authored in Production/characters/art_batch_010/history.mjs",
+      "license": "Internal Video Craft project artwork. External release pending rights review.",
+      "media": "Stylized illustration for historical reconstruction"
+    },
+    "farm-fence": {
+      "origin": "Original vector illustrations authored in Production/characters/art_batch_010/history.mjs",
+      "license": "Internal Video Craft project artwork. External release pending rights review.",
+      "media": "Stylized illustration for historical reconstruction"
+    },
+    "grain-sacks": {
+      "origin": "Original vector illustrations authored in Production/characters/art_batch_010/history.mjs",
+      "license": "Internal Video Craft project artwork. External release pending rights review.",
+      "media": "Stylized illustration for historical reconstruction"
+    },
+    "emu-stride": {
+      "origin": "Original vector artwork authored in Production/characters/art_batch_013/art.mjs",
+      "license": "Internal Video Craft project artwork. External release pending rights review.",
+      "media": "Stylized illustration for historical reconstruction"
+    },
+    "emu-forage": {
+      "origin": "Original vector artwork authored in Production/characters/art_batch_013/art.mjs",
+      "license": "Internal Video Craft project artwork. External release pending rights review.",
+      "media": "Stylized illustration for historical reconstruction"
+    },
+    "wheat-standing": {
+      "origin": "Original vector artwork authored in Production/characters/art_batch_013/art.mjs",
+      "license": "Internal Video Craft project artwork. External release pending rights review.",
+      "media": "Stylized illustration for historical reconstruction"
+    },
+    "wheat-fallen": {
+      "origin": "Original vector artwork authored in Production/characters/art_batch_013/art.mjs",
+      "license": "Internal Video Craft project artwork. External release pending rights review.",
+      "media": "Stylized illustration for historical reconstruction"
+    },
+    "wheat-field-wide": {
+      "origin": "Original vector artwork authored in Production/characters/art_batch_013/art.mjs",
+      "license": "Internal Video Craft project artwork. External release pending rights review.",
+      "media": "Stylized illustration for historical reconstruction"
+    },
+    "wheat-field-detail": {
+      "origin": "Original vector artwork authored in Production/characters/art_batch_013/art.mjs",
+      "license": "Internal Video Craft project artwork. External release pending rights review.",
+      "media": "Stylized illustration for historical reconstruction"
+    },
+    "farm-worker-reacting": {
+      "origin": "Original vector artwork authored in Production/characters/art_batch_013/art.mjs",
+      "license": "Internal Video Craft project artwork. External release pending rights review.",
+      "media": "Stylized illustration for historical reconstruction"
+    },
+    "farm-crate": {
+      "origin": "Original vector artwork authored in Production/characters/art_batch_013/art.mjs",
+      "license": "Internal Video Craft project artwork. External release pending rights review.",
+      "media": "Stylized illustration for historical reconstruction"
+    },
+    "detachment-arrival": {
+      "origin": "Original vector artwork authored in Production/characters/art_batch_014/art.mjs",
+      "license": "Internal Video Craft project artwork. External release pending rights review.",
+      "media": "Stylized illustration for historical reconstruction",
+      "references": [
+        "attire",
+        "wheatbelt"
+      ]
+    },
+    "detachment-departure": {
+      "origin": "Original vector artwork authored in Production/characters/art_batch_014/art.mjs",
+      "license": "Internal Video Craft project artwork. External release pending rights review.",
+      "media": "Stylized illustration for historical reconstruction",
+      "references": [
+        "attire",
+        "wheatbelt"
+      ]
+    },
+    "wheat-damage-detail": {
+      "origin": "Original vector artwork authored in Production/characters/art_batch_014/art.mjs",
+      "license": "Internal Video Craft project artwork. External release pending rights review.",
+      "media": "Stylized illustration for historical reconstruction",
+      "references": [
+        "wheatbelt"
+      ]
+    }
+  },
+  "assets": [
+    {
+      "id": "sky",
+      "role": "background",
+      "anchor": [
+        0,
+        0
+      ],
+      "png": {
+        "path": "sprites/sky.png",
+        "width": 1080,
+        "height": 1920,
+        "sha256": "05072871f3493816485f006f18e69d6abf4f981e901b9341b448b2256d4a5f21"
+      },
+      "svg": {
+        "path": "sprite-svg/sky.svg",
+        "width": 1080,
+        "height": 1920,
+        "sha256": "f60da064a4f0e0b7dc859042473eab121653733a063b473762e4126301f059df"
+      }
+    },
+    {
+      "id": "distant-paddock",
+      "role": "middle-ground",
+      "anchor": [
+        0,
+        0
+      ],
+      "png": {
+        "path": "sprites/distant-paddock.png",
+        "width": 1080,
+        "height": 1920,
+        "sha256": "8f980f759bc310f4000f4932881ff043b0213e7351fae5209ebb993efbe107c4"
+      },
+      "svg": {
+        "path": "sprite-svg/distant-paddock.svg",
+        "width": 1080,
+        "height": 1920,
+        "sha256": "22c49e5ef84538621ff08854d6e831847a7fe842cc1dc6c4aa413f15ebcac2e2"
+      }
+    },
+    {
+      "id": "dry-field",
+      "role": "foreground",
+      "anchor": [
+        0,
+        0
+      ],
+      "png": {
+        "path": "sprites/dry-field.png",
+        "width": 1080,
+        "height": 1920,
+        "sha256": "430fc9877f7a15041755edf6e7be13a2e7bdcdc091ab603d937ec6dcbcadcca0"
+      },
+      "svg": {
+        "path": "sprite-svg/dry-field.svg",
+        "width": 1080,
+        "height": 1920,
+        "sha256": "c9033df65bb07cb89ec51421230e470c6f7c2a0957acaee3746674617e0c529b"
+      }
+    },
+    {
+      "id": "emu-alert",
+      "role": "animal",
+      "anchor": [
+        378,
+        942
+      ],
+      "png": {
+        "path": "sprites/emu-alert.png",
+        "width": 1000,
+        "height": 1000,
+        "sha256": "19a2a085c930a6b1c3155fd38f755cb7a783aacb7c8ad8174bd1e3a2ce369bf9"
+      },
+      "svg": {
+        "path": "sprite-svg/emu-alert.svg",
+        "width": 1000,
+        "height": 1000,
+        "sha256": "31b509038553b4907a7c5ddf8a11d1288d20a88fa89e99c6ad585ecdb5f5cba0"
+      }
+    },
+    {
+      "id": "emu-low",
+      "role": "animal",
+      "anchor": [
+        238,
+        948
+      ],
+      "png": {
+        "path": "sprites/emu-low.png",
+        "width": 1000,
+        "height": 1000,
+        "sha256": "47464691b77ef9f5eb5608a75d4177e89368c866f50b346e0ed51d9b1c078496"
+      },
+      "svg": {
+        "path": "sprite-svg/emu-low.svg",
+        "width": 1000,
+        "height": 1000,
+        "sha256": "abe489822c99d50f24b1bc68e5e7e010cfcbd97ef4b7446e472cedf24044ed86"
+      }
+    },
+    {
+      "id": "farm-worker",
+      "role": "person",
+      "anchor": [
+        312,
+        1088
+      ],
+      "png": {
+        "path": "sprites/farm-worker.png",
+        "width": 600,
+        "height": 1120,
+        "sha256": "378f48e0a0000e9f20a76495c3fe0fb5f418604492f42a88e5824c4dc209fd55"
+      },
+      "svg": {
+        "path": "sprite-svg/farm-worker.svg",
+        "width": 600,
+        "height": 1120,
+        "sha256": "0603751c1622a682d830eeb227a6578fdc28c5e787029ae6cafb80b46331dd41"
+      }
+    },
+    {
+      "id": "farm-fence",
+      "role": "prop",
+      "anchor": [
+        500,
+        326
+      ],
+      "png": {
+        "path": "sprites/farm-fence.png",
+        "width": 1000,
+        "height": 400,
+        "sha256": "f3be2e305c0afdb0c3c9fb3ef7a4dac25bc5adcd5e2c76529d2e8b3aada1e5c5"
+      },
+      "svg": {
+        "path": "sprite-svg/farm-fence.svg",
+        "width": 1000,
+        "height": 400,
+        "sha256": "da70f8278432e29a5d0b9a609711fbdbc9a29d4f127469bd214f1b0ba1f52552"
+      }
+    },
+    {
+      "id": "grain-sacks",
+      "role": "prop",
+      "anchor": [
+        274,
+        308
+      ],
+      "png": {
+        "path": "sprites/grain-sacks.png",
+        "width": 540,
+        "height": 360,
+        "sha256": "345af60cbdad28d12da7dcb75d416867b3b97434fd8dccf39ddadfb01b76053f"
+      },
+      "svg": {
+        "path": "sprite-svg/grain-sacks.svg",
+        "width": 540,
+        "height": 360,
+        "sha256": "22a0cb0fcbc679992e74d2e6101d3287ca1e595ed9d5b577a3e9a7ab7004750b"
+      }
+    },
+    {
+      "id": "emu-stride",
+      "role": "animal",
+      "anchor": [
+        580,
+        766
+      ],
+      "png": {
+        "path": "sprites/emu-stride.png",
+        "width": 840,
+        "height": 860,
+        "sha256": "7fe664029580caba555e905943df6d3dd3ba059cdfef029880a77467a8b17cee"
+      },
+      "svg": {
+        "path": "sprite-svg/emu-stride.svg",
+        "width": 840,
+        "height": 860,
+        "sha256": "de67e410967ea530ac2bd6687d9dbb084e8a189315e0787eb7e88dcdfd676011"
+      }
+    },
+    {
+      "id": "emu-forage",
+      "role": "animal",
+      "anchor": [
+        318,
+        810
+      ],
+      "png": {
+        "path": "sprites/emu-forage.png",
+        "width": 880,
+        "height": 880,
+        "sha256": "4913c3bd586bebf678abb5df89809b04608f532ca3c7ba545aff46d45db915b0"
+      },
+      "svg": {
+        "path": "sprite-svg/emu-forage.svg",
+        "width": 880,
+        "height": 880,
+        "sha256": "33e7cca3445adffb4ebb45ba06bf61714c65f39d58e7240341e419d3da828656"
+      }
+    },
+    {
+      "id": "wheat-standing",
+      "role": "prop",
+      "anchor": [
+        134,
+        344
+      ],
+      "png": {
+        "path": "sprites/wheat-standing.png",
+        "width": 300,
+        "height": 370,
+        "sha256": "b5af41e56aaf8523e2dbdb92c3d495554e42c13ca10f151d44042dc05250a135"
+      },
+      "svg": {
+        "path": "sprite-svg/wheat-standing.svg",
+        "width": 300,
+        "height": 370,
+        "sha256": "ad4808f7854db5150d4be35e247e03044bed577f6d529f4792a4f1271f4a29b2"
+      }
+    },
+    {
+      "id": "wheat-fallen",
+      "role": "prop",
+      "anchor": [
+        54,
+        248
+      ],
+      "png": {
+        "path": "sprites/wheat-fallen.png",
+        "width": 460,
+        "height": 280,
+        "sha256": "b96da65cba00b00cff0a166b5ccf3832b7e0b800a6765ed157e5143061502aad"
+      },
+      "svg": {
+        "path": "sprite-svg/wheat-fallen.svg",
+        "width": 460,
+        "height": 280,
+        "sha256": "97a30da3048e1e6ce9cf9637b77e04d2f5e5e2763f55f5048bd2b6377ad0af11"
+      }
+    },
+    {
+      "id": "wheat-field-wide",
+      "role": "middle-ground",
+      "anchor": [
+        0,
+        0
+      ],
+      "png": {
+        "path": "sprites/wheat-field-wide.png",
+        "width": 1080,
+        "height": 1920,
+        "sha256": "d838e6ba76289109ef9a3a4de466156b72dd7dff5a4df645e0a7948efe31807e"
+      },
+      "svg": {
+        "path": "sprite-svg/wheat-field-wide.svg",
+        "width": 1080,
+        "height": 1920,
+        "sha256": "e235bccd9b8c3895dc816bfcdbef0c26c82aa7d5e71d1d86356fbd7fc666bbe8"
+      }
+    },
+    {
+      "id": "wheat-field-detail",
+      "role": "foreground",
+      "anchor": [
+        0,
+        0
+      ],
+      "png": {
+        "path": "sprites/wheat-field-detail.png",
+        "width": 1080,
+        "height": 1920,
+        "sha256": "2e75ee48feecaa18b6aab960d84de721a974cf82c766bc805a4693c10025eedf"
+      },
+      "svg": {
+        "path": "sprite-svg/wheat-field-detail.svg",
+        "width": 1080,
+        "height": 1920,
+        "sha256": "0654407e38f5495e7c22c8adce492682774829950e19bc78a1cc1b1cbc3b6dfb"
+      }
+    },
+    {
+      "id": "farm-worker-reacting",
+      "role": "person",
+      "anchor": [
+        328,
+        1066
+      ],
+      "png": {
+        "path": "sprites/farm-worker-reacting.png",
+        "width": 660,
+        "height": 1120,
+        "sha256": "e2c1d493b931744dc61bd401e4ef3075c63c57b08b54ad3d67260fe5242173fe"
+      },
+      "svg": {
+        "path": "sprite-svg/farm-worker-reacting.svg",
+        "width": 660,
+        "height": 1120,
+        "sha256": "de8bd1c77a8a34e669f5bb568f9e625444f8d783e818f3d95661312b8ced4a79"
+      }
+    },
+    {
+      "id": "farm-crate",
+      "role": "prop",
+      "anchor": [
+        292,
+        272
+      ],
+      "png": {
+        "path": "sprites/farm-crate.png",
+        "width": 530,
+        "height": 320,
+        "sha256": "7a66813c8acddc0f186917be9e64a35a0d64181d5e635b807f2da19cc873e8b6"
+      },
+      "svg": {
+        "path": "sprite-svg/farm-crate.svg",
+        "width": 530,
+        "height": 320,
+        "sha256": "7bd56e2391b887d6033a1560af4ed0843d664d7f39fef1992fb1664b797c7994"
+      }
+    },
+    {
+      "id": "detachment-arrival",
+      "role": "person",
+      "anchor": [
+        216,
+        460
+      ],
+      "ground": 460,
+      "png": {
+        "path": "sprites/detachment-arrival.png",
+        "width": 440,
+        "height": 500,
+        "sha256": "fd86c260733f1d8bb06e3c48a2eb0a9b0eda384abf29b7d52ffaec4da4d3dc64"
+      },
+      "svg": {
+        "path": "sprite-svg/detachment-arrival.svg",
+        "width": 440,
+        "height": 500,
+        "sha256": "8be4e2e1eb1a85f990f9e1ea300cb4f012b0e1f8645e48cb403b2ae80cb5fb02"
+      }
+    },
+    {
+      "id": "detachment-departure",
+      "role": "person",
+      "anchor": [
+        210,
+        464
+      ],
+      "ground": 464,
+      "png": {
+        "path": "sprites/detachment-departure.png",
+        "width": 440,
+        "height": 500,
+        "sha256": "03ad357edef42b34c971d38e303761d7c8c582a3bf16135ef892ae40275b568f"
+      },
+      "svg": {
+        "path": "sprite-svg/detachment-departure.svg",
+        "width": 440,
+        "height": 500,
+        "sha256": "a4e57ffdf5bfdfc836177f77e5643aba3125671b26d02f869a2167ec4a77a1d6"
+      }
+    },
+    {
+      "id": "wheat-damage-detail",
+      "role": "prop",
+      "anchor": [
+        400,
+        306
+      ],
+      "ground": 306,
+      "png": {
+        "path": "sprites/wheat-damage-detail.png",
+        "width": 800,
+        "height": 350,
+        "sha256": "d645ad453fc11e0a3c1cb7f6c7962306ab8ddaea3cb4c3c34700de1f5a191d69"
+      },
+      "svg": {
+        "path": "sprite-svg/wheat-damage-detail.svg",
+        "width": 800,
+        "height": 350,
+        "sha256": "763c493905a28209273a1174452815965730970fecb226662c91549c85edc38c"
+      }
+    }
+  ]
+}
