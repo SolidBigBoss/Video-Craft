@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of": "2026-11-30",
+  "as_of": "2026-12-01",
   "milestones": [
     {
       "id": "M01",
@@ -36,7 +36,9 @@
         "VC-011-ART",
         "VC-012-ART",
         "VC-012-PIPE",
-        "VC-012-QA"
+        "VC-012-QA",
+        "VC-013-ART",
+        "VC-013-PIPE"
       ],
       "depends_on": [
         "M02"
@@ -47,7 +49,10 @@
       "title": "Piloto comercial",
       "status": "planned",
       "tasks": [
-        "VC-011-PILOT"
+        "VC-011-PILOT",
+        "VC-013-AUDIO",
+        "VC-013-RENDER",
+        "VC-013-QA"
       ],
       "depends_on": [
         "M03"
@@ -69,7 +74,7 @@
       "title": "Validação de audiência",
       "status": "planned",
       "tasks": [
-        "VC-013-QA"
+        "VC-016-AUDIENCE"
       ],
       "depends_on": [
         "M05"
@@ -180,7 +185,7 @@
       "acceptance": "Pipeline executável sem adaptação manual por tema."
     },
     {
-      "id": "VC-013-QA",
+      "id": "VC-016-AUDIENCE",
       "agent": "unassigned",
       "title": "Validação e escala",
       "state": "planned",
@@ -261,7 +266,7 @@
       "id": "VC-012-ART",
       "agent": "art",
       "title": "Refinar luvas clássicas sem alterar pernas aprovadas",
-      "state": "in_progress",
+      "state": "verified",
       "inputs": [
         "docs/development/tasks/ART-BATCH-012.md"
       ],
@@ -270,13 +275,15 @@
         "docs/development/reports/ART-BATCH-012-REPORT.md"
       ],
       "acceptance": "11 poses e pranchas; pé preservado, polegar P05 e leitura dos gestos revisados; aprovação humana.",
-      "blockers": []
+      "blockers": [
+        "Aceite provisório do narrador 012 pelo usuário; melhorias contínuas futuras."
+      ]
     },
     {
       "id": "VC-012-AUDIO",
       "agent": "audio",
       "title": "Integrar Rhubarb e preparar voz histórica",
-      "state": "in_progress",
+      "state": "verified",
       "inputs": [
         "docs/development/tasks/AUDIO-BATCH-012.md"
       ],
@@ -285,13 +292,15 @@
         "docs/development/reports/AUDIO-BATCH-012-REPORT.md"
       ],
       "acceptance": "Cues RMS/Rhubarb comparáveis, takes reais e legendas medidas.",
-      "blockers": []
+      "blockers": [
+        "Piper nativo gerou PT-BR 293686 e EN-US 382851 amostras; A/B visual e direitos pendentes."
+      ]
     },
     {
       "id": "VC-012-PIPE",
       "agent": "backend",
       "title": "Timeline de cena histórica com assets reais",
-      "state": "in_progress",
+      "state": "partial",
       "inputs": [
         "docs/development/tasks/ENGINE-BATCH-012.md"
       ],
@@ -300,13 +309,15 @@
         "docs/development/reports/ENGINE-BATCH-012-REPORT.md"
       ],
       "acceptance": "Cena vertical com camadas, cortes, direitos, hashes e handoff para render.",
-      "blockers": []
+      "blockers": [
+        "Integrado em 4e6d923; timeline 012 com relógio silencioso; substituição por voz real no 013."
+      ]
     },
     {
       "id": "VC-012-RENDER",
       "agent": "render",
       "title": "Benchmark real de motor",
-      "state": "in_progress",
+      "state": "partial",
       "inputs": [
         "docs/development/tasks/RENDER-BATCH-012.md"
       ],
@@ -315,13 +326,15 @@
         "docs/development/reports/RENDER-BATCH-012-REPORT.md"
       ],
       "acceptance": "Render verificável com áudio e imagens; bloqueio explícito se indisponível.",
-      "blockers": []
+      "blockers": [
+        "FFmpeg verificado em duas fixtures; HyperFrames runtime bloqueado por dependências e Chrome isolado."
+      ]
     },
     {
       "id": "VC-012-QA",
       "agent": "dashboard",
       "title": "Regressão integrada e observabilidade comercial",
-      "state": "in_progress",
+      "state": "partial",
       "inputs": [
         "docs/development/tasks/DASHBOARD-BATCH-012.md"
       ],
@@ -330,6 +343,83 @@
         "docs/development/reports/DASHBOARD-BATCH-012-REPORT.md"
       ],
       "acceptance": "Testes nativos e checklist de qualidade sem aceite automático.",
+      "blockers": [
+        "Integrado em 4e6d923; regressão nativa da revisão 012 pendente."
+      ]
+    },
+    {
+      "id": "VC-013-ART",
+      "agent": "art",
+      "title": "Expandir a biblioteca de cenários e personagens históricos",
+      "state": "in_progress",
+      "inputs": [
+        "docs/development/tasks/ART-BATCH-013.md"
+      ],
+      "outputs": [
+        "Production/characters",
+        "docs/development/reports/ART-BATCH-013-REPORT.md"
+      ],
+      "acceptance": "Pacote versionado com poses de emus, figura rural, lavoura e conceitos verticais.",
+      "blockers": []
+    },
+    {
+      "id": "VC-013-AUDIO",
+      "agent": "audio",
+      "title": "Handoff de voz real e sound design histórico",
+      "state": "in_progress",
+      "inputs": [
+        "docs/development/tasks/AUDIO-BATCH-013.md"
+      ],
+      "outputs": [
+        "Production/localization",
+        "docs/development/reports/AUDIO-BATCH-013-REPORT.md"
+      ],
+      "acceptance": "WAVs reais, descritor de legendas e cortes, mix local original verificável.",
+      "blockers": []
+    },
+    {
+      "id": "VC-013-PIPE",
+      "agent": "backend",
+      "title": "Integrar cena histórica narrada e planejar episódio",
+      "state": "in_progress",
+      "inputs": [
+        "docs/development/tasks/ENGINE-BATCH-013.md"
+      ],
+      "outputs": [
+        "Production/engines",
+        "docs/development/reports/DEVELOPMENT-BATCH-013-REPORT.md"
+      ],
+      "acceptance": "Timeline real validada, storyboard PT/EN 35–55s com fontes e dependências.",
+      "blockers": []
+    },
+    {
+      "id": "VC-013-RENDER",
+      "agent": "render",
+      "title": "Renderizar primeira cena narrada",
+      "state": "in_progress",
+      "inputs": [
+        "docs/development/tasks/RENDER-BATCH-013.md"
+      ],
+      "outputs": [
+        "Production/engines/adapters",
+        "docs/development/reports/RENDER-BATCH-013-REPORT.md"
+      ],
+      "acceptance": "MP4 vertical com voz real, cortes, legendas, prova de decode e hashes.",
+      "blockers": []
+    },
+    {
+      "id": "VC-013-QA",
+      "agent": "dashboard",
+      "title": "Verificar prontidão e evidências de produção",
+      "state": "in_progress",
+      "inputs": [
+        "docs/development/tasks/DASHBOARD-BATCH-013.md"
+      ],
+      "outputs": [
+        "Production/quality_assurance",
+        "docs/development/reports/DASHBOARD-BATCH-013-REPORT.md"
+      ],
+      "acceptance": "Regressão, evidências por ciclo e gates técnicos, factuais, direitos e humanos.",
       "blockers": []
     }
   ]

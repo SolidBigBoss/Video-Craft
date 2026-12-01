@@ -7,11 +7,14 @@ import {test} from 'node:test';
 import {checkedAsset, readJson, sha256} from '../contracts/scene-timeline.mjs';
 import {hyperframes} from '../engines/adapters/hyperframes.mjs';
 import {prepareHistoricalScene} from '../engines/historical-scene-012.mjs';
+import {prepareHistoricalTake} from '../engines/historical-scene-013.mjs';
 import {buildTimeline} from '../orchestrator/editorial-timeline.mjs';
 
 const art = process.env.VC_HISTORY_012_ART ??
   fileURLToPath(new URL('../../../Video Craft Art/tools/art-batch-010/history-candidate', import.meta.url));
 const cli = fileURLToPath(new URL('../engines/historical-scene-012.mjs', import.meta.url));
+const audio = process.env.VC_HISTORY_013_AUDIO ?? fileURLToPath(
+  new URL('../../../Video Craft Audio/outputs/audio-batch-012-narration', import.meta.url));
 
 function workspace(t) {
   const root = mkdtempSync(resolve('tools/.scene-012-test-'));
@@ -98,4 +101,37 @@ test('parameterized voice verifies containment, hash, signal and measured cue bo
   assert.deepEqual(readJson(join(output, 'storyboard.json')).placeholder_assets, []);
   assert.match(readFileSync(checkedAsset(output, voiced.assets.find(asset => asset.id === 'legenda-1')), 'utf8'),
     /É uma prova técnica/);
+});
+
+test('batch 013 preserves the real takes and localizes the reveal edit', t => {
+  const root = workspace(t);
+  const manifest = readJson(join(audio, 'manifest.json'));
+  for (const locale of ['pt-BR', 'en-US']) {
+    const episode = join(root, locale);
+    const timeline = prepareHistoricalTake(art, audio, episode, locale);
+    const {audio: voice, timing, shots} = readJson(join(episode, 'handoff.json'));
+    const storyboard = readJson(join(episode, 'storyboard.json'));
+    const take = manifest.locales[locale];
+    assert.equal(timeline.status, 'draft');
+    assert.equal(timeline.locale, locale);
+    assert.deepEqual(storyboard.placeholder_assets, []);
+    assert.equal(voice.samples, take.samples);
+    assert.equal(timeline.duration_frames, Math.ceil(take.samples / 1600));
+    assert.deepEqual(timeline.assets.filter(asset => asset.type === 'audio').map(asset => asset.id), ['narration']);
+    assert.equal(sha256(checkedAsset(episode, timeline.assets.find(asset => asset.id === 'narration'))),
+      take.wav.sha256);
+    assert.deepEqual(shots.map(shot => shot.id), ['campo-de-trigo', 'reacao-rural', 'emus-no-campo']);
+    assert.deepEqual(timeline.scenes[0].shots.slice(0, 2).map(shot => shot.interval.end),
+      timing.cuts.map(sample => sample / 1600));
+    assert.equal(timing.cut_basis, 'editorial');
+    assert.equal(timing.caption_basis, 'estimated');
+    const labels = timeline.captions.map(cue => {
+      const asset = timeline.assets.find(asset => asset.id === cue.asset);
+      const [disclosure, label] = readFileSync(checkedAsset(episode, asset), 'utf8').split('\n');
+      assert.equal(disclosure, locale === 'pt-BR' ? 'Reconstituição ilustrada' : 'Illustrated reenactment');
+      return label;
+    });
+    assert.equal(labels.join(' '), take.text);
+    assert.throws(() => prepareHistoricalTake(art, audio, episode, locale), {code: 'EEXIST'});
+  }
 });

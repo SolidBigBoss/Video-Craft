@@ -71,9 +71,11 @@ function hasSignal(bytes) {
 
 function readVoice(manifestPath) {
   const metadata = readJson(manifestPath);
-  const {locale, path, sha256, origin, license, cuts, captions} = metadata;
-  assert(locale === 'pt-BR' && typeof origin === 'string' && origin.trim() &&
-    typeof license === 'string' && license.trim(), 'Expected PT-BR voice provenance');
+  const {locale, path, sha256, origin, license, cuts, captions, edit, timing_evidence} = metadata;
+  assert(edit === undefined || edit === 'wheatbelt-013', 'Unknown historical edit');
+  assert((locale === 'pt-BR' || (edit === 'wheatbelt-013' && locale === 'en-US')) &&
+    typeof origin === 'string' && origin.trim() &&
+    typeof license === 'string' && license.trim(), 'Expected supported locale and voice provenance');
   const file = containedFile(realpathSync(dirname(resolve(manifestPath))), path);
   assert(statSync(file).size <= 3 * 1024 * 1024, 'Voice file exceeds size limit');
   const bytes = readFileSync(file);
@@ -91,7 +93,13 @@ function readVoice(manifestPath) {
     'Expected a 6–10 s PCM16 voice take at 48 kHz with signal');
   assert(Array.isArray(cuts) && cuts.length === 2 && cuts.every(Number.isSafeInteger) &&
     cuts[0] > 0 && cuts[0] < cuts[1] && cuts[1] < samples, 'Invalid voice cut samples');
-  return {bytes, samples, draft: false, cuts, captions: measured.captions, origin, license};
+  if (edit === 'wheatbelt-013') {
+    assert(timing_evidence?.duration_samples === samples &&
+      timing_evidence.cut_basis === 'editorial' &&
+      ['estimated', 'measured'].includes(timing_evidence.caption_basis), 'Invalid timing evidence');
+  }
+  return {bytes, samples, draft: false, cuts, captions: measured.captions, origin, license,
+    locale, edit, timing_evidence};
 }
 
 function shots(art, timing) {
@@ -115,10 +123,15 @@ function shots(art, timing) {
       layer('trabalhador', 'farm-worker', 4, 472, 1410, 0.89),
       layer('sacos', 'grain-sacks', 5, 715, 1440, 0.74)]},
   ];
-  return plans.map(({id, x, y, zoom, layers}, index) => ({
-    id, camera: {position: {x, y}, zoom}, layers, actions: [],
-    end_sample: [...timing.cuts, timing.samples][index],
-  }));
+  if (timing.edit === 'wheatbelt-013') {
+    plans[0].layers.pop();
+    return [plans[0], plans[2], plans[1]].map(shot);
+  }
+  return plans.map(shot);
+  function shot({id, x, y, zoom, layers}, index) {
+    return {id, camera: {position: {x, y}, zoom}, layers, actions: [],
+      end_sample: [...timing.cuts, timing.samples][index]};
+  }
 }
 
 export function prepareHistoricalScene(artRoot, output, voiceManifest) {
@@ -144,14 +157,15 @@ export function prepareHistoricalScene(artRoot, output, voiceManifest) {
   assets.push(asset(timingId, 'audio', 'wav', timing.bytes, timing.origin, timing.license));
   const captions = timing.captions.map(({start, end, label}, index) => {
     const id = 'legenda-' + (index + 1);
-    const disclosure = timing.draft ? 'Rascunho · reconstituição ilustrada' : 'Reconstituição ilustrada';
+    const disclosure = timing.locale === 'en-US' ? 'Illustrated reenactment' :
+      timing.draft ? 'Rascunho · reconstituição ilustrada' : 'Reconstituição ilustrada';
     assets.push(asset(id, 'text', 'txt', disclosure + '\n' + label, source, 'Redação interna, revisão pendente'));
     return {asset: id, start_sample: start, end_sample: end};
   });
   const scene = {
     schema_version: 'editorial-1', project: 'video-craft', episode: 'guerra-dos-emus', version: '1.0.0',
     status: 'draft', dimensions: {width: 1080, height: 1920}, fps: {numerator: 30, denominator: 1},
-    locale: 'pt-BR', style_profile: {id: 'historical-illustration', version: '1.0.0'},
+    locale: timing.locale ?? 'pt-BR', style_profile: {id: 'historical-illustration', version: '1.0.0'},
     engine_profile: {id: 'static-composition', version: '1.0.0'},
     requires: ['image', 'cut', 'camera', 'transform', 'text', 'captions', 'audio'],
     timing_audio: timingId, placeholder_assets: timing.draft ? [timingId] : [],
@@ -160,16 +174,22 @@ export function prepareHistoricalScene(artRoot, output, voiceManifest) {
   const timeline = buildTimeline(scene, root);
   write('art-manifest.json', manifest);
   json('storyboard.json', scene);
+  const purposes = timing.edit === 'wheatbelt-013' ? {
+    'campo-de-trigo': 'Situar a lavoura em plano aberto antes da revelação das aves.',
+    'reacao-rural': 'Apresentar os agricultores por meio de uma figura rural composta.',
+    'emus-no-campo': 'Revelar duas poses de emu entre as camadas da lavoura.',
+  } : {
+    'campo-de-trigo': 'Situar o Wheatbelt em vista ampla, com cerca e ave distante.',
+    'emus-no-campo': 'Aproximar duas poses de emu e relacionar as aves à lavoura.',
+    'reacao-rural': 'Mostrar o impacto rural por meio de uma figura composta e sacos de grãos.',
+  };
   json('handoff.json', {
     art_manifest_sha256: manifestHash, art_review: catalog.review, rights_review: 'pending',
     audio: {asset: timingId, status: timing.draft ? 'timing-only' : 'voice-candidate',
       sample_rate: rate, samples: timing.samples},
+    ...(timing.edit && {timing: {...timing.timing_evidence, cuts: timing.cuts, captions: timing.captions}}),
     sources: [{path: source, beats: ['wheat', 'control']}],
-    shots: [
-      {id: 'campo-de-trigo', purpose: 'Situar o Wheatbelt em vista ampla, com cerca e ave distante.'},
-      {id: 'emus-no-campo', purpose: 'Aproximar duas poses de emu e relacionar as aves à lavoura.'},
-      {id: 'reacao-rural', purpose: 'Mostrar o impacto rural por meio de uma figura composta e sacos de grãos.'},
-    ],
+    shots: scene.scenes[0].shots.map(({id}) => ({id, purpose: purposes[id]})),
   });
   // Written last so a failed preparation cannot be mistaken for a usable fixture.
   json('timeline.json', timeline);

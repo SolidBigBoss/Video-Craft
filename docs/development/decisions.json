@@ -136,6 +136,24 @@
         "docs/development/reports/ART-BATCH-011-REPORT.md"
       ],
       "next": "Comparar pranchas 012 e produzir cena histórica com timeline real."
+    },
+    {
+      "id": "DEC-009",
+      "date": "2026-12-01",
+      "source": "Aceite provisório e delegação do usuário",
+      "request": "Narrador aceitável por enquanto; continuar produção, revisitar melhorias no futuro; maior autonomia de estruturação.",
+      "decision": "Congelar candidato 012 (manifesto 64dca78054c6dc16be7286b1714e4d573f3db0549d7dee75cd9807d60a108f02). Priorizar cena real e episódio; FFmpeg estático como fallback imediato, HyperFrames em avaliação.",
+      "rationale": "Evitar retrabalho em arte aceita e desbloquear a produção sem depender de runtime indisponível.",
+      "status": "in_progress",
+      "alternatives": [
+        "Continuar refinamento do narrador",
+        "Aguardar HyperFrames antes de renderizar"
+      ],
+      "evidence": [
+        "docs/development/reports/ART-BATCH-012-REPORT.md",
+        "docs/development/reports/RENDER-BATCH-012-REPORT.md"
+      ],
+      "next": "Produzir cena vertical com voz real e ampliar storyboard; revisões factuais, direitos e aprovação humana mantidas."
     }
   ]
 }
