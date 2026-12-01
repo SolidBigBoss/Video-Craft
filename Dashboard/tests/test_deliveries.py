@@ -1,10 +1,9 @@
 import unittest
 from pathlib import Path
 from stat import S_IFREG
-from stat import S_IFREG
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 from Dashboard.deliveries import availability, delivery_snapshot
 
@@ -19,8 +18,15 @@ class DeliveryTests(unittest.TestCase):
             preview.parent.mkdir(parents=True)
             with patch("Dashboard.deliveries.availability", return_value="missing") as check:
                 rows = delivery_snapshot(config, dashboard)
-                self.assertEqual(rows[-2]["state"], "not configured")
-                check.assert_called_once()
+                self.assertTrue(all(row["state"] == "not configured" for row in rows if row["task"] != "QA"))
+                self.assertEqual(check.call_args_list, [
+                    call(dashboard / f"docs/development/reports/DASHBOARD-BATCH-{cycle}-REPORT.md")
+                    for cycle in ("013", "014")
+                ])
+                self.assertEqual(len(rows), len({row["path"] for row in rows}))
+                for locale in ("pt-BR", "en-US"):
+                    self.assertIn(f"Video Craft Render/tools/render-batch-014/episode-{locale}.mp4",
+                                  {row["path"] for row in rows if row["cycle"] == "014"})
             config.include_studio_deliveries = True
             for content, state in ((None, "missing"), (b"", "invalid"), (b"fixture", "available")):
                 if content is not None:
@@ -34,12 +40,6 @@ class DeliveryTests(unittest.TestCase):
         with patch.object(Path, "resolve", return_value=Path("elsewhere/preview.mp4")), patch.object(Path, "lstat") as stat:
             self.assertEqual(availability(path), "invalid")
             stat.assert_not_called()
-
-    def test_rejects_hardlinked_files(self):
-        path = Path("Video Craft/preview.mp4")
-        info = SimpleNamespace(st_mode=S_IFREG, st_size=16, st_nlink=2)
-        with patch.object(Path, "resolve", return_value=path), patch.object(Path, "lstat", return_value=info):
-            self.assertEqual(availability(path), "invalid")
 
     def test_rejects_hardlinked_files(self):
         path = Path("Video Craft/preview.mp4")
