@@ -16,7 +16,7 @@ DELIVERIES = (
     ("013", "RENDER", "Prévia mix-review-v2", " Render", "tools/render-batch-013/preview-pt-BR-mix-review-v2.mp4"),
     ("013", "QA", "Relatório e checklists", None, "docs/development/reports/DASHBOARD-BATCH-013-REPORT.md"),
     ("014", "ÁUDIO", "Manifesto dos 12 takes", " Audio", "outputs/episode-batch-014-voices/manifest.json"),
-    ("014", "ARTE", "Manifesto de arte histórica", " Art", "tools/art-batch-014/history-candidate/manifest.json"),
+    ("014", "ARTE", "Manifesto de arte histórica", " Art", "tools/outputs/art-batch-014/history-candidate/manifest.json"),
     *(
         ("014", task, f"{label} {locale}", sibling, path.format(locale=locale))
         for locale in ("pt-BR", "en-US")
@@ -30,6 +30,25 @@ DELIVERIES = (
         )
     ),
     ("014", "QA", "Relatório e checklists", None, "docs/development/reports/DASHBOARD-BATCH-014-REPORT.md"),
+    ("015", "ARTE", "Prancha de propostas", " Art", "tools/outputs/art-batch-015/scene-concepts.png"),
+    ("015", "ARTE", "Manifesto de conceitos", " Art", "tools/outputs/art-batch-015/concept-manifest.json"),
+    *(
+        ("015", task, f"{label} {locale}", sibling, path.format(locale=locale))
+        for locale in ("pt-BR", "en-US")
+        for task, label, sibling, path in (
+            ("CENA", "Timeline", "", "tools/episode-batch-015/{locale}/timeline.json"),
+            ("CENA", "Handoff", "", "tools/episode-batch-015/{locale}/handoff.json"),
+            ("CENA", "Legendas SRT", "", "tools/episode-batch-015/{locale}/captions.srt"),
+            ("ÁUDIO", "Manifesto do mix opcional", " Audio", "outputs/episode-batch-015-audio/{locale}/manifest.json"),
+            ("RENDER", "Episódio com mix", " Render", "tools/render-batch-015/episode-{locale}.mp4"),
+        )
+    ),
+    ("015", "QA", "Relatório e checklists", None, "docs/development/reports/DASHBOARD-BATCH-015-REPORT.md"),
+)
+
+LEGACY_RENDER_BLOCKER = (
+    "Rasterizador Windows legado bloqueado por Code Integrity. "
+    "A revisão usa os masters do adaptador static-ffmpeg."
 )
 
 
