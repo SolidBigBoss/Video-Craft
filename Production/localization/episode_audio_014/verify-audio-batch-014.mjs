@@ -4,15 +4,21 @@ import { outputRoot } from '../audio-batch-012.mjs';
 import { decode, ff, measure, safeRead } from '../retro-audio.mjs';
 import { digest } from '../retro-voice.mjs';
 
-const [executable] = process.argv.slice(2);
+const [executable, mixName = 'episode-batch-014-audio',
+  handoffName = 'episode-batch-014-audio-handoff'] = process.argv.slice(2);
+const replayName = /^episode-batch-014-audio(?:-[a-z0-9]+)*$/;
+assert(executable && process.argv.length <= 5 && replayName.test(handoffName) &&
+  (replayName.test(mixName) || mixName === 'episode-batch-015-audio'),
+  'Usage: node verify-audio-batch-014.mjs FFMPEG [MIX_DIRECTORY [HANDOFF_DIRECTORY]]');
 const read = path => JSON.parse(safeRead(path));
 const frozen = join(outputRoot, 'episode-batch-014-voices');
 const input = read(join(frozen, 'manifest.json'));
-const root = join(outputRoot, 'episode-batch-014-audio');
+const root = join(outputRoot, mixName);
 for (const [locale, voice] of Object.entries(input.locales)) {
   const dir = join(root, locale);
   const m = read(join(dir, 'manifest.json'));
-  const early = join(outputRoot, 'episode-batch-014-audio-handoff', locale);
+  assert.match(locale, /^(pt-BR|en-US)$/);
+  const early = join(outputRoot, handoffName, locale);
   const handoff = read(join(early, 'manifest.json'));
   assert.equal(m.status, 'candidate');
   assert.equal(m.independent_qa, 'pending');
