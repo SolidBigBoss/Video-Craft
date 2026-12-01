@@ -141,3 +141,24 @@ test("art report availability is independent of process and approval", () => {
   assert.match(text, /ART-BATCH-011-REPORT.md.*aceite humano sem confirmação/);
   assert.match(text, /ART-BATCH-012-REPORT.md/);
 });
+
+test("deliveries group cycles and display filenames without creating file links", () => {
+  const makeNode = tag => ({
+    tag, children: [], append(...children) { this.children.push(...children); },
+    replaceChildren(...children) { this.children = children; },
+    setAttribute() {}, addEventListener() {},
+  });
+  const output = makeNode("div");
+  sandbox.document = {createElement: makeNode, getElementById: () => output};
+  sandbox.renderDeliveries([
+    {cycle: "012", task: "ÁUDIO", label: "Voz", state: "available", path: "Video Craft Audio/voz.wav"},
+    {cycle: "013", task: "RENDER", label: "Prévia", state: "missing", path: "Video Craft Render/preview.mp4"},
+  ]);
+  assert.deepEqual(output.children.filter(node => node.tag === "h3").map(node => node.textContent),
+    ["Ciclo 012", "Ciclo 013"]);
+  const walk = node => [node, ...node.children.flatMap(walk)];
+  const nodes = walk(output);
+  assert.ok(nodes.some(node => node.textContent === "RENDER · Prévia · Ausente"));
+  assert.ok(nodes.some(node => node.tag === "code" && node.textContent === "Video Craft Audio/voz.wav"));
+  assert.ok(nodes.every(node => node.tag !== "a"));
+});

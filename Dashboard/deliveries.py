@@ -1,0 +1,41 @@
+"""Project metadata for the approved local deliverables."""
+
+import stat
+
+
+DELIVERIES = (
+    ("012", "ARTE", "Manifesto do narrador", " Art", "tools/rig-batch-012/narrator-candidate/manifest.json"),
+    ("012", "ÁUDIO", "Manifesto da voz", " Audio", "outputs/audio-batch-012-narration/manifest.json"),
+    ("012", "ÁUDIO", "Voz PT-BR", " Audio", "outputs/audio-batch-012-narration/voice-pt-BR.wav"),
+    ("012", "ÁUDIO", "Voz EN-US", " Audio", "outputs/audio-batch-012-narration/voice-en-US.wav"),
+    ("013", "CENA", "Timeline PT-BR", "", "tools/scene-batch-013/pt-BR/timeline.json"),
+    ("013", "CENA", "Handoff PT-BR", "", "tools/scene-batch-013/pt-BR/handoff.json"),
+    ("013", "CENA", "Handoff PT-BR", "", "tools/scene-batch-013/pt-BR/handoff.json"),
+    ("013", "RENDER", "Prévia PT-BR", " Render", "tools/render-batch-013/preview-pt-BR.mp4"),
+    ("013", "QA", "Relatório e checklists", None, "docs/development/reports/DASHBOARD-BATCH-013-REPORT.md"),
+)
+
+
+def availability(path):
+    try:
+        if path.resolve(strict=True) != path:
+            return "invalid"
+        details = path.lstat()
+        regular = stat.S_ISREG(details.st_mode) and details.st_nlink == 1
+        return "available" if regular and details.st_size else "invalid"
+    except FileNotFoundError:
+        return "missing"
+    except (OSError, RuntimeError):
+        return "unknown"
+
+
+def delivery_snapshot(config, dashboard_root):
+    source = config.source_root
+    enabled = getattr(config, "include_studio_deliveries", False) and source.name == "Video Craft"
+    rows = []
+    for cycle, task, label, sibling, relative in DELIVERIES:
+        root = dashboard_root if sibling is None else source.with_name("Video Craft" + sibling)
+        state = availability(root / relative) if sibling is None or enabled else "not configured"
+        rows.append({"cycle": cycle, "task": task, "label": label, "state": state,
+                     "path": f"{root.name}/{relative}"})
+    return rows
