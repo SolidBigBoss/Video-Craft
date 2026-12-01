@@ -8,6 +8,8 @@ import { cueManifest, readJson, rigSource, validatePlan } from './contract.mjs';
 
 const [input, destination, backend = 'windows'] = process.argv.slice(2);
 if (!input || !destination || !['windows', 'huashu'].includes(backend)) throw new Error('Usage: node render.mjs PLAN NEW_OUTPUT_DIRECTORY [windows|huashu]');
+// This legacy backend builds an unsigned executable rejected by Windows Code Integrity.
+if (backend === 'windows') throw new Error('Legacy Windows rasterizer retired: use the supported scene-timeline static FFmpeg adapter. No executable was launched.');
 const plan = validatePlan(readJson(input));
 const output = resolve(destination);
 mkdirSync(output);

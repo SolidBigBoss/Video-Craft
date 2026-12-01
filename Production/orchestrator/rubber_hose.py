@@ -36,6 +36,8 @@ def draft_slot(root):
 
 
 def render_visual_draft(root, backend="windows"):
+    if backend == "windows":
+        raise RuntimeError("Legacy Windows rasterizer retired: use the supported scene-timeline static FFmpeg adapter.")
     root = root.resolve(strict=True)
     if not draft_slot(root):
         raise ValueError("Rubber Hose requires ready dependencies and an available render slot or an existing visual draft")

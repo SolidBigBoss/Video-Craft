@@ -54,7 +54,7 @@ test('poses are deterministic, articulated and bounded', () => {
 });
 
 test('real multi-scene Windows encode, decode, contact sheet, SHA-256 and isolated destination',
-  {skip: process.platform !== 'win32'}, () => {
+  {skip: 'Retired unsigned Windows rasterizer; use static-ffmpeg integration tests'}, () => {
     const outputs = new URL('../logs/tests/', import.meta.url);
     mkdirSync(outputs, {recursive: true});
     const run = mkdtempSync(join(fileURLToPath(outputs), 'pilot-005-smoke-'));
@@ -87,3 +87,17 @@ test('real multi-scene Windows encode, decode, contact sheet, SHA-256 and isolat
     assert.notEqual(launch(invalid).status, 0);
     assert.equal(existsSync(invalid), false);
   });
+
+test('retired Windows rasterizer fails before creating a project or launching a binary', () => {
+  const outputs = new URL('../logs/tests/', import.meta.url);
+  mkdirSync(outputs, {recursive: true});
+  const root = mkdtempSync(join(fileURLToPath(outputs), 'retired-rasterizer-'));
+  const input = join(root, 'plan.json');
+  const output = join(root, 'output');
+  writeFileSync(input, JSON.stringify(fixture()));
+  const render = fileURLToPath(new URL('render.mjs', engine));
+  const result = spawnSync(process.execPath, [render, input, output], {encoding:'utf8', timeout:10000});
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /Legacy Windows rasterizer retired/);
+  assert.equal(existsSync(output), false);
+});

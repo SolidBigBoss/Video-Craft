@@ -16,7 +16,11 @@ class RubberHosePipelineTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "version 1"):
             scene_plan({"characters.json": {}, "storyboard.json": {}})
 
-    @unittest.skipUnless(os.name == "nt" and shutil.which("node"), "Requires Windows and Node")
+    def test_retired_windows_backend_rejects_before_io(self):
+        with self.assertRaisesRegex(RuntimeError, "Legacy Windows rasterizer retired"):
+            render_visual_draft(Path("nonexistent-legacy-render"))
+
+    @unittest.skip("Retired unsigned Windows rasterizer; see static FFmpeg integration tests")
     def test_real_render_handoff_stays_draft_and_invalidates_after_edit(self):
         logs = Path(__file__).resolve().parents[1] / "logs" / "tests"
         logs.mkdir(parents=True, exist_ok=True)
