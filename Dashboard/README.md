@@ -23,3 +23,7 @@ node Dashboard/tests/smoke_browser.cjs --fixture $chromium
 ```
 
 O smoke integrado requer os caminhos de um Python e Chromium instalados. O modo `--fixture` usa um servidor Node temporário em loopback com dados de teste para verificar a interface.
+
+## Relatórios de arte 011 e 012
+
+A seção Agentes mostra os dois nomes fixos e a disponibilidade local, inclusive quando a execução não aparece no histórico. Para consultar também os relatórios ainda no worktree de arte, inicie o servidor a partir do checkout Monitor com `python -B -m Dashboard --source-root '../Video Craft' --include-art-worktree`. A raiz de consulta tem precedência. A opção procura somente os relatórios 011 e 012 em `Video Craft Art/docs/development/reports/`, ao lado de `Video Craft`. A API retorna nome, localização lógica, data e estado. Abra o Markdown diretamente no checkout indicado pelo painel.

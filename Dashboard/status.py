@@ -241,8 +241,9 @@ def development_runs(root, stale_after):
     return {"state": state, "modified": timestamp(modified), "invalid_records": invalid}, rows
 
 
-def development_status(root, stale_after):
+def development_status(root, stale_after, include_art_worktree=False):
     registry, runs = development_runs(root, stale_after)
+    art = art_reports(root, include_art_worktree)
     numbers = sorted({batch for batch, _ in runs}, key=int, reverse=True)
     batches = []
     for number in numbers[:HISTORY_LIMIT]:
@@ -273,11 +274,12 @@ def development_status(root, stale_after):
                         process = "observed" if difference <= 2 else "different process"
             agents[agent] = {
                 "run": run, "finished_at": finished, "process": process, "log": log,
-                "report": run_report(root, agent, number),
+                "report": run_report(root, agent, number, art),
                 "roadmap_task": BATCH_009_TASKS.get(agent, (run or {}).get("task_id")) if number == "009" else (run or {}).get("task_id"),
             }
         batches.append({"number": number, "agents": agents})
-    return {"registry": registry, "current_batch": numbers[0] if numbers else None, "batches": batches}
+    return {"registry": registry, "current_batch": numbers[0] if numbers else None,
+            "batches": batches, "art_reports": art}
 
 
 def bounded_command(args, limit, *, env=None):
@@ -411,7 +413,23 @@ def report_status(root, *parts):
         return {"state": "unknown"}
 
 
-def run_report(root, agent, batch):
+def art_reports(root, include_art_worktree=False):
+    """Project fixed report metadata even when there is no launcher record."""
+    reports = {}
+    for batch in ("011", "012"):
+        parts = ("docs", "development", "reports", f"ART-BATCH-{batch}-REPORT.md")
+        report = report_status(root, *parts)
+        location = "source"
+        if report["state"] == "missing" and include_art_worktree:
+            report = report_status(root.parent, "Video Craft Art", *parts)
+            location = "art-worktree"
+        reports[batch] = {**report, "location": location}
+    return reports
+
+
+def run_report(root, agent, batch, art=None):
+    if agent == "art" and art and batch in art and art[batch]["state"] != "missing":
+        return art[batch]
     prefix = "PILOT" if agent == "backend" and batch == "003" else REPORT_PREFIXES[agent]
     name = f"{prefix}-BATCH-{batch}-REPORT.md"
     result = report_status(root, "docs", "development", "reports", name)
@@ -533,12 +551,15 @@ def snapshot(config):
         episode["pilot_review"] = pilot_review_status(config.source_root)
     episode["qa"] = "ready" if episode["stages"].get("quality-assurance") == "ready" else "pending"
     episode["dependencies"] = {stage: dependencies for stage, (_, dependencies) in STAGES.items()}
+    development = development_status(
+        config.source_root, config.stale_after, getattr(config, "include_art_worktree", False)
+    )
     return {
         "updated": datetime.now(timezone.utc).isoformat(),
         "git": git_status(config.source_root),
         "episode": {"channel": config.channel, "id": config.episode, **episode},
         "events": recent(config.source_root, (*parts, "events.jsonl"), config.stale_after, events=True),
-        "development": development_status(config.source_root, config.stale_after),
+        "development": development,
         "dashboard_git": git_status(WORKTREE),
         "roadmap": roadmap_status(config.source_root),
         "process": process_status(config.process_pid, config.process_exe),

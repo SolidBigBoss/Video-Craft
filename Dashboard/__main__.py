@@ -93,6 +93,8 @@ def parse_args(argv=None):
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--stale-after", type=int, default=3600, metavar="SECONDS")
     parser.add_argument("--planning-stale-days", type=int, default=7, metavar="DAYS")
+    parser.add_argument("--include-art-worktree", action="store_true",
+                        help="read metadata for ART-BATCH-011/012 from sibling Video Craft Art")
     parser.add_argument("--process-pid", type=int)
     parser.add_argument("--process-exe", type=Path)
     config = parser.parse_args(argv)
@@ -111,6 +113,8 @@ def parse_args(argv=None):
             config.process_exe = config.process_exe.resolve()
     except (OSError, RuntimeError):
         parser.error("a configured path could not be resolved")
+    if config.include_art_worktree and config.source_root.name != "Video Craft":
+        parser.error("--include-art-worktree requires the coordinator's Video Craft source root")
     return config
 
 

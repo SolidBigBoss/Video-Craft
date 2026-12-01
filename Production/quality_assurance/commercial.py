@@ -51,7 +51,8 @@ def _rubric(scores):
 def evaluate(root, episode, stages, current_hashes):
     """Project a safe result from validated stage states and exact manifest hashes."""
     domains = dict.fromkeys((*CHECKS, "authorization"), "pending")
-    result = {"schema_version": 1, "state": "blocked", "domains": domains, "score": None, "blockers": []}
+    result = {"schema_version": 1, "state": "blocked", "domains": domains, "score": None,
+              "revision": None, "manifest_sha256": None, "blockers": []}
     blockers = result["blockers"]
     try:
         manifest, manifest_hash = _read(root, f"{DIRECTORY}/manifest.json")
@@ -73,6 +74,7 @@ def evaluate(root, episode, stages, current_hashes):
         blockers.append("manifest-invalid")
         return result
 
+    result.update(revision=revision, manifest_sha256=manifest_hash)
     if any(stages.get(stage) != "ready" for stage in STAGES):
         blockers.append("pipeline-not-ready")
     elif inputs != current_hashes:
