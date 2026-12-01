@@ -65,7 +65,9 @@ O painel avalia o gate em `GET /api/status`, junto aos estados atuais do orquest
 | `commercial-qa/evidence/{technical,factual,rights,editorial}.json` | Mesmos `schema_version`, `episode_id`, `revision` e `inputs`, mais `reviewer` e `checks`. Cada check exige `status` (`pass`, `fail` ou `pending`) e `finding` de até 1000 caracteres com evidência ou justificativa. O domínio editorial exige `scores` quando todos os checks passam. |
 | `commercial-qa/authorization.json` | Mesmo `schema_version`, `episode_id` e `revision`, mais `manifest_sha256`, `human_reviewer`, `finding` e `decision` (`approve` ou `reject`). A pessoa responsável registra a decisão após revisar os arquivos vinculados. |
 
-Os hashes são calculados sobre os bytes integrais de cada JSON. Edite os relatórios antes do manifesto e registre a autorização depois que o manifesto estiver finalizado. Arquivos de até 1 MiB devem usar UTF-8, com ou sem BOM. O painel expõe apenas vereditos, nota e códigos de impedimento. As chaves exatas dos checks estão em [commercial.py](commercial.py).
+Os hashes são calculados sobre os bytes integrais de cada JSON. Edite os relatórios antes do manifesto e registre a autorização depois que o manifesto estiver finalizado. Arquivos de até 1 MiB devem usar UTF-8, com ou sem BOM. O painel expõe a revisão, o SHA-256 do manifesto, os vereditos, a nota registrada e os códigos de impedimento. As chaves exatas dos checks estão em [commercial.py](commercial.py).
+
+Ao substituir uma revisão, preserve uma cópia local de seus arquivos comerciais e um índice dos manifestos e artefatos avaliados, identificados por revisão e SHA-256. Preserve os bytes da decisão junto ao manifesto correspondente. Use um novo identificador para o próximo pacote e peça uma nova decisão. Se os bytes dos artefatos ou do manifesto divergirem, registre a tentativa como pendente ou bloqueada. Para o roteiro de revisão dos candidatos 008/010/011/012, consulte [o relatório do lote 012](../../docs/development/reports/DASHBOARD-BATCH-012-REPORT.md).
 
 ## Critérios bloqueantes
 

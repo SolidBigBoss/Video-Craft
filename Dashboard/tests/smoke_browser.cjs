@@ -69,7 +69,14 @@ async function fixtureServer() {
   const file = {state: "available", modified: now};
   const stages = Object.fromEntries(["content-research", "script-engine", "art-direction", "character-design",
     "audio-engine", "storyboard-engine", "rendering-engine", "quality-assurance", "publishing"].map(id => [id, "waiting"]));
-  const development = {registry: file, current_batch: "009", batches: [{number: "009", agents: {
+  const development = {registry: file, current_batch: "010",
+    art_reports: {"011": {...file, location: "source"}, "012": {state: "missing"}},
+    batches: [{number: "010", agents: Object.fromEntries(
+      ["backend", "audio", "dashboard", "art", "render"].map(agent => [agent, {
+        run: {pid: 123, started_at: now}, process: "finished",
+        log: {...file, items: [], exit_code: agent === "audio" ? 1 : 0},
+        report: {state: "missing"},
+      }]))}, {number: "009", agents: {
     dashboard: {roadmap_task: "VC-009-DASH", run: {pid: 123, started_at: now}, process: "finished",
       log: {...file, items: [], exit_code: 0, activity: [{kind: "feedback", text: "Verificação pública"}]},
       report: {state: "missing"}},
@@ -79,7 +86,10 @@ async function fixtureServer() {
     process: {state: "not configured"}, events: {...file, items: []},
     episode: {channel: "canal-historia", id: "guerra-dos-emus", ...file, stages,
       dependencies: Object.fromEntries(Object.keys(stages).map(id => [id, []])),
-      qa: "pending", pilot_target_seconds: 42, pilot_treatment: {state: "missing"}, sample: {state: "missing"}},
+      qa: "pending", pilot_target_seconds: 42, pilot_treatment: {state: "missing"}, sample: {state: "missing"},
+      commercial_gate: {schema_version: 1, state: "blocked", revision: "fixture",
+        manifest_sha256: "a".repeat(64), score: null, blockers: ["authorization-pending"],
+        domains: {technical: "pass", factual: "pending", rights: "pending", editorial: "pending", authorization: "pending"}}},
   };
   const data = {stale_days: 7,
     decisions: {...file, state: "stale", path: "docs/development/decisions.json", document: entries},
@@ -190,6 +200,8 @@ async function smoke(python, chromium, sourceRoot) {
         ? (a.log.exit_code === 0 ? "finished" : "failed")
         : a.run && ["observed","running"].includes(a.process) ? "running" : "unknown"));
     assert.equal(await evaluate('document.querySelectorAll("#history section").length'), Math.max(0, batches.length - 1));
+    assert.match(await evaluate('document.querySelector("#art-reports").textContent'),
+      /ART-BATCH-011-REPORT\.md.*ART-BATCH-012-REPORT\.md/s);
     assert.equal(await evaluate('document.querySelectorAll("#episode article").length'), 9);
     assert.equal(await evaluate('document.querySelectorAll("#planning article").length'),
       (planning.roadmap.document?.tasks.length ?? 0) + (planning.roadmap.document?.milestones.length ?? 0));
@@ -216,6 +228,9 @@ async function smoke(python, chromium, sourceRoot) {
     await cdp.send("Input.dispatchKeyEvent", {type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13});
     assert.equal(await evaluate("document.activeElement.id"), "conteudo");
     if (fixture) {
+      assert.equal(agents.length, 5);
+      assert.match(await evaluate('document.querySelector("#episode").textContent'), /SHA-256 do manifestoa{64}/);
+      assert.match(await evaluate('document.querySelector("#art-reports").textContent'), /aceite humano sem confirmação/);
       assert.equal(await evaluate('document.querySelector("#decisions img") === null'), true);
       assert.equal(await evaluate('document.querySelector("#decisions").textContent.includes("<img")'), true);
       assert.equal(await evaluate('document.querySelectorAll(\'#decisions a[href^="javascript:"]\').length'), 0);

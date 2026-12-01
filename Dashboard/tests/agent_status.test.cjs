@@ -114,11 +114,30 @@ test("commercial gate renders high score and pending authorization separately", 
   });
   sandbox.document = {createElement: makeNode};
   const blockers = [];
+  const digest = "a".repeat(64);
   const card = sandbox.renderCommercialGate({schema_version: 1, state: "blocked", score: 9.5,
+    revision: "r2", manifest_sha256: digest,
     domains: {technical: "pass", factual: "pass", rights: "pass", editorial: "pass", authorization: "pending"},
     blockers: ["authorization-pending"]}, blockers);
   const walk = node => [node.textContent, ...node.children.flatMap(walk)];
   assert.ok(walk(card).includes("Bloqueado"));
   assert.ok(walk(card).includes("Nota editorial ponderada · 9,5 / 10"));
+  assert.ok(walk(card).includes("r2"));
+  assert.ok(walk(card).includes(digest));
   assert.match(blockers[0], /Aguardando autorização humana/);
+});
+
+test("art report availability is independent of process and approval", () => {
+  const makeNode = () => ({
+    children: [], append(...children) { this.children.push(...children); },
+    replaceChildren(...children) { this.children = children; },
+  });
+  const output = makeNode();
+  sandbox.document = {createElement: makeNode, getElementById: () => output};
+  sandbox.renderArtReports({"011": {state: "available", location: "source",
+    modified: "2026-11-29T12:00:00Z"}});
+  const walk = node => [node.textContent, ...node.children.flatMap(walk)].filter(Boolean);
+  const text = walk(output).join(" ");
+  assert.match(text, /ART-BATCH-011-REPORT.md.*aceite humano sem confirmação/);
+  assert.match(text, /ART-BATCH-012-REPORT.md/);
 });

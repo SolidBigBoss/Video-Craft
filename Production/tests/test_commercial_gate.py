@@ -41,6 +41,7 @@ class CommercialGateTests(unittest.TestCase):
                 "decision": decision, "human_reviewer": "Revisão humana",
                 "finding": "Fixture privada", "manifest_sha256": checksum,
             })
+        return checksum
 
     def gate(self):
         return commercial.evaluate(self.root, "fixture", self.stages, self.inputs)
@@ -51,9 +52,11 @@ class CommercialGateTests(unittest.TestCase):
         result = self.gate()
         self.assertEqual(result["score"], 8.5)
         self.assertEqual(result["blockers"], ["authorization-pending"])
-        self.prepare("approve")
+        checksum = self.prepare("approve")
         result = self.gate()
         self.assertEqual(result["state"], "approved")
+        self.assertEqual(result["revision"], "r1")
+        self.assertEqual(result["manifest_sha256"], checksum)
         self.assertNotIn("Fixture privada", str(result))
         self.prepare("reject")
         self.assertEqual(self.gate()["blockers"], ["authorization-rejected"])
@@ -93,8 +96,10 @@ class CommercialGateTests(unittest.TestCase):
         self.proofs["rights"]["checks"]["asset_and_voice_inventory"]["finding"] = "Updated"
         self.write(commercial.FILES["rights"], self.proofs["rights"])
         self.assertEqual(self.gate()["blockers"], ["rights-hash-mismatch"])
-        self.prepare()
-        self.assertEqual(self.gate()["blockers"], ["authorization-invalid"])
+        changed = self.prepare()
+        result = self.gate()
+        self.assertEqual(result["blockers"], ["authorization-invalid"])
+        self.assertEqual(result["manifest_sha256"], changed)
 
     def test_invalid_manifest_and_evidence(self):
         self.prepare("approve")

@@ -136,8 +136,19 @@ function agentHeading(tag, name, entry) {
 }
 
 let agentSignature;
+
+function renderArtReports(reports) {
+  replace("art-reports", ...["011", "012"].map(batch => {
+    const report = reports?.[batch] ?? {state: "missing"};
+    const label = "ART-BATCH-" + batch + "-REPORT.md";
+    const location = report.location === "art-worktree" ? "Worktree de arte" : "Raiz de consulta";
+    return pairs([[label, report.state === "available"
+      ? location + " · disponível · " + time(report.modified) + " · aceite humano sem confirmação neste painel"
+      : fileStatus(report)]]);
+  }));
+}
 function renderDevelopment(data, blockers, roadmap) {
-  const {registry, current_batch: current, batches} = data.development;
+  const {registry, current_batch: current, batches, art_reports: artReports} = data.development;
   const tasks = new Map((roadmap?.document?.tasks ?? []).map(task => [task.id, task]));
   replace("registry", element("span",
     "Registro de execuções · " + fileStatus(registry)
@@ -197,9 +208,10 @@ function renderDevelopment(data, blockers, roadmap) {
     if (log.exit_code) blockers.push(name + " · saída do processo com código " + log.exit_code);
     if (process === "different process") blockers.push(name + " · PID e início divergentes do registro");
   }
-  const signature = JSON.stringify([batches, roadmap?.state, [...tasks.values()].map(({id, state}) => [id, state])]);
+  const signature = JSON.stringify([batches, artReports, roadmap?.state, [...tasks.values()].map(({id, state}) => [id, state])]);
   if (signature !== agentSignature) {
     agentSignature = signature;
+    renderArtReports(artReports);
     const focusedAgent = document.activeElement?.closest("#agents [data-agent]")?.dataset.agent;
     const counts = executionCounts(batches[0]?.agents ?? {});
     replace("current-batch", element("h3", current ? "Lote atual · " + current : "Lote atual indisponível"),
@@ -274,6 +286,9 @@ function renderCommercialGate(gate, blockers) {
   card.append(element("h3", "Gate comercial v" + gate.schema_version),
     element("p", gateStates[gate.state]),
     pairs(Object.entries(gateDomains).map(([key, title]) => [title, gateStates[gate.domains[key]]])));
+  if (gate.manifest_sha256) {
+    card.append(pairs([["Revisão comercial", gate.revision], ["SHA-256 do manifesto", gate.manifest_sha256]]));
+  }
   if (gate.score !== null) {
     card.append(element("p", "Nota editorial ponderada · " + gate.score.toLocaleString("pt-BR", {
       maximumFractionDigits: 4,
