@@ -40,10 +40,27 @@ DELIVERIES = (
             ("CENA", "Handoff", "", "tools/episode-batch-015/{locale}/handoff.json"),
             ("CENA", "Legendas SRT", "", "tools/episode-batch-015/{locale}/captions.srt"),
             ("ÁUDIO", "Manifesto do mix opcional", " Audio", "outputs/episode-batch-015-audio/{locale}/manifest.json"),
-            ("RENDER", "Episódio com mix", " Render", "tools/render-batch-015/episode-{locale}.mp4"),
+            ("RENDER", "Master base 015", " Render", "tools/render-batch-015/episode-{locale}.mp4"),
+            ("CENA", "Timeline mix-015-review", "", "tools/episode-batch-015/{locale}-mix015-review/timeline.json"),
+            ("CENA", "Handoff mix-015-review", "", "tools/episode-batch-015/{locale}-mix015-review/handoff.json"),
+            ("CENA", "Legendas SRT mix-015-review", "", "tools/episode-batch-015/{locale}-mix015-review/captions.srt"),
+            ("RENDER", "Master candidato mix-015-review", " Render", "tools/render-batch-015/mix-015-review/episode-{locale}.mp4"),
+            ("RENDER", "Sidecar técnico mix-015-review", " Render", "tools/render-batch-015/mix-015-review/episode-{locale}.qa.json"),
         )
     ),
     ("015", "QA", "Relatório e checklists", None, "docs/development/reports/DASHBOARD-BATCH-015-REPORT.md"),
+    *(
+        ("016", task, f"{label} {locale}", sibling, path.format(locale=locale))
+        for locale in ("pt-BR", "en-US")
+        for task, label, sibling, path in (
+            ("CENA", "Plano de movimento", "", "tools/episode-batch-016/{locale}/motion-plan.json"),
+            ("RENDER", "Master candidato com movimento", " Render", "tools/render-batch-016/episode-{locale}.mp4"),
+        )
+    ),
+    ("016", "RENDER", "Prova de movimento", " Render", "tools/render-batch-016/motion-proof.mp4"),
+    ("016", "RENDER", "Prova de movimento com legendas sustentadas", " Render",
+     "tools/render-batch-016/proof-caption-hold/motion-proof.mp4"),
+    ("016", "QA", "Gate visual e checklist de movimento", None, "docs/development/reports/DASHBOARD-BATCH-016-REPORT.md"),
 )
 
 LEGACY_RENDER_BLOCKER = (

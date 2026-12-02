@@ -21,7 +21,7 @@ class DeliveryTests(unittest.TestCase):
                 self.assertTrue(all(row["state"] == "not configured" for row in rows if row["task"] != "QA"))
                 self.assertEqual(check.call_args_list, [
                     call(dashboard / f"docs/development/reports/DASHBOARD-BATCH-{cycle}-REPORT.md")
-                    for cycle in ("013", "014", "015")
+                    for cycle in ("013", "014", "015", "016")
                 ])
                 self.assertEqual(len(rows), len({row["path"] for row in rows}))
                 self.assertIn("Video Craft Art/tools/outputs/art-batch-014/history-candidate/manifest.json",
@@ -31,6 +31,15 @@ class DeliveryTests(unittest.TestCase):
                                   {row["path"] for row in rows if row["cycle"] == "014"})
                     self.assertIn(f"Video Craft Render/tools/render-batch-015/episode-{locale}.mp4",
                                   {row["path"] for row in rows if row["cycle"] == "015"})
+                    paths = {row["path"]: row["label"] for row in rows if row["cycle"] == "015"}
+                    review = f"Video Craft Render/tools/render-batch-015/mix-015-review/episode-{locale}"
+                    self.assertEqual(paths[f"{review}.mp4"], f"Master candidato mix-015-review {locale}")
+                    self.assertIn(f"{review}.qa.json", paths)
+                    for artifact in ("timeline.json", "handoff.json", "captions.srt"):
+                        self.assertIn(f"Video Craft/tools/episode-batch-015/{locale}-mix015-review/{artifact}", paths)
+                    motion = {row["path"] for row in rows if row["cycle"] == "016"}
+                    self.assertIn(f"Video Craft/tools/episode-batch-016/{locale}/motion-plan.json", motion)
+                    self.assertIn(f"Video Craft Render/tools/render-batch-016/episode-{locale}.mp4", motion)
             config.include_studio_deliveries = True
             for content, state in ((None, "missing"), (b"", "invalid"), (b"fixture", "available")):
                 if content is not None:
