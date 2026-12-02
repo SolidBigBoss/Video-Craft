@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of": "2026-12-01",
+  "as_of": "2026-12-02",
   "milestones": [
     {
       "id": "M01",
@@ -38,7 +38,8 @@
         "VC-012-PIPE",
         "VC-012-QA",
         "VC-013-ART",
-        "VC-013-PIPE"
+        "VC-013-PIPE",
+        "VC-018-ART"
       ],
       "depends_on": [
         "M02"
@@ -78,7 +79,12 @@
       "title": "Automação de ponta a ponta",
       "status": "planned",
       "tasks": [
-        "VC-012-PIPELINE"
+        "VC-012-PIPELINE",
+        "VC-017-PIPE",
+        "VC-017-RENDER",
+        "VC-017-ART",
+        "VC-017-AUDIO",
+        "VC-017-QA"
       ],
       "depends_on": [
         "M04"
@@ -89,7 +95,8 @@
       "title": "Validação de audiência",
       "status": "planned",
       "tasks": [
-        "VC-016-AUDIENCE"
+        "VC-016-AUDIENCE",
+        "VC-018-INTEL"
       ],
       "depends_on": [
         "M05"
@@ -189,10 +196,10 @@
       "id": "VC-011-PILOT",
       "agent": "unassigned",
       "title": "Guerra dos Emus padrão comercial",
-      "state": "in_progress",
+      "state": "partial",
       "acceptance": "Episódio com QA e aprovação humana.",
       "blockers": [
-        "Primeiros episódios completos produzidos; revisão de qualidade, movimento, ritmo e direitos pendentes."
+        "Episódio 016 reprovado pelo usuário: inconsistência de estilo e ausência do narrador."
       ]
     },
     {
@@ -624,7 +631,7 @@
       "id": "VC-016-PIPE",
       "agent": "backend",
       "title": "Especificar movimentos com finalidade editorial",
-      "state": "in_progress",
+      "state": "verified",
       "inputs": [
         "docs/development/tasks/ENGINE-BATCH-016.md"
       ],
@@ -633,13 +640,15 @@
         "docs/development/reports/DEVELOPMENT-BATCH-016-REPORT.md"
       ],
       "acceptance": "Planos versionados, limites por quadro, hashes e validação.",
-      "blockers": []
+      "blockers": [
+        "Planos de movimento de ambos idiomas entregues e consumidos pelo render."
+      ]
     },
     {
       "id": "VC-016-RENDER",
       "agent": "render",
       "title": "Validar movimento integrado e render revisado",
-      "state": "in_progress",
+      "state": "partial",
       "inputs": [
         "docs/development/tasks/RENDER-BATCH-016.md"
       ],
@@ -648,13 +657,15 @@
         "docs/development/reports/RENDER-BATCH-016-REPORT.md"
       ],
       "acceptance": "Provas reais de movimento, masters e evidências de cobertura e duração.",
-      "blockers": []
+      "blockers": [
+        "Episódio 016 reprovado pelo usuário: inconsistência de estilo e ausência do narrador."
+      ]
     },
     {
       "id": "VC-016-ART",
       "agent": "art",
       "title": "Composições em camadas prontas para movimento",
-      "state": "in_progress",
+      "state": "verified",
       "inputs": [
         "docs/development/tasks/ART-BATCH-016.md"
       ],
@@ -663,13 +674,15 @@
         "docs/development/reports/ART-BATCH-016-REPORT.md"
       ],
       "acceptance": "Provas de overscan e enquadramentos extremos em três planos.",
-      "blockers": []
+      "blockers": [
+        "Nove placas RGBA e 39 provas de câmera; revisão editorial pendente."
+      ]
     },
     {
       "id": "VC-016-AUDIO",
       "agent": "audio",
       "title": "Revisar sincronismo e mixagem do episódio",
-      "state": "in_progress",
+      "state": "verified",
       "inputs": [
         "docs/development/tasks/AUDIO-BATCH-016.md"
       ],
@@ -678,13 +691,15 @@
         "docs/development/reports/AUDIO-BATCH-016-REPORT.md"
       ],
       "acceptance": "Verificação de cues, legenda e direitos; preservar mix sem necessidade de revisão.",
-      "blockers": []
+      "blockers": [
+        "Mix 015 preservado; cues dentro dos cortes; escuta humana pendente."
+      ]
     },
     {
       "id": "VC-016-QA",
       "agent": "dashboard",
       "title": "Gate de qualidade para movimento",
-      "state": "in_progress",
+      "state": "partial",
       "inputs": [
         "docs/development/tasks/DASHBOARD-BATCH-016.md"
       ],
@@ -693,6 +708,123 @@
         "docs/development/reports/DASHBOARD-BATCH-016-REPORT.md"
       ],
       "acceptance": "Auditoria masters e movimento, segurança, evidências e revisão humana.",
+      "blockers": [
+        "Episódio 016 reprovado pelo usuário: inconsistência de estilo e ausência do narrador."
+      ]
+    },
+    {
+      "id": "VC-017-PIPE",
+      "agent": "backend",
+      "title": "Pipeline reutilizável por projeto/episódio",
+      "state": "partial",
+      "inputs": [
+        "docs/development/tasks/ENGINE-BATCH-017.md"
+      ],
+      "outputs": [
+        "Production/engines",
+        "docs/development/reports/DEVELOPMENT-BATCH-017-REPORT.md"
+      ],
+      "acceptance": "Replay verificável de 016 e fixture de outro tema, contratos e dependências.",
+      "blockers": [
+        "Agente concluído; integração e validação adiadas até aceite visual. Provas artísticas antigas não aprovadas."
+      ]
+    },
+    {
+      "id": "VC-017-RENDER",
+      "agent": "render",
+      "title": "Render e animação limitada reutilizáveis",
+      "state": "partial",
+      "inputs": [
+        "docs/development/tasks/RENDER-BATCH-017.md"
+      ],
+      "outputs": [
+        "Production/engines/adapters",
+        "docs/development/reports/RENDER-BATCH-017-REPORT.md"
+      ],
+      "acceptance": "Interface genérica e prova de sequência de poses sem regressão.",
+      "blockers": [
+        "Agente concluído; integração e validação adiadas até aceite visual. Provas artísticas antigas não aprovadas."
+      ]
+    },
+    {
+      "id": "VC-017-ART",
+      "agent": "art",
+      "title": "Sequência de poses reutilizável",
+      "state": "partial",
+      "inputs": [
+        "docs/development/tasks/ART-BATCH-017.md"
+      ],
+      "outputs": [
+        "Production/characters",
+        "docs/development/reports/ART-BATCH-017-REPORT.md"
+      ],
+      "acceptance": "Três a cinco poses de emu com identidade, apoio e registro coerentes.",
+      "blockers": [
+        "Agente concluído; integração e validação adiadas até aceite visual. Provas artísticas antigas não aprovadas."
+      ]
+    },
+    {
+      "id": "VC-017-AUDIO",
+      "agent": "audio",
+      "title": "Entrada de áudio parametrizada",
+      "state": "partial",
+      "inputs": [
+        "docs/development/tasks/AUDIO-BATCH-017.md"
+      ],
+      "outputs": [
+        "Production/localization",
+        "docs/development/reports/AUDIO-BATCH-017-REPORT.md"
+      ],
+      "acceptance": "Reuso de voz, mix e grade sem acoplamento a tema ou lote.",
+      "blockers": [
+        "Erros repetidos no agente; sem entrega verificada. Não relançar sem necessidade."
+      ]
+    },
+    {
+      "id": "VC-017-QA",
+      "agent": "dashboard",
+      "title": "QA de pipeline reutilizável",
+      "state": "partial",
+      "inputs": [
+        "docs/development/tasks/DASHBOARD-BATCH-017.md"
+      ],
+      "outputs": [
+        "Production/quality_assurance",
+        "docs/development/reports/DASHBOARD-BATCH-017-REPORT.md"
+      ],
+      "acceptance": "Auditoria de 016 e evidência de replay e invalidação por dependência.",
+      "blockers": [
+        "Agente concluído; integração e validação adiadas até aceite visual. Provas artísticas antigas não aprovadas."
+      ]
+    },
+    {
+      "id": "VC-018-INTEL",
+      "agent": "unassigned",
+      "title": "Inteligência editorial e benchmarking de canais por nicho",
+      "state": "planned",
+      "inputs": [
+        "docs/development/tasks/CHANNEL-INTELLIGENCE.md"
+      ],
+      "outputs": [
+        "Production/skills/channel-intelligence",
+        "Production/channels/<channel-id>/research/benchmark"
+      ],
+      "acceptance": "Analisar 3–5 canais comparáveis por nicho, com amostra definida de vídeos recentes e de alto desempenho; métricas públicas normalizadas, fontes e datas, hipóteses criativas originais e plano de testes. Não copiar conteúdo nem inferir retenção, CTR ou receita privada.",
+      "blockers": []
+    },
+    {
+      "id": "VC-018-ART",
+      "agent": "art",
+      "title": "Style lock do elenco e presença do narrador",
+      "state": "in_progress",
+      "inputs": [
+        "docs/development/tasks/ART-BATCH-018.md"
+      ],
+      "outputs": [
+        "Production/characters",
+        "docs/development/reports/ART-BATCH-018-REPORT.md"
+      ],
+      "acceptance": "Prancha com narrador 012 intacto, fazendeiro, soldado e emu na mesma família visual; prova de cena com narrador; aceite humano antes de novo episódio.",
       "blockers": []
     }
   ]

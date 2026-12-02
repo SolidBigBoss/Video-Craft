@@ -1,0 +1,66 @@
+{
+  "schema_version": "editorial-1",
+  "project": "sample-studio",
+  "episode": "lighthouse-signal",
+  "version": "1.0.0",
+  "status": "draft",
+  "dimensions": {"width": 640, "height": 360},
+  "fps": {"numerator": 24, "denominator": 1},
+  "locale": "en-US",
+  "style_profile": {"id": "night-signal", "version": "1.0.0"},
+  "engine_profile": {"id": "static-composition", "version": "1.0.0"},
+  "requires": [],
+  "timing_audio": "tone",
+  "placeholder_assets": ["tone"],
+  "assets": [
+    {
+      "id": "signal",
+      "type": "image",
+      "format": "png",
+      "path": "assets/signal.png",
+      "origin": "Video Craft benchmark fixture",
+      "license": "CC0-1.0",
+      "sha256": "464e94dd95e5b440b4aab4cf1205fd5404bd06af2ec2e453a17a052456963158"
+    },
+    {
+      "id": "tone",
+      "type": "audio",
+      "format": "wav",
+      "path": "assets/tone.wav",
+      "origin": "Video Craft benchmark fixture",
+      "license": "CC0-1.0",
+      "sha256": "43791dd22219a26dc01a95ee4dbc4f910003cb23dccff1dbd7fcccc39bdc75db"
+    },
+    {
+      "id": "caption",
+      "type": "text",
+      "format": "txt",
+      "path": "assets/caption.txt",
+      "origin": "Video Craft benchmark fixture",
+      "license": "CC0-1.0",
+      "sha256": "de64a9c30511e797c1c9ed4bb609593783448dc1139ea4550e7c96f5c9bd5107"
+    }
+  ],
+  "actions": [],
+  "audio": [],
+  "scenes": [{
+    "id": "shore",
+    "shots": [{
+      "id": "beacon",
+      "camera": {"position": {"x": 0, "y": 0}, "zoom": 1},
+      "layers": [{
+        "id": "lighthouse-light",
+        "asset": "signal",
+        "z": 0,
+        "position": {"x": 0, "y": 0},
+        "size": {"width": 640, "height": 360},
+        "anchor": {"x": 0, "y": 0},
+        "scale": 1,
+        "rotation": 0,
+        "opacity": 1
+      }],
+      "actions": []
+    }]
+  }],
+  "captions": [{"asset": "caption", "start_sample": 0, "end_sample": 4000}]
+}

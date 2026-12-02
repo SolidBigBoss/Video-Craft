@@ -1,0 +1,54 @@
+{
+    "schemaVersion":  1,
+    "project":  "video-craft",
+    "episode":  "guerra-dos-emus",
+    "episodeVersion":  "1.2.0",
+    "variants":  [
+                     {
+                         "locale":  "pt-BR",
+                         "source":  "frozen",
+                         "renderer":  "controlled",
+                         "inputs":  {
+                                        "timeline":  {
+                                                         "path":  "Video Craft/tools/episode-batch-015/pt-BR-mix015-review/timeline.json",
+                                                         "sha256":  "9a9ae4912cfd3d2c81f60579f13f01ccc14d74d37be837ffbabe47df94820bf2"
+                                                     },
+                                        "motion":  {
+                                                       "path":  "Video Craft/tools/episode-batch-016/pt-BR/motion-plan.json",
+                                                       "sha256":  "63ade94845baa19c4531ba25367fd0ae8e18a388fb4be43b11a1e11ce65ece50"
+                                                   },
+                                        "audioMaster":  {
+                                                            "path":  "Video Craft Render/tools/render-batch-015/mix-015-review/episode-pt-BR.mp4",
+                                                            "sha256":  "6ff528af26e28e24a841e9be2423ff1c9c42d167ec4d075ba90104fd5b2dbcb9"
+                                                        },
+                                        "audioReceipt":  {
+                                                             "path":  "Video Craft Render/tools/render-batch-015/mix-015-review/episode-pt-BR.qa.json",
+                                                             "sha256":  "e3a893ffd5b4fde3b4697c04dea3d6228d200674c12dac5bc49e0991ea9f4f89"
+                                                         }
+                                    }
+                     },
+                     {
+                         "locale":  "en-US",
+                         "source":  "frozen",
+                         "renderer":  "controlled",
+                         "inputs":  {
+                                        "timeline":  {
+                                                         "path":  "Video Craft/tools/episode-batch-015/en-US-mix015-review/timeline.json",
+                                                         "sha256":  "4859b04e6e85171c343e5aad451a430a1e258fa5a62f3516285b54ab68a24c36"
+                                                     },
+                                        "motion":  {
+                                                       "path":  "Video Craft/tools/episode-batch-016/en-US/motion-plan.json",
+                                                       "sha256":  "44a36dddc188e3244d7a2caa9293a64dcf127f40f4d5e6b2d9cf09ff0b3a556e"
+                                                   },
+                                        "audioMaster":  {
+                                                            "path":  "Video Craft Render/tools/render-batch-015/mix-015-review/episode-en-US.mp4",
+                                                            "sha256":  "6449f017fbc41854fd8ae5a9433ae545688d75ebfcd7409c0d1499e9b329f91e"
+                                                        },
+                                        "audioReceipt":  {
+                                                             "path":  "Video Craft Render/tools/render-batch-015/mix-015-review/episode-en-US.qa.json",
+                                                             "sha256":  "cbaa84a86ccf9c0d379e176b0e4b8e0f5071259994e87b4ba8c5a56f4c666e76"
+                                                         }
+                                    }
+                     }
+                 ]
+}

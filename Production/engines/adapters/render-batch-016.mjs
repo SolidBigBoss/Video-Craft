@@ -63,7 +63,7 @@ function audit(output, document, plan, {ffmpeg, ffprobe}, master, sheet) {
       audio.time_base === '1/48000' && Number(audio.start_pts) === 0 && audio.duration_ts === total * 1600,
     'Unexpected AAC stream');
     aac_streamhash = audioHash(ffmpeg, output);
-    assert(aac_streamhash === audioHash(ffmpeg, master), 'AAC differs from reviewed 015 master');
+    assert(aac_streamhash === audioHash(ffmpeg, master), 'AAC differs from supplied master');
     media(ffmpeg, [...mediaArgs, '-i', output, '-map', '0:a:0', '-f', 'null', '-']);
   }
   const hashLog = media(ffmpeg, [...mediaArgs, '-i', output, '-map', '0:v:0', '-f', 'framehash', '-']).stdout;
@@ -106,7 +106,23 @@ function audit(output, document, plan, {ffmpeg, ffprobe}, master, sheet) {
     sampled_frames: samples, cropdetect_rectangles: rectangles, aac_streamhash, hashLog};
 }
 
-function produce({timeline, output, planPath, master, locale, options}) {
+export function validateAudioMaster(source, timelineHash, masterHash, receipt) {
+  const [mix] = source.audio;
+  const asset = source.assets.find(item => item.id === mix?.asset);
+  assert(source.audio.length === 1 && mix.source_start === 0 && mix.gain === 1 &&
+    mix.interval.start === 0 && mix.interval.end === source.duration_frames && asset?.format === 'wav' &&
+    receipt?.mix_wav_sha256 === asset.sha256, 'Audio master receipt differs from timeline mix');
+  assert(receipt?.locale === source.locale && receipt.mp4_sha256 === masterHash &&
+    receipt.new_timeline_sha256 === timelineHash && receipt.frames === source.duration_frames,
+  'Timeline or master differs from bound audio inputs');
+}
+
+export function renderControlledEpisode({timeline, output, planPath, master, receipt, options}) {
+  assert(planPath && master && receipt, 'Controlled render requires motion and bound audio inputs');
+  return produce({timeline, output, planPath, master, receipt, options});
+}
+
+function produce({timeline, output, planPath, master, receipt, options}) {
   const sidecars = ['.qa.json', '.framehash', '.sheet.png'];
   assert(['', ...sidecars].every(suffix => !existsSync(output + suffix)), 'Choose a new output path');
   const started = performance.now();
@@ -130,11 +146,8 @@ function produce({timeline, output, planPath, master, locale, options}) {
   }
   let masterHash;
   if (master) {
-    const receipt = readJson(join(dirname(master), 'episode-' + locale + '.qa.json'));
     masterHash = sha256(master);
-    assert(receipt.locale === locale && receipt.mp4_sha256 === masterHash &&
-      receipt.new_timeline_sha256 === timelineHash && source.locale === locale &&
-      source.duration_frames === durations[locale], 'Timeline or master differs from reviewed 015 inputs');
+    validateAudioMaster(source, timelineHash, masterHash, readJson(receipt));
   }
   mkdirSync(dirname(output), {recursive: true});
   const work = mkdtempSync(join(dirname(output), '.motion-'));
@@ -167,8 +180,8 @@ function produce({timeline, output, planPath, master, locale, options}) {
       for (const path of linked) rmSync(path);
       throw error;
     }
-    console.log(JSON.stringify({output, frames: document.duration_frames,
-      moving_shots: qa.cuts.filter(cut => cut.moving).length, review: 'pending'}));
+    return {output, frames: document.duration_frames,
+      moving_shots: qa.cuts.filter(cut => cut.moving).length, review: 'pending'};
   } finally {
     rmSync(work, {recursive: true, force: true});
   }
@@ -180,7 +193,7 @@ function main([mode, ffmpeg, ffprobe, font, source, destination, planRoot, maste
   'Usage: render-batch-016.mjs <proof|episode> <ffmpeg> <ffprobe> <font> <source> <destination> [plan-root master-root]');
   const options = {ffmpeg: resolve(ffmpeg), ffprobe: resolve(ffprobe), font: resolve(font)};
   if (mode === 'proof') {
-    produce({timeline: resolve(source), output: resolve(destination, 'motion-proof.mp4'), options});
+    console.log(JSON.stringify(produce({timeline: resolve(source), output: resolve(destination, 'motion-proof.mp4'), options})));
     return;
   }
   for (const locale of Object.keys(durations)) {
@@ -193,8 +206,13 @@ function main([mode, ffmpeg, ffprobe, font, source, destination, planRoot, maste
     const name = 'episode-' + locale + '.mp4';
     try {
       const planPath = containedFile(realpathSync(planRoot), relativePlan);
-      produce({timeline: resolve(source, locale + '-mix015-review', 'timeline.json'), output: resolve(destination, name),
-        planPath, master: resolve(masterRoot, name), locale, options});
+      const timeline = resolve(source, locale + '-mix015-review', 'timeline.json');
+      const document = readJson(timeline);
+      assert(document.locale === locale && document.duration_frames === durations[locale],
+        'Unexpected historical episode format');
+      console.log(JSON.stringify(renderControlledEpisode({timeline, output: resolve(destination, name),
+        planPath, master: resolve(masterRoot, name), receipt: resolve(masterRoot, 'episode-' + locale + '.qa.json'),
+        options})));
     } catch (error) {
       console.error(locale + ': ' + error.message);
       process.exitCode = 1;

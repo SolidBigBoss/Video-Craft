@@ -209,6 +209,56 @@
         "docs/development/reports/WINDOWS-INTEGRITY-2026-12-01.md"
       ],
       "next": "Verificar movimento real, enquadramentos extremos, sincronismo e gates de revisão."
+    },
+    {
+      "id": "DEC-013",
+      "date": "2026-12-02",
+      "source": "Solicitação do usuário",
+      "request": "Continuar produção e mostrar episódio completo.",
+      "decision": "Consolidar 016 em 112927e e iniciar 017 com cinco agentes; preservar masters 016.",
+      "rationale": "Reduzir acoplamento ao episódio e evoluir animação sem invalidar a revisão do usuário.",
+      "status": "in_progress",
+      "alternatives": [
+        "Manter pipeline específico de Emus"
+      ],
+      "evidence": [
+        "docs/development/reports/RENDER-BATCH-016-REPORT.md"
+      ],
+      "next": "Validar replay e prova de outro tema."
+    },
+    {
+      "id": "DEC-014",
+      "date": "2026-12-02",
+      "source": "Solicitação do usuário",
+      "request": "Ter agente com skill de análise de 3 a 5 canais de referência por canal de nicho.",
+      "decision": "Planejar skill channel-intelligence, com inteligência editorial baseada em fontes e métricas públicas, hipóteses e testes próprios. Avaliar alocação futura de agente especializado.",
+      "rationale": "Apoiar estratégia multicanal, aprender padrões sem copiar nem confundir popularidade com causalidade.",
+      "status": "planned",
+      "alternatives": [
+        "Escolher temas apenas por intuição",
+        "Copiar formatos ou roteiros de concorrentes"
+      ],
+      "evidence": [
+        "docs/development/tasks/CHANNEL-INTELLIGENCE.md"
+      ],
+      "next": "Implementar VC-018-INTEL; selecionar referências por nicho e testar hipóteses."
+    },
+    {
+      "id": "DEC-015",
+      "date": "2026-12-02",
+      "source": "Reprovação do episódio pelo usuário",
+      "request": "Personagens no estilo do narrador, narrador presente e redução do gasto de tokens.",
+      "decision": "Suspender novos masters e concentrar uma rodada no agente de arte. Style lock obrigatório com comparação visual ao narrador 012 e aprovação humana. Narrador na abertura, transições pertinentes e encerramento. Executar apenas testes focados; preservar trabalho anterior.",
+      "rationale": "Evitar refazer episódios inteiros antes de validar direção de arte; limitar agentes e regressões ao necessário.",
+      "status": "in_progress",
+      "alternatives": [
+        "Renderizar outro episódio antes da revisão de elenco",
+        "Iniciar cinco agentes em paralelo"
+      ],
+      "evidence": [
+        "docs/development/tasks/ART-BATCH-018.md"
+      ],
+      "next": "Apresentar cast-sheet e scene-preview para avaliação antes de ampliar poses e remontar o episódio."
     }
   ]
 }
