@@ -3,6 +3,7 @@ import {copyFileSync, linkSync, mkdtempSync, readFileSync, realpathSync, rmSync,
 import {dirname, join, resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {assert, readJson, sha256, validateScene} from '../../contracts/scene-timeline.mjs';
+import {cameraFilter, trackEnvelope, validateMotion} from './controlled-motion.mjs';
 
 const capabilities = new Set(['image', 'audio', 'text', 'cut', 'camera', 'transform', 'opacity', 'captions']);
 const imageCodecs = {png: 'png', jpeg: 'mjpeg', webp: 'webp'};
@@ -110,8 +111,11 @@ function frameGate(start, end) {
   return `enable='between(n,${start},${end - 1})'`;
 }
 
-export function renderStatic(document, root, {ffmpeg, ffprobe, font, output, captionBottom = 0.92}) {
+export function renderStatic(document, root, {ffmpeg, ffprobe, font, output, captionBottom = 0.92,
+  motionPlan, timelineHash, motionProof = false}) {
   const {assets, files} = validateStatic(document, root);
+  const motion = motionPlan === undefined ? new Map() :
+    validateMotion(motionPlan, document, timelineHash, {proof: motionProof});
   assert(Number.isFinite(captionBottom) && captionBottom >= 0.36 && captionBottom <= 1,
     'Invalid caption bottom');
   const executable = realpathSync(ffmpeg);
@@ -140,19 +144,69 @@ export function renderStatic(document, root, {ffmpeg, ffprobe, font, output, cap
     const sample = frame => Math.round(frame * denominator * sampleRate / numerator);
     assert(sample(document.duration_frames) <= 2147483647, 'Audio sample grid exceeds static renderer limits');
     const shots = document.scenes.flatMap(scene => scene.shots);
+    const checkedBackgrounds = new Set();
 
     for (const [index, shot] of shots.entries()) {
       const frames = shot.interval.end - shot.interval.start;
+      const cue = motion.get(shot.id);
+      const layers = [...shot.layers].sort((a, b) => a.z - b.z);
       let current = `base${index}`;
-      graph.push(`color=c=black:s=${width}x${height}:r=${rate},format=rgba,trim=end_frame=${frames}[${current}]`);
-      for (const [order, layer] of [...shot.layers].sort((a, b) => a.z - b.z).entries()) {
+      let background;
+      let cameraPending = Boolean(cue?.from || cue?.camera);
+      const seedFrames = cameraPending && !cue.rotation ? 1 : frames;
+      graph.push(`color=c=black:s=${width}x${height}:r=${rate},format=rgba,trim=end_frame=${seedFrames}[${current}]`);
+      const applyCamera = () => {
+        const moved = `moving${index}`;
+        graph.push(`[${current}]${cameraFilter(cue, frames, Boolean(background))}[${moved}]`);
+        current = moved;
+        if (background) {
+          current = `depth${index}`;
+          graph.push(`[${background}][${moved}]overlay=format=yuv420:shortest=1[${current}]`);
+        }
+        cameraPending = false;
+      };
+      for (const [order, layer] of layers.entries()) {
         const label = `s${index}l${order}`;
         const box = placement(layer, shot.camera);
         const asset = assets.get(layer.asset);
+        if (cue && order === 0) {
+          assert(layer.opacity === 1 && box.x <= 0 && box.y <= 0 &&
+            box.x + box.width >= width && box.y + box.height >= height, 'Motion background must cover the canvas');
+          if (!checkedBackgrounds.has(asset.id)) {
+            const alpha = run(executable, ['-v', 'error', '-xerror', '-nostdin', '-protocol_whitelist', 'file',
+              '-f', 'image2', '-pattern_type', 'none', '-c:v', imageCodecs[asset.format], '-i', files.get(asset.id),
+              '-vf', 'format=rgba,alphaextract,signalstats,metadata=print:file=-',
+              '-frames:v', '1', '-f', 'null', '-'], work).stdout;
+            assert(/^lavfi\.signalstats\.YMIN=255\s*$/mu.test(alpha), 'Motion background must be opaque');
+            checkedBackgrounds.add(asset.id);
+          }
+        }
+        if (cue?.parallax_layers[0] === layer.id) {
+          background = `movingBackground${index}`;
+          graph.push(`[${current}]${cameraFilter(cue, frames, false)}[${background}]`);
+          current = `foreground${index}`;
+          graph.push(`color=c=black@0:s=${width}x${height}:r=${rate},format=rgba,trim=end_frame=1[${current}]`);
+        }
+        if (cameraPending && asset.type === 'text') applyCamera();
         let source;
         if (asset.type === 'image') {
           const input = addInput(asset.id, ['-f', 'image2', '-pattern_type', 'none', '-c:v', imageCodecs[asset.format]]);
           source = `[${input}:v]format=rgba,scale=${box.width}:${box.height}:flags=lanczos,setsar=1`;
+          if (cue?.rotation?.target === layer.id) {
+            const pivotX = Math.round(box.width * layer.anchor.x);
+            const pivotY = Math.round(box.height * layer.anchor.y);
+            const radius = Math.ceil(Math.hypot(Math.max(pivotX, box.width - pivotX),
+              Math.max(pivotY, box.height - pivotY)));
+            assert(radius <= 2048, 'Rotating layer exceeds padded size limit');
+            const padX = radius - pivotX;
+            const padY = radius - pivotY;
+            const angle = cue.rotation.keyframes[1].value.degrees * Math.PI / 180;
+            source += `,pad=${2 * radius}:${2 * radius}:${padX}:${padY}:color=black@0,` +
+              `loop=loop=${frames - 1}:size=1:start=0,settb=${denominator}/${numerator},setpts=N,` +
+              `rotate=angle='${angle}*${trackEnvelope(cue.rotation, 'n')}':fillcolor=black@0`;
+            box.x -= padX;
+            box.y -= padY;
+          }
         } else {
           const file = saveText(readText(files.get(asset.id)));
           const size = Math.max(1, Math.round(height / 22 * box.factor));
@@ -165,6 +219,7 @@ export function renderStatic(document, root, {ffmpeg, ffprobe, font, output, cap
         graph.push(`[${current}][${label}asset]overlay=x=${box.x}:y=${box.y}:format=rgb:${gate}[${label}]`);
         current = label;
       }
+      if (cameraPending) applyCamera();
       graph.push(`[${current}]setsar=1[shot${index}]`);
     }
 
