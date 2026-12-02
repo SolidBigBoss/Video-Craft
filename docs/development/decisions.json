@@ -259,6 +259,24 @@
         "docs/development/tasks/ART-BATCH-018.md"
       ],
       "next": "Apresentar cast-sheet e scene-preview para avaliação antes de ampliar poses e remontar o episódio."
+    },
+    {
+      "id": "DEC-016",
+      "date": "2026-12-02",
+      "source": "Feedback do usuário sobre elenco 018",
+      "request": "Uniforme militar camuflado verde escuro, corrigir alinhamento facial, preservar bigode do fazendeiro, cenário vivo; emus só teste; pesquisar nichos e suportar vídeos longos.",
+      "decision": "Refinar apenas elenco/cenário em 019, congelar narrador e bigode. Usar camuflagem estilizada sem alegar fidelidade histórica. Registrar pesquisa de nichos e longform como tarefas futuras, com teste horizontal 16:9 de composição.",
+      "rationale": "Economizar tokens, validar identidade visual antes de novos vídeos e preparar formatos além de Shorts.",
+      "status": "in_progress",
+      "alternatives": [
+        "Renderizar novamente o episódio de emus",
+        "Desenvolver longform antes de validar a arte"
+      ],
+      "evidence": [
+        "docs/development/tasks/ART-BATCH-019.md",
+        "docs/development/reports/CHANNEL-INTELLIGENCE-018-REPORT.md"
+      ],
+      "next": "Avaliar prancha 019; posteriormente pesquisar nichos e priorizar produção de conteúdo real."
     }
   ]
 }

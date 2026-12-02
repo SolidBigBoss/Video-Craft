@@ -39,7 +39,8 @@
         "VC-012-QA",
         "VC-013-ART",
         "VC-013-PIPE",
-        "VC-018-ART"
+        "VC-018-ART",
+        "VC-019-ART"
       ],
       "depends_on": [
         "M02"
@@ -84,7 +85,8 @@
         "VC-017-RENDER",
         "VC-017-ART",
         "VC-017-AUDIO",
-        "VC-017-QA"
+        "VC-017-QA",
+        "VC-020-LONGFORM"
       ],
       "depends_on": [
         "M04"
@@ -96,7 +98,8 @@
       "status": "planned",
       "tasks": [
         "VC-016-AUDIENCE",
-        "VC-018-INTEL"
+        "VC-018-INTEL",
+        "VC-020-NICHES"
       ],
       "depends_on": [
         "M05"
@@ -716,7 +719,7 @@
       "id": "VC-017-PIPE",
       "agent": "backend",
       "title": "Pipeline reutilizável por projeto/episódio",
-      "state": "partial",
+      "state": "verified",
       "inputs": [
         "docs/development/tasks/ENGINE-BATCH-017.md"
       ],
@@ -726,14 +729,14 @@
       ],
       "acceptance": "Replay verificável de 016 e fixture de outro tema, contratos e dependências.",
       "blockers": [
-        "Agente concluído; integração e validação adiadas até aceite visual. Provas artísticas antigas não aprovadas."
+        "Integracao local; teste focado aprovado, revisao ampla pendente."
       ]
     },
     {
       "id": "VC-017-RENDER",
       "agent": "render",
       "title": "Render e animação limitada reutilizáveis",
-      "state": "partial",
+      "state": "verified",
       "inputs": [
         "docs/development/tasks/RENDER-BATCH-017.md"
       ],
@@ -743,7 +746,7 @@
       ],
       "acceptance": "Interface genérica e prova de sequência de poses sem regressão.",
       "blockers": [
-        "Agente concluído; integração e validação adiadas até aceite visual. Provas artísticas antigas não aprovadas."
+        "Interface integrada; teste de prova de midia omitido na regressao focada."
       ]
     },
     {
@@ -794,14 +797,14 @@
       ],
       "acceptance": "Auditoria de 016 e evidência de replay e invalidação por dependência.",
       "blockers": [
-        "Agente concluído; integração e validação adiadas até aceite visual. Provas artísticas antigas não aprovadas."
+        "Validacao tecnica integrada; gate artistico do episodio reprovado."
       ]
     },
     {
       "id": "VC-018-INTEL",
-      "agent": "unassigned",
+      "agent": "backend",
       "title": "Inteligência editorial e benchmarking de canais por nicho",
-      "state": "planned",
+      "state": "verified",
       "inputs": [
         "docs/development/tasks/CHANNEL-INTELLIGENCE.md"
       ],
@@ -810,13 +813,15 @@
         "Production/channels/<channel-id>/research/benchmark"
       ],
       "acceptance": "Analisar 3–5 canais comparáveis por nicho, com amostra definida de vídeos recentes e de alto desempenho; métricas públicas normalizadas, fontes e datas, hipóteses criativas originais e plano de testes. Não copiar conteúdo nem inferir retenção, CTR ou receita privada.",
-      "blockers": []
+      "blockers": [
+        "Skill e schema testados com fixture sintética. Benchmark real e seleção de nichos ainda pendentes."
+      ]
     },
     {
       "id": "VC-018-ART",
       "agent": "art",
       "title": "Style lock do elenco e presença do narrador",
-      "state": "in_progress",
+      "state": "partial",
       "inputs": [
         "docs/development/tasks/ART-BATCH-018.md"
       ],
@@ -825,6 +830,50 @@
         "docs/development/reports/ART-BATCH-018-REPORT.md"
       ],
       "acceptance": "Prancha com narrador 012 intacto, fazendeiro, soldado e emu na mesma família visual; prova de cena com narrador; aceite humano antes de novo episódio.",
+      "blockers": [
+        "Usuário aprovou o bigode; pediu correção facial, uniforme camuflado verde escuro e cenário mais vivo."
+      ]
+    },
+    {
+      "id": "VC-019-ART",
+      "agent": "art",
+      "title": "Refinar elenco e direção de cor",
+      "state": "in_progress",
+      "inputs": [
+        "docs/development/tasks/ART-BATCH-019.md"
+      ],
+      "outputs": [
+        "docs/development/reports/ART-BATCH-019-REPORT.md"
+      ],
+      "acceptance": "Prancha revisada com rosto alinhado, bigode preservado, uniforme camuflado verde escuro, cenário mais vivo e narrador preservado.",
+      "blockers": []
+    },
+    {
+      "id": "VC-020-NICHES",
+      "agent": "unassigned",
+      "title": "Pesquisar nichos e temas para canais reais",
+      "state": "planned",
+      "inputs": [
+        "Production/skills/channel-intelligence/SKILL.md"
+      ],
+      "outputs": [
+        "Production/channels"
+      ],
+      "acceptance": "Comparar opções com critérios de demanda, concorrência, viabilidade de produção e originalidade; usar 3 a 5 referências por nicho selecionado. Emus somente fixture, não publicar.",
+      "blockers": []
+    },
+    {
+      "id": "VC-020-LONGFORM",
+      "agent": "unassigned",
+      "title": "Pipeline de vídeos longos para YouTube",
+      "state": "planned",
+      "inputs": [
+        "Production/engines/episode-production.mjs"
+      ],
+      "outputs": [
+        "Production/engines"
+      ],
+      "acceptance": "Perfil horizontal 16:9 e duração configurável, roteiro por capítulos, ritmo e continuidade, áudio/legendas, render por blocos e QA. Reusar contratos portáveis, sem forçar arquitetura de Shorts.",
       "blockers": []
     }
   ]

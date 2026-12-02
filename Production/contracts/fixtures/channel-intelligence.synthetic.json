@@ -1,0 +1,196 @@
+{
+  "schema_version": 1,
+  "kind": "synthetic",
+  "niche": "Curiosidades sobre plantas",
+  "scope": {
+    "platform": "Plataforma fictícia",
+    "language": "pt-BR",
+    "audience": "Público geral",
+    "format": "curtas verticais",
+    "scale": "Pequena (simulada)",
+    "inclusion_criteria": "Mesmo idioma, formato, público e faixa de escala."
+  },
+  "method": {
+    "recent_rule": "Dois vídeos consecutivos mais recentes por canal.",
+    "highlight_rule": "Um vídeo comparável anterior com alcance acima da mediana recente.",
+    "limitations": [
+      "URLs reservadas e números fictícios para testar o contrato."
+    ]
+  },
+  "channels": [
+    {
+      "url": "https://fixture.invalid/a",
+      "observed_on": "2026-12-02",
+      "comparability": "Perfil fictício de curtas educativos em português.",
+      "sample_note": "Amostra reduzida para validar o contrato.",
+      "recent": [
+        {
+          "url": "https://fixture.invalid/a/r1",
+          "observed_on": "2026-12-02",
+          "published_on": "2026-11-25",
+          "duration_seconds": 40,
+          "views": 70,
+          "likes": null,
+          "comments": null,
+          "views_per_day": 10,
+          "views_vs_recent_median": 0.6666666666666666
+        },
+        {
+          "url": "https://fixture.invalid/a/r2",
+          "observed_on": "2026-12-02",
+          "published_on": "2026-11-18",
+          "duration_seconds": 40,
+          "views": 140,
+          "likes": null,
+          "comments": null,
+          "views_per_day": 10,
+          "views_vs_recent_median": 1.3333333333333333
+        }
+      ],
+      "highlights": [
+        {
+          "url": "https://fixture.invalid/a/h1",
+          "observed_on": "2026-12-02",
+          "published_on": "2026-11-18",
+          "duration_seconds": 40,
+          "views": 280,
+          "likes": null,
+          "comments": null,
+          "views_per_day": 20,
+          "views_vs_recent_median": 2.6666666666666665
+        }
+      ],
+      "recent_summary": {
+        "median_views": 105,
+        "min_views": 70,
+        "max_views": 140,
+        "uploads_per_week": 1
+      }
+    },
+    {
+      "url": "https://fixture.invalid/b",
+      "observed_on": "2026-12-02",
+      "comparability": "Perfil fictício de curtas educativos em português.",
+      "sample_note": "Amostra reduzida para validar o contrato.",
+      "recent": [
+        {
+          "url": "https://fixture.invalid/b/r1",
+          "observed_on": "2026-12-02",
+          "published_on": "2026-11-25",
+          "duration_seconds": 40,
+          "views": 140,
+          "likes": null,
+          "comments": null,
+          "views_per_day": 20,
+          "views_vs_recent_median": 0.6666666666666666
+        },
+        {
+          "url": "https://fixture.invalid/b/r2",
+          "observed_on": "2026-12-02",
+          "published_on": "2026-11-18",
+          "duration_seconds": 40,
+          "views": 280,
+          "likes": null,
+          "comments": null,
+          "views_per_day": 20,
+          "views_vs_recent_median": 1.3333333333333333
+        }
+      ],
+      "highlights": [
+        {
+          "url": "https://fixture.invalid/b/h1",
+          "observed_on": "2026-12-02",
+          "published_on": "2026-11-18",
+          "duration_seconds": 40,
+          "views": 560,
+          "likes": null,
+          "comments": null,
+          "views_per_day": 40,
+          "views_vs_recent_median": 2.6666666666666665
+        }
+      ],
+      "recent_summary": {
+        "median_views": 210,
+        "min_views": 140,
+        "max_views": 280,
+        "uploads_per_week": 1
+      }
+    },
+    {
+      "url": "https://fixture.invalid/c",
+      "observed_on": "2026-12-02",
+      "comparability": "Perfil fictício de curtas educativos em português.",
+      "sample_note": "Amostra reduzida para validar o contrato.",
+      "recent": [
+        {
+          "url": "https://fixture.invalid/c/r1",
+          "observed_on": "2026-12-02",
+          "published_on": "2026-11-25",
+          "duration_seconds": 40,
+          "views": 210,
+          "likes": null,
+          "comments": null,
+          "views_per_day": 30,
+          "views_vs_recent_median": 0.6666666666666666
+        },
+        {
+          "url": "https://fixture.invalid/c/r2",
+          "observed_on": "2026-12-02",
+          "published_on": "2026-11-18",
+          "duration_seconds": 40,
+          "views": 420,
+          "likes": null,
+          "comments": null,
+          "views_per_day": 30,
+          "views_vs_recent_median": 1.3333333333333333
+        }
+      ],
+      "highlights": [
+        {
+          "url": "https://fixture.invalid/c/h1",
+          "observed_on": "2026-12-02",
+          "published_on": "2026-11-18",
+          "duration_seconds": 40,
+          "views": 840,
+          "likes": null,
+          "comments": null,
+          "views_per_day": 60,
+          "views_vs_recent_median": 2.6666666666666665
+        }
+      ],
+      "recent_summary": {
+        "median_views": 315,
+        "min_views": 210,
+        "max_views": 420,
+        "uploads_per_week": 1
+      }
+    }
+  ],
+  "observations": [
+    {
+      "pattern": "Exemplo fictício de abertura com uma ação visual.",
+      "evidence_urls": [
+        "https://fixture.invalid/a/r1",
+        "https://fixture.invalid/b/h1"
+      ],
+      "original_adaptation": "Abrir com time-lapse original de uma semente.",
+      "risk": "O assunto pode explicar a diferença de alcance."
+    }
+  ],
+  "hypotheses": [
+    {
+      "priority": "high",
+      "claim": "Uma ação visual imediata pode aumentar a retenção inicial.",
+      "evidence_urls": [
+        "https://fixture.invalid/a/r1",
+        "https://fixture.invalid/b/h1"
+      ],
+      "experiment": {
+        "original_variant": "Mostrar a germinação antes da pergunta.",
+        "baseline": "Abrir com a mesma pergunta, seguida da germinação.",
+        "metric": "Retenção aos 3 s, com analytics autorizados.",
+        "decision_rule": "Repetir em três pares de curtas comparáveis e adotar se a mediana da diferença for de pelo menos 5 pontos percentuais."
+      }
+    }
+  ]
+}

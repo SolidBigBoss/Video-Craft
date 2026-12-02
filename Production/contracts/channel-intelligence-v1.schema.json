@@ -1,0 +1,360 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Relatório de inteligência editorial por nicho v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "niche",
+    "scope",
+    "method",
+    "channels",
+    "observations",
+    "hypotheses"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "kind": {
+      "enum": [
+        "synthetic",
+        "observed"
+      ]
+    },
+    "niche": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "platform",
+        "language",
+        "audience",
+        "format",
+        "scale",
+        "inclusion_criteria"
+      ],
+      "properties": {
+        "platform": {
+          "type": "string",
+          "minLength": 1
+        },
+        "language": {
+          "type": "string",
+          "minLength": 1
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1
+        },
+        "format": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scale": {
+          "type": "string",
+          "minLength": 1
+        },
+        "inclusion_criteria": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "method": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "recent_rule",
+        "highlight_rule",
+        "limitations"
+      ],
+      "properties": {
+        "recent_rule": {
+          "type": "string",
+          "minLength": 1
+        },
+        "highlight_rule": {
+          "type": "string",
+          "minLength": 1
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "channels": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "$ref": "#/$defs/channel"
+      },
+      "maxItems": 5,
+      "uniqueItems": true
+    },
+    "observations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "pattern",
+          "evidence_urls",
+          "original_adaptation",
+          "risk"
+        ],
+        "properties": {
+          "pattern": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence_urls": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^https?://[^\\s/]+[^\\s]*$"
+            }
+          },
+          "original_adaptation": {
+            "type": "string",
+            "minLength": 1
+          },
+          "risk": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "hypotheses": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "priority",
+          "claim",
+          "evidence_urls",
+          "experiment"
+        ],
+        "properties": {
+          "priority": {
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "claim": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence_urls": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^https?://[^\\s/]+[^\\s]*$"
+            }
+          },
+          "experiment": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "original_variant",
+              "baseline",
+              "metric",
+              "decision_rule"
+            ],
+            "properties": {
+              "original_variant": {
+                "type": "string",
+                "minLength": 1
+              },
+              "baseline": {
+                "type": "string",
+                "minLength": 1
+              },
+              "metric": {
+                "type": "string",
+                "minLength": 1
+              },
+              "decision_rule": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "video": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "url",
+        "observed_on",
+        "published_on",
+        "duration_seconds",
+        "views",
+        "likes",
+        "comments",
+        "views_per_day",
+        "views_vs_recent_median"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "pattern": "^https?://[^\\s/]+[^\\s]*$"
+        },
+        "observed_on": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "published_on": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "duration_seconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "views": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "likes": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "comments": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "views_per_day": {
+          "type": "number",
+          "minimum": 0
+        },
+        "views_vs_recent_median": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "channel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "url",
+        "observed_on",
+        "comparability",
+        "sample_note",
+        "recent",
+        "highlights",
+        "recent_summary"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "pattern": "^https?://[^\\s/]+[^\\s]*$"
+        },
+        "observed_on": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "comparability": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sample_note": {
+          "type": "string",
+          "minLength": 1
+        },
+        "recent": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/video"
+          }
+        },
+        "highlights": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/video"
+          }
+        },
+        "recent_summary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "median_views",
+            "min_views",
+            "max_views",
+            "uploads_per_week"
+          ],
+          "properties": {
+            "median_views": {
+              "type": "number",
+              "minimum": 0
+            },
+            "min_views": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "max_views": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "uploads_per_week": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

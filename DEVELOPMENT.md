@@ -167,3 +167,7 @@ Os testes 008 passaram 8/8. A suíte Node registrou 35/41 com seis falhas de dep
 A branch `feature/narrator-junction-refinement-011` recebeu o candidato local com 11 poses RGBA, encaixes redesenhados nas duas botas, novo braço para P05 e sete gestos de luva. As comparações P05 e P01 usam os PNGs originais do 010. As cinco bocas preservam os bytes anteriores e as quatro piscadas preservam registro e hashes.
 
 A verificação do pacote, os testes focados 2/2 e a suíte Node isolada 75/75 passaram. As duas tentativas de descoberta Python encerraram com código 103 por ausência do interpretador 3.12. Revisão artística pendente. [Relatório, pranchas e comandos](docs/development/reports/ART-BATCH-011-REPORT.md)
+
+## 2026-12-02 · VC-018-INTEL
+
+Skill, modelo e schema v1 de inteligência editorial por nicho integrados ao brief por documentação. Os testes focados passaram 8/8 com Ajv local e uma fixture sintética. O primeiro benchmark observado depende de revisão da política de coleta e autorização de pesquisa. [Relatório e comando de teste](docs/development/reports/CHANNEL-INTELLIGENCE-018-REPORT.md)
