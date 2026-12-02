@@ -190,6 +190,25 @@
         "docs/development/reports/RENDER-BATCH-014-REPORT.md"
       ],
       "next": "Revisar edição 015 e acompanhar registros de integridade; não publicar sem autorização."
+    },
+    {
+      "id": "DEC-012",
+      "date": "2026-12-01",
+      "source": "Revisão do episódio 015 e continuidade autorizada",
+      "request": "Continuar desenvolvimento sem intervenção desnecessária; avisar bloqueios relevantes do Windows.",
+      "decision": "Consolidar 015 em bcfa521, integrar mix 015 preservando o stream H.264 e iniciar movimento editorial limitado em 016. Preservar segurança do Windows.",
+      "rationale": "Céu recomposto e edição estática funcional; movimento e ritmo precisam evoluir sem comprometer o áudio e a composição.",
+      "status": "in_progress",
+      "alternatives": [
+        "Reescrever a engine antes de produzir",
+        "Repetir refinamento de narrador"
+      ],
+      "evidence": [
+        "docs/development/reports/RENDER-BATCH-015-REPORT.md",
+        "docs/development/reports/AUDIO-BATCH-015-REPORT.md",
+        "docs/development/reports/WINDOWS-INTEGRITY-2026-12-01.md"
+      ],
+      "next": "Verificar movimento real, enquadramentos extremos, sincronismo e gates de revisão."
     }
   ]
 }

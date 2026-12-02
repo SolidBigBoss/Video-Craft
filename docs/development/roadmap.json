@@ -62,7 +62,12 @@
         "VC-015-AUDIO",
         "VC-015-ART",
         "VC-015-RENDER",
-        "VC-015-QA"
+        "VC-015-QA",
+        "VC-016-PIPE",
+        "VC-016-RENDER",
+        "VC-016-ART",
+        "VC-016-AUDIO",
+        "VC-016-QA"
       ],
       "depends_on": [
         "M03"
@@ -534,7 +539,7 @@
       "id": "VC-015-PIPE",
       "agent": "backend",
       "title": "Refinar edição visual do episódio",
-      "state": "in_progress",
+      "state": "verified",
       "inputs": [
         "docs/development/tasks/ENGINE-BATCH-015.md"
       ],
@@ -543,13 +548,15 @@
         "docs/development/reports/DEVELOPMENT-BATCH-015-REPORT.md"
       ],
       "acceptance": "Timelines com arte 014, hierarquia visual, mix e grade preservados.",
-      "blockers": []
+      "blockers": [
+        "Timelines 015 revisadas; cobertura de fundo confirmada nos quadros amostrados."
+      ]
     },
     {
       "id": "VC-015-AUDIO",
       "agent": "audio",
       "title": "Revisão sonora e reprodutibilidade",
-      "state": "in_progress",
+      "state": "verified",
       "inputs": [
         "docs/development/tasks/AUDIO-BATCH-015.md"
       ],
@@ -558,13 +565,15 @@
         "docs/development/reports/AUDIO-BATCH-015-REPORT.md"
       ],
       "acceptance": "Métricas, testes focados e variante se justificada.",
-      "blockers": []
+      "blockers": [
+        "Mix 015 incorporado aos dois masters; escuta comparativa e sincronia do Foley pendentes."
+      ]
     },
     {
       "id": "VC-015-ART",
       "agent": "art",
       "title": "Direção artística aplicada aos planos",
-      "state": "in_progress",
+      "state": "verified",
       "inputs": [
         "docs/development/tasks/ART-BATCH-015.md"
       ],
@@ -573,13 +582,15 @@
         "docs/development/reports/ART-BATCH-015-REPORT.md"
       ],
       "acceptance": "Conceitos de composição vertical e riqueza visual.",
-      "blockers": []
+      "blockers": [
+        "Cinco conceitos originais de composição; 19 assets preservados."
+      ]
     },
     {
       "id": "VC-015-RENDER",
       "agent": "render",
       "title": "Render aprimorado e movimento limitado",
-      "state": "in_progress",
+      "state": "verified",
       "inputs": [
         "docs/development/tasks/RENDER-BATCH-015.md"
       ],
@@ -588,13 +599,15 @@
         "docs/development/reports/RENDER-BATCH-015-REPORT.md"
       ],
       "acceptance": "Masters 015 e prova de movimento com ferramentas permitidas.",
-      "blockers": []
+      "blockers": [
+        "Masters estáticos e prova de zoom de 120 quadros distintos; movimento integrado pendente."
+      ]
     },
     {
       "id": "VC-015-QA",
       "agent": "dashboard",
       "title": "Qualidade, inventário e alertas de segurança",
-      "state": "in_progress",
+      "state": "partial",
       "inputs": [
         "docs/development/tasks/DASHBOARD-BATCH-015.md"
       ],
@@ -603,6 +616,83 @@
         "docs/development/reports/DASHBOARD-BATCH-015-REPORT.md"
       ],
       "acceptance": "Caminhos corretos, evidências de qualidade, bloqueios registrados.",
+      "blockers": [
+        "Inventário atualizado; revisões humana, factual, direitos e regressão completa pendentes."
+      ]
+    },
+    {
+      "id": "VC-016-PIPE",
+      "agent": "backend",
+      "title": "Especificar movimentos com finalidade editorial",
+      "state": "in_progress",
+      "inputs": [
+        "docs/development/tasks/ENGINE-BATCH-016.md"
+      ],
+      "outputs": [
+        "Production/engines",
+        "docs/development/reports/DEVELOPMENT-BATCH-016-REPORT.md"
+      ],
+      "acceptance": "Planos versionados, limites por quadro, hashes e validação.",
+      "blockers": []
+    },
+    {
+      "id": "VC-016-RENDER",
+      "agent": "render",
+      "title": "Validar movimento integrado e render revisado",
+      "state": "in_progress",
+      "inputs": [
+        "docs/development/tasks/RENDER-BATCH-016.md"
+      ],
+      "outputs": [
+        "Production/engines/adapters",
+        "docs/development/reports/RENDER-BATCH-016-REPORT.md"
+      ],
+      "acceptance": "Provas reais de movimento, masters e evidências de cobertura e duração.",
+      "blockers": []
+    },
+    {
+      "id": "VC-016-ART",
+      "agent": "art",
+      "title": "Composições em camadas prontas para movimento",
+      "state": "in_progress",
+      "inputs": [
+        "docs/development/tasks/ART-BATCH-016.md"
+      ],
+      "outputs": [
+        "Production/characters",
+        "docs/development/reports/ART-BATCH-016-REPORT.md"
+      ],
+      "acceptance": "Provas de overscan e enquadramentos extremos em três planos.",
+      "blockers": []
+    },
+    {
+      "id": "VC-016-AUDIO",
+      "agent": "audio",
+      "title": "Revisar sincronismo e mixagem do episódio",
+      "state": "in_progress",
+      "inputs": [
+        "docs/development/tasks/AUDIO-BATCH-016.md"
+      ],
+      "outputs": [
+        "Production/localization",
+        "docs/development/reports/AUDIO-BATCH-016-REPORT.md"
+      ],
+      "acceptance": "Verificação de cues, legenda e direitos; preservar mix sem necessidade de revisão.",
+      "blockers": []
+    },
+    {
+      "id": "VC-016-QA",
+      "agent": "dashboard",
+      "title": "Gate de qualidade para movimento",
+      "state": "in_progress",
+      "inputs": [
+        "docs/development/tasks/DASHBOARD-BATCH-016.md"
+      ],
+      "outputs": [
+        "Production/quality_assurance",
+        "docs/development/reports/DASHBOARD-BATCH-016-REPORT.md"
+      ],
+      "acceptance": "Auditoria masters e movimento, segurança, evidências e revisão humana.",
       "blockers": []
     }
   ]
