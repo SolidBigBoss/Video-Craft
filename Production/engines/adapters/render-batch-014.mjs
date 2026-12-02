@@ -1,23 +1,16 @@
-import {spawnSync} from 'node:child_process';
 import {copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {assert, readJson, sha256} from '../../contracts/scene-timeline.mjs';
 import {containedFile} from '../limited-animation/contract.mjs';
+import {media} from './media-process.mjs';
 import {renderStatic, validateStatic} from './static-ffmpeg.mjs';
+
+export {media} from './media-process.mjs';
 
 const locales = ['pt-BR', 'en-US'];
 const beats = ['hook', 'setup', 'escalada', 'virada', 'revelacao', 'button'];
 const samplesPerFrame = 1600;
-
-export function media(exe, args, binary = false) {
-  const result = spawnSync(exe, args, {
-    encoding: binary ? null : 'utf8', windowsHide: true, maxBuffer: 16 * 1024 * 1024,
-  });
-  if (result.error) throw result.error;
-  assert(result.status === 0, 'Media process failed: ' + String(result.stderr).slice(-1400));
-  return result;
-}
 
 function pcm(path, {ffmpeg, ffprobe}, channels = 1) {
   const {streams} = JSON.parse(media(ffprobe, ['-v', 'error', '-protocol_whitelist', 'file',
