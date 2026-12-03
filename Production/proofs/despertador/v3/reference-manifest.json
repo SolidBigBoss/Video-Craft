@@ -1,0 +1,79 @@
+{
+  "status": "prototype-review-pending",
+  "duration": 14,
+  "fps": 30,
+  "frameSize": [
+    720,
+    1280
+  ],
+  "artRevision": 3,
+  "floorY": 981,
+  "voice": "Piper Faber pt-BR",
+  "audience": "synthetic timing reference",
+  "cues": [
+    {
+      "start": 0.25,
+      "end": 3.2,
+      "text": "Como as pessoas acordavam antes do despertador?"
+    },
+    {
+      "start": 3.53,
+      "end": 7.43,
+      "text": "Em algumas cidades britânicas, havia gente paga para acordar os outros."
+    },
+    {
+      "start": 7.47,
+      "end": 9.77,
+      "text": "Com uma vara, batiam na janela."
+    }
+  ],
+  "taps": [
+    3.26,
+    3.39,
+    9.83,
+    9.98,
+    10.15
+  ],
+  "shotPlan": [
+    {
+      "ends": 98,
+      "pose": "P01",
+      "face": "curioso"
+    },
+    {
+      "ends": 156,
+      "pose": "P06",
+      "face": "surpreso"
+    },
+    {
+      "ends": 287,
+      "pose": "P05",
+      "face": "procura"
+    },
+    {
+      "ends": 319,
+      "pose": "P04",
+      "face": "janela"
+    },
+    {
+      "ends": 420,
+      "pose": "P01",
+      "face": "reacao"
+    }
+  ],
+  "poses": {
+    "P01": "01720e559ed7edfaf59372da7e2a9df3a33d849963fd13e5084120e19083d8c4",
+    "P06": "acdd27ce708f7837cb74db199d5a2ac002dadb3a07e8186586073533c8d6c951",
+    "P05": "4b9a8c8c696a29b7a906a7451e0a7f6f9b3f613186a822d4ed9ef3c763b8c9a5",
+    "P04": "a2853252ee76cdce181510602ab6129e44e57ba8c643f0e34bd99c77e5221346"
+  },
+  "source": "https://academic.oup.com/jvc/article/25/3/331/5829726",
+  "videoStreamHash": "SHA256=28a804dc4db1d66698a53c666981748d4e4692ad1852c3828cb55ba980b8fb4b",
+  "files": {
+    "sem-plateia.mp4": "3f747d8ae9fe84858ba4a739daf4c2b39e6e6933fc335977e43fcb9d3c5fbd3f",
+    "com-plateia.mp4": "d92cb44f612f9cc474520a532a903d1b4e3310ffc33f76c558dfd84908feaf2c",
+    "voz-off.wav": "f480ca1cd3ec348960a6aed68f0728904207a858a25fea1f64244af350c16675",
+    "batidas.wav": "4a8720b1e8f1de37106ce6c4b6de3953c69e2d1e9a21d8bc5520e0fa73665c84",
+    "plateia-sintetica.wav": "83d13b32b288612b9dc49f7cc034240df3b77635bccc364840098e1d6a3b99f2"
+  }
+}

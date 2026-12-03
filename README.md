@@ -1,85 +1,32 @@
 # Video Craft
 
-Framework local de produção audiovisual multiagente em Python 3.12.
+**Português (Brasil)** · [English](README.en.md)
 
-## Estrutura
-- Production/orchestrator: pipeline, agentes, contratos e monitor.
-- Production/skills: especializações.
-- Production/engines: integrações com motores.
-- Production/templates: configurações e contratos.
-- Production/tests: testes automatizados.
+O Video Craft é um estúdio local e modular de produção audiovisual. O projeto organiza pesquisa, roteiro, arte, áudio, renderização e controle de qualidade em etapas com entradas versionadas e entregas verificáveis. O objetivo é reutilizar essas etapas em canais, formatos, estilos e idiomas diferentes.
 
-Motores externos, ferramentas instaladas e dados de episódios ficam fora do Git. Instalações locais: Huashu-Motion 0.6.1, Stickman Video Director (snapshot da branch main; revisão exata ainda não registrada), Codex CLI 0.172.0, FFmpeg e Piper. Consulte Production/README.md.
+## Estado atual
 
-## Testes
-No PowerShell, a partir da raiz:
-```powershell
-cd Production
-python -m unittest discover -s tests -v
-```
+O Studio está em desenvolvimento. O pipeline já exporta e verifica candidatos a episódio a partir de uma timeline e de mídias locais. Há um painel local, um molde de personagens rubber hose e uma prova curta que compara o mesmo corte com e sem reações de plateia. A geração de cenários por camadas e o fluxo de autoria completo ainda estão em desenvolvimento. A Guerra dos Emus é material experimental.
 
-Estado: MVP experimental; pipeline audiovisual ponta a ponta ainda não validado.
+| Área | Onde encontrar |
+| --- | --- |
+| Orquestração, mapas de cena e contratos | [Production](Production/README.md) |
+| Pesquisa e outras especializações | [Skills](Production/skills/) |
+| Personagens e variações | [Molde de personagens](Production/characters/character_factory/README.md) |
+| Render e verificação | [Pipeline de episódios](docs/development/reports/DEVELOPMENT-BATCH-017-REPORT.md) |
+| Prova do canal de conhecimento | [Despertador](Production/proofs/despertador/) |
+| Planejamento e trabalhos em andamento | [Roadmap](docs/development/roadmap.json) · [Histórico de desenvolvimento](DEVELOPMENT.md) |
 
-## Local status dashboard
+## Começar
 
-From this checkout, run the dashboard with Python 3.12 and Git on your PATH.
+O orquestrador e o Agent Deck usam Python 3.12. Os módulos de arte e render usam Node.js. A renderização de mídia usa ferramentas locais como FFmpeg, FFprobe e, conforme a etapa, Sharp ou Piper. Consulte os requisitos de cada prova. Ferramentas instaladas, credenciais, modelos de voz, mídias geradas e episódios locais ficam fora do repositório.
 
-```powershell
-py -3.12 -B -m Dashboard
-```
-
-Open <http://127.0.0.1:8765/>. Stop the foreground server with **Ctrl+C**.
-The default source is `D:\Video Craft` and the selected episode is
-`canal-historia/guerra-dos-emus`. To select another source or episode:
+Na raiz do projeto, em PowerShell:
 
 ```powershell
-py -3.12 -B -m Dashboard --source-root 'D:\Video Craft' --channel canal-historia --episode guerra-dos-emus --port 8765 --stale-after 3600
+py -3.12 -B -m Dashboard --source-root "$PWD"
+node --test Production/characters/character_factory/factory.test.mjs
+node --test Production/proofs/despertador/v3/contact.test.mjs
 ```
 
-The pt-BR dashboard groups development, audiovisual production, planning,
-and blockers. The browser polls every five seconds after each completed
-request and keeps the last successful snapshot visible if a refresh fails.
-Event, run registry and log freshness uses the file's modification time
-and defaults to one hour. Stage freshness uses SHA-256 dependency hashes.
-
-- The working-tree card shows the branch, commit, and counts of staged,
-  unstaged, untracked, and conflicted entries. Git filenames stay out of
-  the response. Unrecognized or credential-like branch names display as
-  unknown. Run under an account with read access and Git ownership trust
-  for the source. Git status may report unknown when ownership checks fail,
-  external filters or config includes are present, or collection exceeds its
-  output or time budget.
-- Episode IDs accept 1–64 lowercase ASCII letters, digits, and hyphens,
-  starting with a letter or digit. The dashboard reads the selected
-  episode's `brief.json`, the orchestrator's fixed stage manifest filenames,
-  and `events.jsonl` under `Production/channels/<channel>/episodes/<episode>/`.
-  Each manifest is capped at 1 MiB. The dashboard validates schema 0.2
-  and its required assets in the episode directory before marking a
-  deliverable ready. Links and junctions below the source root are rejected.
-- The event stream and each allowlisted log are sampled over their last
-  64 KiB, with up to 20 entries. The dashboard reads the three batch 002
-  logs, optional historical logs and the coordinator's
-  `Production/development-runs.jsonl`. Results use allowlisted metadata,
-  recognized severity labels and a terminal exit code, when present.
-- On Windows, append `--process-pid <pid> --process-exe '<absolute executable path>'`
-  to check a process. The dashboard reports running only when the PID and
-  executable path match a live process, and shows the reported start time
-  so you can recognize restarts. Inaccessible process metadata is unknown.
-  For Windows venvs, use the executable image for the selected PID.
-  The launcher and the base interpreter can have separate PIDs.
-
-The server binds to IPv4 loopback. The status endpoint and bundled assets
-use read-only HTTP methods. Python's standard library serves the page and
-collects status without a package installation.
-
-Run the dashboard suite from this checkout:
-
-```powershell
-py -3.12 -B -m unittest discover -s Dashboard/tests -v
-```
-
-See [the batch 002 report](docs/development/reports/DASHBOARD-BATCH-002-REPORT.md) for the commands and verification results.
-
-## Organização de documentos e logs
-
-Consulte [docs/development/README.md](docs/development/README.md) para a estrutura de tarefas, relatórios, logs e Agent Deck.
+O painel fica em <http://127.0.0.1:8765/>. Para reproduzir um render, consulte os [comandos do pipeline](docs/development/reports/DEVELOPMENT-BATCH-017-REPORT.md). Candidatos exportados passam por revisão editorial e técnica antes da publicação.

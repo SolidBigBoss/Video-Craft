@@ -1,0 +1,13 @@
+{
+  "id": "tecnica-de-palco",
+  "hair": "waves",
+  "face": "square",
+  "palette": "teal",
+  "shoes": "plum",
+  "poses": [
+    "P01",
+    "P02",
+    "P04",
+    "P15"
+  ]
+}

@@ -171,3 +171,35 @@ A verificação do pacote, os testes focados 2/2 e a suíte Node isolada 75/75 p
 ## 2026-12-02 · VC-018-INTEL
 
 Skill, modelo e schema v1 de inteligência editorial por nicho integrados ao brief por documentação. Os testes focados passaram 8/8 com Ajv local e uma fixture sintética. O primeiro benchmark observado depende de revisão da política de coleta e autorização de pesquisa. [Relatório e comando de teste](docs/development/reports/CHANNEL-INTELLIGENCE-018-REPORT.md)
+
+## 2026-12-03 · Pesquisa editorial do canal de história
+
+Agente dedicado e skill para pesquisa pública no YouTube e TikTok, com tom familiar e handoff para verificação histórica. A triagem inicial documenta quatro referências e três hipóteses editoriais. O benchmark quantitativo e a amostra direta de TikTok seguem pendentes. [Triagem](docs/development/reports/HISTORY-MARKET-RESEARCH-2026-12-03.md)
+
+## 2026-12-03 · Direção do canal de conhecimento
+
+O canal passa a abordar conhecimento e cotidiano, com história como uma das séries possíveis. A voz em off conduz a explicação, o protagonista loiro reage sem diálogo e a plateia de sitcom entra como recurso pontual. A skill e o agente de pesquisa passam a seguir essa direção no YouTube e TikTok. [Brief](Production/styles/knowledge-channel-editorial-direction.md)
+
+## 2026-12-03 · Prova A/B do despertador
+
+Primeira prova local da direção do canal de conhecimento. O protótipo usa as poses P01, P04, P05 e P06 do loiro 012, voz em off Piper Faber pt-BR, legendas e Foley separado da reação sintética da plateia. Dois MP4 de 14 s em 720 × 1280 a 30 fps, com 420 quadros decodificados em cada versão e hash do vídeo codificado idêntico. A diferença está no áudio. A voz e a reação são provisórias e a avaliação de ritmo e humor segue pendente. O build dedicado roda com Node e os executáveis locais, fora da etapa automática de episódios.
+
+Reproduzir com `node Production/proofs/despertador/build.mjs "D:/Video Craft Studio" "CAMINHO_ABSOLUTO_NOVO"`. O manifesto de referência fica ao lado do script.
+
+## 2026-12-03 · Revisão visual da prova do despertador
+
+O cenário do quarto passou a ter piso de madeira, cama ampliada com cabeceira, travesseiro e manta, criado-mudo de duas gavetas, abajur, retrato do loiro em P15, janela mais larga e neve nos picos. O céu muda de noite para dia, com descida da lua e subida do sol. O render mede o apoio pela transparência de cada pose e projeta a sombra em sentido oposto à janela. A linha escura na junção das mechas foi suavizada em cópias usadas pela prova. O 012 preserva seus arquivos de origem.
+
+A pasta Production/proofs/despertador/v2 separa o desenho do quarto, o cálculo de apoio e a montagem A/B. O teste focado de apoio passou. Foram decodificados 420 quadros em cada corte com fluxo de vídeo idêntico. A revisão continua sendo uma prova com cenário ilustrado, reações sintéticas e animação por poses. A integração ao pipeline de episódios segue pendente.
+
+## 2026-12-03 · Continuidade visual e apoio no quarto
+
+A revisão v3 da prova usa os olhos pretos com recorte triangular do P01 nas poses da cena, incluindo o gesto de apontar. A linha da parede foi recuada para deixar os apoios sobre o piso, e a sombra oval sob as solas foi substituída por projeções laterais a partir dos contatos. O criado-mudo passou para junto da cama. O cenário ganhou acabamento na manta e cúpula azul-escura. O teste de apoio passou e os cortes A/B foram decodificados com 420 quadros e fluxo de vídeo idêntico.
+
+## 2026-12-03 · Handoff de quadros-chave para o pipeline
+
+Production/engines/adapters/keyframe-editorial.mjs prepara entradas editorial-1 a partir de frames escolhidos, stems WAV de 48 kHz e um plano JSON. O plano do despertador vive em Production/proofs/despertador/v3/keyframes.json. O pipeline principal exportou 420 quadros pt-BR e verificou o pacote candidato. A prova usa quadros mantidos e as legendas presentes nos PNGs de origem. A composição por camadas, o amanhecer contínuo e a ingestão direta do manifesto do molde seguem como próximas integrações.
+
+## 2026-12-03 · Molde de personagens rubber hose
+
+O diretório Production/characters/character_factory gera personagens por perfil JSON a partir das poses do narrador 012. O perfil guarda rosto, cabelo, paletas e poses. O manifesto registra SVGs, PNGs opcionais, SHA-256 e âncoras de punhos e calçados. A técnica de palco demonstrou quatro gestos. Os três testes focados passaram e os oito hashes do exemplo foram conferidos. A primeira versão entrega poses estáticas e usa a geometria de pernas e botas do 012. A revisão artística e a integração à renderização dos episódios seguem pendentes.

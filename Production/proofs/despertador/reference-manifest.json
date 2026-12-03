@@ -1,0 +1,77 @@
+{
+  "status": "prototype-review-pending",
+  "duration": 14,
+  "fps": 30,
+  "frameSize": [
+    720,
+    1280
+  ],
+  "voice": "Piper Faber pt-BR",
+  "audience": "synthetic timing reference",
+  "cues": [
+    {
+      "start": 0.25,
+      "end": 3.2,
+      "text": "Como as pessoas acordavam antes do despertador?"
+    },
+    {
+      "start": 3.53,
+      "end": 7.43,
+      "text": "Em algumas cidades britânicas, havia gente paga para acordar os outros."
+    },
+    {
+      "start": 7.47,
+      "end": 9.77,
+      "text": "Com uma vara, batiam na janela."
+    }
+  ],
+  "taps": [
+    3.26,
+    3.39,
+    9.83,
+    9.98,
+    10.15
+  ],
+  "shotPlan": [
+    {
+      "ends": 98,
+      "pose": "P01",
+      "face": "curioso"
+    },
+    {
+      "ends": 156,
+      "pose": "P06",
+      "face": "surpreso"
+    },
+    {
+      "ends": 287,
+      "pose": "P05",
+      "face": "procura"
+    },
+    {
+      "ends": 319,
+      "pose": "P04",
+      "face": "janela"
+    },
+    {
+      "ends": 420,
+      "pose": "P01",
+      "face": "reacao"
+    }
+  ],
+  "poses": {
+    "P01": "8ca2053b5ea0e942426aea1778ab96cbf6ea467922fa369652451a8493f3fb39",
+    "P06": "718ae793c00a13aea0ebfbb4e0cc1ffebaac6fa91c584553feb6fb042968f467",
+    "P05": "eb09b8a35a2df9f6770841133664260c796fba31916c73198e319d1c15577da4",
+    "P04": "6a4146ffc2aa9abb6ebb3ebf282ae9d50ef6f3b6bcd4ee4d69396a9eb1187cf0"
+  },
+  "source": "https://academic.oup.com/jvc/article/25/3/331/5829726",
+  "videoStreamHash": "SHA256=f24a6636216a49e8a83bb083946099e65abd2391aac0aa54c7baee35f3acce7a",
+  "files": {
+    "sem-plateia.mp4": "d4b882a56b28451410c8f7bad891f32b1a29472ff7c5f4f4ae8c24f31eb6d17a",
+    "com-plateia.mp4": "00955cac1b08fc83eeafdf2acbaf2ef7f2990f74f92eb8b1b6a9bf0e5f6c51db",
+    "voz-off.wav": "b777920935b012ce4575a50850349481f94bdd21d3339d3e426b3baf3863f850",
+    "batidas.wav": "4a8720b1e8f1de37106ce6c4b6de3953c69e2d1e9a21d8bc5520e0fa73665c84",
+    "plateia-sintetica.wav": "83d13b32b288612b9dc49f7cc034240df3b77635bccc364840098e1d6a3b99f2"
+  }
+}

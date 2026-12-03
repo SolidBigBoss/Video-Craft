@@ -1,0 +1,26 @@
+{
+  "project": "video-craft",
+  "episode": "despertador-prova",
+  "version": "0.3.0",
+  "locale": "pt-BR",
+  "style": "rubber-hose",
+  "timing": "voz-off.wav",
+  "stems": [
+    "batidas.wav"
+  ],
+  "breakpoints": [
+    0,
+    8,
+    38,
+    67,
+    96,
+    98,
+    106,
+    156,
+    223,
+    225,
+    287,
+    294,
+    319
+  ]
+}
